@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShoppingCart, Check } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
+import { useToastStore } from "@/lib/toast-store";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ export function AddToCartButton({
   fullLabel?: boolean;
 }) {
   const addItem = useCartStore((s) => s.addItem);
+  const showToast = useToastStore((s) => s.show);
   const [added, setAdded] = useState(false);
   const outOfStock = product.stockQuantity <= 0;
 
@@ -46,6 +48,7 @@ export function AddToCartButton({
       quantity,
     );
     setAdded(true);
+    showToast(`${product.name} adicionado ao carrinho`);
     setTimeout(() => setAdded(false), 1600);
   }
 

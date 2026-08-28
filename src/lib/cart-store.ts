@@ -40,12 +40,10 @@ export const useCartStore = create<CartState>()(
                 ? { ...i, quantity: Math.min(i.quantity + quantity, maxQty || i.quantity + quantity) }
                 : i,
             ),
-            isOpen: true,
           });
         } else {
           set({
             items: [...get().items, { ...item, quantity: Math.min(quantity, maxQty || quantity) }],
-            isOpen: true,
           });
         }
       },
