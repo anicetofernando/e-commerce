@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n db,next -c blue,magenta \"npm:db:server\" \"next dev\"",
-    "build": "next build",
+    "build": "node scripts/vercel-db-sync.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
