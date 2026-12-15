@@ -36,7 +36,7 @@ export default async function AdminReviewsPage({
 
   return (
     <div>
-      <AdminPageHeader title="Avaliações" description={`${total} avaliação${total === 1 ? "" : "ões"} no total.`} />
+      <AdminPageHeader title="Avaliações" description={`${total} ${total === 1 ? "avaliação" : "avaliações"} no total.`} />
 
       <div className="mb-5 flex flex-wrap gap-2">
         {TABS.map((tab) => (

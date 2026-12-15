@@ -8,6 +8,7 @@ import { createCoupon, deleteCoupon, updateCoupon, toggleCouponActive } from "@/
 import { DISCOUNT_TYPE_LABELS } from "@/lib/constants";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { AuthFormState } from "@/actions/auth";
+import { useToastStore } from "@/lib/toast-store";
 import type { DiscountType } from "@/generated/prisma/client";
 
 type Coupon = {
@@ -73,7 +74,16 @@ function CouponFields({ state, coupon }: { state: AuthFormState; coupon?: Coupon
 }
 
 function NewCouponForm({ onDone }: { onDone: () => void }) {
-  const [state, formAction] = useActionState(createCoupon, undefined);
+  const showToast = useToastStore((s) => s.show);
+  // Close the form once the coupon is created, instead of leaving it open with the old values.
+  const [state, formAction] = useActionState(async (prev: AuthFormState, formData: FormData) => {
+    const result = await createCoupon(prev, formData);
+    if (!result?.errors) {
+      showToast(result?.message ?? "Cupão criado com sucesso.");
+      onDone();
+    }
+    return result;
+  }, undefined);
   return (
     <form action={formAction} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
@@ -139,7 +149,7 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                     {c.minOrderValue ? ` · mín. ${formatCurrency(c.minOrderValue)}` : ""}
                     {" · "}
                     {c.usedCount}
-                    {c.maxUses ? `/${c.maxUses}` : ""} usos
+                    {c.maxUses ? `/${c.maxUses}` : ""} {c.usedCount === 1 && !c.maxUses ? "uso" : "usos"}
                     {c.expiresAt ? ` · expira ${formatDate(c.expiresAt)}` : ""}
                   </p>
                 </div>

@@ -28,7 +28,7 @@ export default async function AdminMessagesPage({
 
   return (
     <div>
-      <AdminPageHeader title="Mensagens de Contacto" description={`${total} mensagem${total === 1 ? "" : "ns"} no total.`} />
+      <AdminPageHeader title="Mensagens de Contacto" description={`${total} ${total === 1 ? "mensagem" : "mensagens"} no total.`} />
 
       <div className="mb-5 flex flex-wrap gap-2">
         {TABS.map((tab) => (

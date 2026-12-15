@@ -42,6 +42,14 @@ export default async function ContactPage() {
                 <a href={`tel:${settings.phonePrimary}`} className="text-ink-600 hover:text-brand-600">
                   {settings.phonePrimary}
                 </a>
+                {settings.phoneSecondary && (
+                  <>
+                    <span className="text-ink-300">/</span>
+                    <a href={`tel:${settings.phoneSecondary}`} className="text-ink-600 hover:text-brand-600">
+                      {settings.phoneSecondary}
+                    </a>
+                  </>
+                )}
               </li>
               <li className="flex items-center gap-3">
                 <Mail size={18} className="shrink-0 text-brand-600" />

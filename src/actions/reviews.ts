@@ -40,14 +40,20 @@ export async function submitReview(_prevState: AuthFormState, formData: FormData
 
   const { productId, rating, title, comment } = validated.data;
 
+  // One review per customer per product, so ratings can't be stuffed.
+  const existing = await prisma.review.findFirst({ where: { productId, userId: user.id }, select: { id: true } });
+  if (existing) {
+    return { errors: { comment: ["Já avaliou esta peça. Obrigado pela sua opinião!"] } };
+  }
+
+  // Reviews stay hidden until an admin approves them in Admin > Avaliações.
   await prisma.review.create({
-    data: { productId, userId: user.id, rating, title, comment },
+    data: { productId, userId: user.id, rating, title, comment, isApproved: false },
   });
 
   await recalculateRating(productId);
+  revalidatePath("/admin/avaliacoes");
+  revalidatePath("/admin", "layout");
 
-  const product = await prisma.product.findUnique({ where: { id: productId }, select: { slug: true } });
-  if (product) revalidatePath(`/produto/${product.slug}`);
-
-  return { message: "Obrigado! A sua avaliação foi publicada." };
+  return { message: "Obrigado! A sua avaliação será publicada depois de revista pela nossa equipa." };
 }

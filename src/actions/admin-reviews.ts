@@ -5,6 +5,13 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 
 async function refreshProductRating(productId: string) {
+  await updateRating(productId);
+  const product = await prisma.product.findUnique({ where: { id: productId }, select: { slug: true } });
+  if (product) revalidatePath(`/produto/${product.slug}`);
+  revalidatePath("/admin", "layout");
+}
+
+async function updateRating(productId: string) {
   const agg = await prisma.review.aggregate({
     where: { productId, isApproved: true },
     _avg: { rating: true },

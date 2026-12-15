@@ -66,6 +66,12 @@ export async function Footer() {
               <Phone size={16} className="shrink-0 text-brand-500" />
               <a href={`tel:${settings.phonePrimary}`} className="hover:text-brand-600">{settings.phonePrimary}</a>
             </li>
+            {settings.phoneSecondary && (
+              <li className="flex items-center gap-2.5">
+                <Phone size={16} className="shrink-0 text-brand-500" />
+                <a href={`tel:${settings.phoneSecondary}`} className="hover:text-brand-600">{settings.phoneSecondary}</a>
+              </li>
+            )}
             <li className="flex items-center gap-2.5">
               <Mail size={16} className="shrink-0 text-brand-500" />
               <a href={`mailto:${settings.email}`} className="hover:text-brand-600">{settings.email}</a>

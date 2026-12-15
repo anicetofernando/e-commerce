@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { logout } from "@/actions/auth";
+import { Toaster } from "@/components/ui/toaster";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
         <main className="flex-1 p-6 lg:p-8">{children}</main>
       </div>
+      <Toaster />
     </div>
   );
 }
