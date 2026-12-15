@@ -10,6 +10,7 @@ import { sendEmail, getSiteUrl } from "@/lib/email";
 import { orderConfirmationEmail } from "@/lib/email-templates";
 import { stripe, STRIPE_CURRENCY } from "@/lib/stripe";
 import { getSiteSettings } from "@/lib/data";
+import { rememberGuestOrder } from "@/lib/order-access";
 
 export type CheckoutItemInput = {
   productId: string;
@@ -143,6 +144,9 @@ export async function placeOrder(input: CheckoutSubmission): Promise<CheckoutRes
       await tx.coupon.update({ where: { code: couponCode }, data: { usedCount: { increment: 1 } } });
     }
   });
+
+  // Lets this browser open the order's confirmation page; nobody else can.
+  await rememberGuestOrder(orderNumber);
 
   if (data.paymentMethod === "CARTAO" && stripe) {
     try {

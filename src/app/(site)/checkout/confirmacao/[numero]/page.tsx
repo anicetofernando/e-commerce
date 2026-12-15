@@ -5,14 +5,16 @@ import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { OrderSummaryCard } from "@/components/order/order-summary-card";
 import { getOrderByNumber } from "@/lib/data";
+import { canViewOrder } from "@/lib/order-access";
 
-export const metadata: Metadata = { title: "Encomenda Confirmada" };
+export const metadata: Metadata = { title: "Encomenda Confirmada", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function OrderConfirmationPage({ params }: { params: Promise<{ numero: string }> }) {
   const { numero } = await params;
   const order = await getOrderByNumber(numero);
-  if (!order) notFound();
+  // Order numbers are guessable: only the buyer's browser, the owner or an admin may see the details.
+  if (!order || !(await canViewOrder(order))) notFound();
 
   return (
     <Container className="max-w-3xl py-12">
