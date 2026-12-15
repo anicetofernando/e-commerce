@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Package, MapPin, Heart, ArrowRight } from "lucide-react";
+import { Package, MapPin, Heart, ArrowRight, CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getUserOrders } from "@/lib/data";
@@ -12,7 +12,12 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "A Minha Conta" };
 export const dynamic = "force-dynamic";
 
-export default async function AccountOverviewPage() {
+export default async function AccountOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string }>;
+}) {
+  const { email: emailStatus } = await searchParams;
   const user = await requireUser();
 
   const [orders, addressCount, wishlistCount] = await Promise.all([
@@ -23,6 +28,12 @@ export default async function AccountOverviewPage() {
 
   return (
     <div>
+      {emailStatus === "confirmado" && user.emailVerified && (
+        <p className="mb-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          <CheckCircle2 size={16} className="shrink-0" />
+          Email confirmado com sucesso.
+        </p>
+      )}
       <h1 className="text-2xl font-bold text-ink-900">Olá, {user.name.split(" ")[0]}</h1>
       <p className="mt-1 text-sm text-ink-500">Bem-vindo(a) de volta à sua área de cliente Albimaq.</p>
 

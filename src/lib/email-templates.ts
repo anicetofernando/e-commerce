@@ -12,14 +12,13 @@ function layout(title: string, bodyHtml: string) {
   `;
 }
 
-export function emailVerificationEmail(verifyUrl: string) {
+export function emailVerificationCodeEmail(code: string) {
   return layout(
     "Confirme o seu Email",
     `
-      <p>Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Confirme o seu email para ativar todas as funcionalidades da sua conta:</p>
-      <p style="margin: 24px 0;">
-        <a href="${verifyUrl}" style="background:#dc2626;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">Confirmar Email</a>
-      </p>
+      <p>Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:</p>
+      <p style="margin: 24px 0; font-size: 32px; font-weight: bold; letter-spacing: 8px; font-family: monospace;">${code}</p>
+      <p>O código é válido durante 15 minutos.</p>
       <p>Se não criou esta conta, pode ignorar este email.</p>
     `,
   );

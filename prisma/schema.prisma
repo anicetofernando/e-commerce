@@ -43,6 +43,11 @@ model User {
   resetTokenExpiresAt       DateTime?
   emailVerified             Boolean   @default(false)
   emailVerificationToken    String?   @unique
+  // 6-digit email confirmation code: only its hash is stored.
+  emailVerificationCodeHash String?
+  emailVerificationCodeExpiresAt DateTime?
+  emailVerificationCodeSentAt    DateTime?
+  emailVerificationAttempts      Int       @default(0)
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
 
