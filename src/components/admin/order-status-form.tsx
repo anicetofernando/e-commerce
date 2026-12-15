@@ -21,13 +21,16 @@ export function OrderStatusForm({
 }) {
   const boundAction = updateOrderStatus.bind(null, orderId);
   const [state, formAction] = useActionState(boundAction, undefined);
+  // React resets the form after each save; the saved values come back in the
+  // state so the fields keep showing what is now stored, not the old values.
+  const saved = state?.values;
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form key={JSON.stringify(saved ?? null)} action={formAction} className="space-y-4">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <div>
         <Label>Estado da Encomenda</Label>
-        <Select name="status" defaultValue={status}>
+        <Select name="status" defaultValue={saved?.status ?? status}>
           {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -37,7 +40,7 @@ export function OrderStatusForm({
       </div>
       <div>
         <Label>Estado do Pagamento</Label>
-        <Select name="paymentStatus" defaultValue={paymentStatus}>
+        <Select name="paymentStatus" defaultValue={saved?.paymentStatus ?? paymentStatus}>
           {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -47,11 +50,11 @@ export function OrderStatusForm({
       </div>
       <div>
         <Label>Transportadora (opcional)</Label>
-        <Input name="carrier" defaultValue={carrier ?? ""} placeholder="ex: DHL, TNT..." />
+        <Input name="carrier" defaultValue={saved?.carrier ?? carrier ?? ""} placeholder="ex: DHL, TNT..." />
       </div>
       <div>
         <Label>Número de Rastreio (opcional)</Label>
-        <Input name="trackingNumber" defaultValue={trackingNumber ?? ""} />
+        <Input name="trackingNumber" defaultValue={saved?.trackingNumber ?? trackingNumber ?? ""} />
       </div>
       <SubmitButton className="w-full">Guardar</SubmitButton>
     </form>

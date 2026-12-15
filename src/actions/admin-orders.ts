@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { adminOrderUpdateSchema } from "@/lib/validation";
 import type { AuthFormState } from "@/actions/auth";
+import { getSiteUrl, sendEmail } from "@/lib/email";
+import { orderStatusEmail, shouldNotifyOrderStatus } from "@/lib/email-templates";
 
 export async function updateOrderStatus(id: string, _prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   await requireAdmin();
@@ -21,7 +23,15 @@ export async function updateOrderStatus(id: string, _prevState: AuthFormState, f
 
   const current = await prisma.order.findUnique({
     where: { id },
-    select: { status: true, couponCode: true, items: { select: { productId: true, quantity: true } } },
+    select: {
+      status: true,
+      couponCode: true,
+      orderNumber: true,
+      customerName: true,
+      customerEmail: true,
+      userId: true,
+      items: { select: { productId: true, quantity: true } },
+    },
   });
   if (!current) {
     return { message: "Encomenda não encontrada." };
@@ -68,5 +78,34 @@ export async function updateOrderStatus(id: string, _prevState: AuthFormState, f
   revalidatePath("/admin/encomendas");
   revalidatePath(`/admin/encomendas/${id}`);
   revalidatePath("/admin/produtos");
-  return { message: "Encomenda atualizada com sucesso." };
+
+  const values = {
+    status: validated.data.status,
+    paymentStatus: validated.data.paymentStatus,
+    trackingNumber: validated.data.trackingNumber ?? "",
+    carrier: validated.data.carrier ?? "",
+  };
+
+  // Tell the customer when the order moves to a new status. Sending never
+  // undoes the update: sendEmail logs failures instead of throwing.
+  const newStatus = validated.data.status;
+  if (newStatus !== current.status && shouldNotifyOrderStatus(newStatus)) {
+    const { subject, html } = orderStatusEmail({
+      orderNumber: current.orderNumber,
+      customerName: current.customerName,
+      status: newStatus,
+      trackingNumber: validated.data.trackingNumber,
+      carrier: validated.data.carrier,
+      ordersUrl: current.userId ? `${getSiteUrl()}/conta/pedidos` : null,
+    });
+    const { skipped } = await sendEmail({ to: current.customerEmail, subject, html });
+    return {
+      values,
+      message: skipped
+        ? "Encomenda atualizada. O email ao cliente não foi enviado (envio de email não configurado ou falhou)."
+        : `Encomenda atualizada. O cliente foi avisado por email (${current.customerEmail}).`,
+    };
+  }
+
+  return { values, message: "Encomenda atualizada com sucesso." };
 }
