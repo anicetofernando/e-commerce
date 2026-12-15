@@ -18,6 +18,8 @@ export type AuthFormState =
   | {
       errors?: Record<string, string[]>;
       message?: string;
+      /** Submitted values (never passwords), so a form can refill itself after an error. */
+      values?: Record<string, string>;
     }
   | undefined;
 
@@ -30,15 +32,24 @@ export async function signup(_prevState: AuthFormState, formData: FormData): Pro
     password: formData.get("password"),
   });
 
+  // React resets the form after every submission: send the values back so the
+  // visitor doesn't have to retype everything after an error.
+  const values = {
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    company: String(formData.get("company") ?? ""),
+  };
+
   if (!validated.success) {
-    return { errors: validated.error.flatten().fieldErrors };
+    return { errors: validated.error.flatten().fieldErrors, values };
   }
 
   const { name, email, phone, company, password } = validated.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
-    return { errors: { email: ["Já existe uma conta registada com este email."] } };
+    return { errors: { email: ["Já existe uma conta registada com este email."] }, values };
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -67,20 +78,22 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
     password: formData.get("password"),
   });
 
+  const values = { email: String(formData.get("email") ?? "") };
+
   if (!validated.success) {
-    return { errors: validated.error.flatten().fieldErrors };
+    return { errors: validated.error.flatten().fieldErrors, values };
   }
 
   const { email, password } = validated.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user) {
-    return { message: "Email ou palavra-passe incorretos." };
+    return { message: "Email ou palavra-passe incorretos.", values };
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
   if (!passwordMatches) {
-    return { message: "Email ou palavra-passe incorretos." };
+    return { message: "Email ou palavra-passe incorretos.", values };
   }
 
   await createSession(user.id);

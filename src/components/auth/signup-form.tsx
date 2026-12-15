@@ -15,31 +15,31 @@ export function SignupForm() {
 
       <div>
         <Label htmlFor="name">Nome Completo</Label>
-        <Input id="name" name="name" placeholder="O seu nome" required autoFocus />
+        <Input id="name" name="name" defaultValue={state?.values?.name} placeholder="O seu nome" required autoFocus />
         <FieldError messages={state?.errors?.name} />
       </div>
 
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="o.seu@email.com" required />
+        <Input id="email" name="email" defaultValue={state?.values?.email} type="email" placeholder="o.seu@email.com" required />
         <FieldError messages={state?.errors?.email} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label htmlFor="phone">Telefone</Label>
-          <Input id="phone" name="phone" placeholder="+258 8..." />
+          <Input id="phone" name="phone" defaultValue={state?.values?.phone} placeholder="+258 8..." />
           <FieldError messages={state?.errors?.phone} />
         </div>
         <div>
           <Label htmlFor="company">Empresa (opcional)</Label>
-          <Input id="company" name="company" placeholder="Nome da empresa" />
+          <Input id="company" name="company" defaultValue={state?.values?.company} placeholder="Nome da empresa" />
         </div>
       </div>
 
       <div>
         <Label htmlFor="password">Palavra-passe</Label>
-        <Input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres" required />
+        <Input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres, com letras e números" required />
         <FieldError messages={state?.errors?.password} />
       </div>
 
