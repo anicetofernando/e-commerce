@@ -27,28 +27,6 @@ function fromAddress() {
   );
 }
 
-/** Temporary diagnostics: checks the SMTP login and optionally sends one test email. */
-export async function diagnoseSmtp(testTo?: string) {
-  if (!smtp) return { configured: false as const };
-  const describe = (error: unknown) => {
-    const e = error as { code?: string; responseCode?: number; command?: string; response?: string; message?: string };
-    return { code: e.code, responseCode: e.responseCode, command: e.command, response: e.response, message: e.message };
-  };
-  const base = { configured: true as const, host: process.env.SMTP_HOST, port: process.env.SMTP_PORT, user: process.env.SMTP_USER, from: fromAddress() };
-  try {
-    await smtp.verify();
-  } catch (error) {
-    return { ...base, verify: "failed", error: describe(error) };
-  }
-  if (!testTo) return { ...base, verify: "ok" };
-  try {
-    const info = await smtp.sendMail({ from: fromAddress(), replyTo: REPLY_TO, to: testTo, subject: "Teste de email da loja Albimaq", text: "Se recebeu este email, o envio da loja está a funcionar." });
-    return { ...base, verify: "ok", send: { accepted: info.accepted, rejected: info.rejected, response: info.response } };
-  } catch (error) {
-    return { ...base, verify: "ok", send: "failed", error: describe(error) };
-  }
-}
-
 export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
