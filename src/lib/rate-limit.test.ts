@@ -35,4 +35,9 @@ describe("isWithinCooldown", () => {
     const now = new Date(expiresAt.getTime() + 1000);
     expect(isWithinCooldown(expiresAt, TTL_MS, COOLDOWN_MS, now)).toBe(false);
   });
+  it("returns false when the stored expiry is far in the future", () => {
+    const now = new Date("2026-12-16T06:51:00Z");
+    const expiresAt = new Date("2026-12-16T16:52:00Z");
+    expect(isWithinCooldown(expiresAt, 60 * 60 * 1000, 2 * 60 * 1000, now)).toBe(false);
+  });
 });

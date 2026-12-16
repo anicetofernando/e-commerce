@@ -44,5 +44,6 @@ export function checkCode(userId: string, input: string, state: CodeState, now: 
 export function resendWaitSeconds(sentAt: Date | null, now: Date = new Date()): number {
   if (!sentAt) return 0;
   const left = sentAt.getTime() + RESEND_COOLDOWN_MS - now.getTime();
-  return left > 0 ? Math.ceil(left / 1000) : 0;
+  // Never ask for more than one cooldown, even if sentAt is in the future.
+  return left > 0 ? Math.ceil(Math.min(left, RESEND_COOLDOWN_MS) / 1000) : 0;
 }

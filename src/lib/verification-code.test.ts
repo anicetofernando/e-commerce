@@ -68,6 +68,9 @@ describe("resendWaitSeconds", () => {
   it("makes the visitor wait right after a send", () => {
     expect(resendWaitSeconds(now, later(10_000))).toBe(50);
   });
+  it("never asks to wait more than one cooldown", () => {
+    expect(resendWaitSeconds(later(10 * 60 * 60 * 1000), now)).toBe(RESEND_COOLDOWN_MS / 1000);
+  });
   it("allows again after the cooldown", () => {
     expect(resendWaitSeconds(now, later(RESEND_COOLDOWN_MS))).toBe(0);
   });
