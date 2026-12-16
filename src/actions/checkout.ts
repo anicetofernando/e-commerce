@@ -188,7 +188,12 @@ export async function placeOrder(input: CheckoutSubmission): Promise<CheckoutRes
   await sendEmail({
     to: data.customerEmail,
     subject: `Encomenda ${orderNumber} recebida`,
-    html: orderConfirmationEmail({ orderNumber, customerName: data.customerName, total: formatCurrency(total) }),
+    html: orderConfirmationEmail({
+      orderNumber,
+      customerName: data.customerName,
+      total: formatCurrency(total),
+      ordersUrl: user ? `${getSiteUrl()}/conta/pedidos` : null,
+    }),
   });
 
   return { success: true, orderNumber };

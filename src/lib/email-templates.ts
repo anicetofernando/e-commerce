@@ -11,61 +11,132 @@ export function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-function layout(title: string, bodyHtml: string) {
+const BRAND = "#e04a00";
+const BRAND_LIGHT = "#fff4ed";
+const INK = "#101826";
+const MUTED = "#4d5f82";
+const FONT = "Arial, Helvetica, sans-serif";
+
+function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://loja.albimaq.co.mz").replace(/\/$/, "");
+}
+
+/** Orange call-to-action button (table-based so it renders in Outlook too). */
+function button(href: string, label: string) {
   return `
-    <div style="font-family: Arial, Helvetica, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
-      <h1 style="font-size: 20px; margin-bottom: 4px;">${CONTACT_INFO.companyName}</h1>
-      <h2 style="font-size: 16px; color: #444; margin-top: 0;">${title}</h2>
-      ${bodyHtml}
-      <hr style="margin: 24px 0; border: none; border-top: 1px solid #e5e5e5;" />
-      <p style="font-size: 12px; color: #888;">${CONTACT_INFO.companyName} · ${CONTACT_INFO.address}</p>
-    </div>
-  `;
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0;">
+      <tr><td style="border-radius: 6px; background: ${BRAND};">
+        <a href="${href}" style="display: inline-block; padding: 14px 28px; font-family: ${FONT}; font-size: 15px; font-weight: bold; color: #ffffff; text-decoration: none; border-radius: 6px;">${label}</a>
+      </td></tr>
+    </table>`;
+}
+
+/** Light orange panel for key details (order number, status, code). */
+function panel(innerHtml: string) {
+  return `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0; background: ${BRAND_LIGHT}; border-left: 4px solid ${BRAND}; border-radius: 6px;">
+      <tr><td style="padding: 18px 22px; font-family: ${FONT}; font-size: 15px; line-height: 1.6; color: ${INK};">${innerHtml}</td></tr>
+    </table>`;
+}
+
+/**
+ * Branded email shell: logo header, orange accent, white content card and a
+ * dark footer with the company's contacts. Inline styles and tables only, as
+ * email clients (Gmail, Outlook) ignore stylesheets.
+ */
+function layout(title: string, bodyHtml: string, preheader = "") {
+  const site = siteUrl();
+  const phone = (n: string) => `<a href="tel:${n.replace(/\s/g, "")}" style="color: #ffffff; text-decoration: none;">${n}</a>`;
+  return `<!DOCTYPE html>
+<html lang="pt">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${title}</title></head>
+<body style="margin: 0; padding: 0; background: #f2f4f7;">
+  <div style="display: none; max-height: 0; overflow: hidden; opacity: 0;">${preheader}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f2f4f7;">
+    <tr><td align="center" style="padding: 28px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(16,24,38,0.08);">
+        <tr><td align="center" style="padding: 26px 32px 22px;">
+          <a href="${site}" style="text-decoration: none;"><img src="${site}/images/logo/logos.png" width="180" alt="Albimaq, Lda." style="display: block; width: 180px; max-width: 60%; height: auto; border: 0;" /></a>
+        </td></tr>
+        <tr><td style="height: 4px; background: ${BRAND}; line-height: 4px; font-size: 0;">&nbsp;</td></tr>
+        <tr><td style="padding: 34px 36px 30px; font-family: ${FONT}; font-size: 15px; line-height: 1.65; color: ${INK};">
+          <h1 style="margin: 0 0 18px; font-family: ${FONT}; font-size: 22px; line-height: 1.3; color: ${INK};">${title}</h1>
+          ${bodyHtml}
+          <p style="margin: 28px 0 0; color: ${MUTED};">Com os melhores cumprimentos,<br /><strong style="color: ${INK};">Equipa Albimaq</strong></p>
+        </td></tr>
+        <tr><td style="background: ${INK}; padding: 26px 36px; font-family: ${FONT}; font-size: 13px; line-height: 1.7; color: #c9d1de;">
+          <p style="margin: 0 0 10px; font-size: 14px; font-weight: bold; color: #ffffff;">${CONTACT_INFO.companyName}</p>
+          <p style="margin: 0;">Telefone: ${phone(CONTACT_INFO.phonePrimary)} · ${phone(CONTACT_INFO.phoneSecondary)}</p>
+          <p style="margin: 0;">WhatsApp: <a href="https://wa.me/${CONTACT_INFO.whatsapp.replace(/\D/g, "")}" style="color: #ffffff; text-decoration: none;">${CONTACT_INFO.whatsapp}</a></p>
+          <p style="margin: 0;">Email: <a href="mailto:${CONTACT_INFO.email}" style="color: #ffffff; text-decoration: none;">${CONTACT_INFO.email}</a></p>
+          <p style="margin: 0;">${CONTACT_INFO.address}</p>
+          <p style="margin: 0 0 14px;">${CONTACT_INFO.hours}</p>
+          <p style="margin: 0;"><a href="${site}" style="color: #ff8a4c; font-weight: bold; text-decoration: none;">${site.replace(/^https?:\/\//, "")}</a></p>
+        </td></tr>
+      </table>
+      <p style="margin: 18px 0 0; font-family: ${FONT}; font-size: 11px; color: #8a96ab;">Recebeu este email porque tem uma conta ou encomenda na loja Albimaq.</p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
 }
 
 export function emailVerificationCodeEmail(code: string) {
   return layout(
-    "Confirme o seu Email",
+    "Confirme o seu email",
     `
-      <p>Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:</p>
-      <p style="margin: 24px 0; font-size: 32px; font-weight: bold; letter-spacing: 8px; font-family: monospace;">${code}</p>
-      <p>O código é válido durante 15 minutos.</p>
-      <p>Se não criou esta conta, pode ignorar este email.</p>
+      <p style="margin: 0 0 14px;">Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 26px 0;">
+        <tr><td align="center" style="padding: 22px; background: ${BRAND_LIGHT}; border: 2px dashed ${BRAND}; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; letter-spacing: 10px; color: ${BRAND};">${code}</td></tr>
+      </table>
+      <p style="margin: 0 0 14px;">O código é válido durante <strong>15 minutos</strong>.</p>
+      <p style="margin: 0; color: ${MUTED};">Se não criou esta conta, pode ignorar este email.</p>
     `,
+    `O seu código de confirmação é ${code}`,
   );
 }
 
 export function passwordResetEmail(resetUrl: string) {
   return layout(
-    "Recuperação de Palavra-passe",
+    "Recuperação de palavra-passe",
     `
-      <p>Recebemos um pedido para repor a sua palavra-passe. Clique no botão abaixo para escolher uma nova (o link expira em 1 hora):</p>
-      <p style="margin: 24px 0;">
-        <a href="${resetUrl}" style="background:#dc2626;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">Repor Palavra-passe</a>
-      </p>
-      <p>Se não fez este pedido, pode ignorar este email.</p>
+      <p style="margin: 0;">Recebemos um pedido para repor a palavra-passe da sua conta. Clique no botão abaixo para escolher uma nova:</p>
+      ${button(resetUrl, "Repor palavra-passe")}
+      <p style="margin: 0 0 14px;">Por segurança, o link expira em <strong>1 hora</strong>.</p>
+      <p style="margin: 0; color: ${MUTED};">Se não fez este pedido, pode ignorar este email: a sua palavra-passe continua igual.</p>
     `,
+    "Escolha uma nova palavra-passe para a sua conta Albimaq",
   );
 }
 
-export function orderConfirmationEmail(params: { orderNumber: string; customerName: string; total: string }) {
+export function orderConfirmationEmail(params: {
+  orderNumber: string;
+  customerName: string;
+  total: string;
+  ordersUrl?: string | null;
+}) {
   return layout(
-    "Encomenda Recebida",
+    "Recebemos a sua encomenda",
     `
-      <p>Olá ${escapeHtml(params.customerName)},</p>
-      <p>Obrigado pela sua encomenda! Recebemos o pedido <strong>${params.orderNumber}</strong> no valor de <strong>${params.total}</strong>.</p>
-      <p>A nossa equipa irá contactá-lo em breve para confirmar o pagamento e a entrega.</p>
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(params.customerName)},</p>
+      <p style="margin: 0;">Obrigado pela sua encomenda! Já a recebemos e a nossa equipa vai tratar dela.</p>
+      ${panel(`Encomenda: <strong>${params.orderNumber}</strong><br />Total: <strong>${params.total}</strong>`)}
+      <p style="margin: 0;">Vamos contactá-lo em breve para confirmar o pagamento e a entrega. Também o avisamos por email sempre que o estado da encomenda mudar.</p>
+      ${params.ordersUrl ? button(params.ordersUrl, "Acompanhar encomenda") : ""}
     `,
+    `Encomenda ${params.orderNumber} recebida`,
   );
 }
 
 export function contactReceivedEmail(name: string) {
   return layout(
-    "Mensagem Recebida",
+    "Recebemos a sua mensagem",
     `
-      <p>Olá ${escapeHtml(name)},</p>
-      <p>Recebemos a sua mensagem e a nossa equipa entrará em contacto em breve.</p>
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(name)},</p>
+      <p style="margin: 0 0 14px;">Obrigado por nos contactar. Recebemos a sua mensagem e a nossa equipa vai responder o mais breve possível, normalmente no mesmo dia útil.</p>
+      <p style="margin: 0;">Se o assunto for urgente, ligue-nos ou envie mensagem por WhatsApp para <strong>${CONTACT_INFO.whatsapp}</strong>.</p>
     `,
+    "A nossa equipa vai responder em breve",
   );
 }
 
@@ -93,26 +164,25 @@ export function orderStatusEmail(params: {
   const label = ORDER_STATUS_LABELS[params.status];
   const tracking =
     params.status === "ENVIADA" && params.trackingNumber
-      ? `<p>Número de seguimento: <strong>${escapeHtml(params.trackingNumber)}</strong>${
+      ? `<br />Número de seguimento: <strong>${escapeHtml(params.trackingNumber)}</strong>${
           params.carrier ? ` (${escapeHtml(params.carrier)})` : ""
-        }</p>`
+        }`
       : "";
-  const link = params.ordersUrl
-    ? `<p style="margin: 24px 0;"><a href="${params.ordersUrl}" style="background:#dc2626;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">Ver as minhas encomendas</a></p>`
-    : "";
+  const link = params.ordersUrl ? button(params.ordersUrl, "Ver as minhas encomendas") : "";
+  const message = ORDER_STATUS_MESSAGES[params.status] ?? `O estado da sua encomenda mudou para ${label}.`;
 
   return {
     subject: `Encomenda ${params.orderNumber}: ${label}`,
     html: layout(
-      `Encomenda ${label}`,
+      `Encomenda ${label.toLowerCase()}`,
       `
-      <p>Olá ${escapeHtml(params.customerName)},</p>
-      <p>${ORDER_STATUS_MESSAGES[params.status] ?? `O estado da sua encomenda mudou para ${label}.`}</p>
-      <p>Encomenda: <strong>${params.orderNumber}</strong> · Estado: <strong>${label}</strong></p>
-      ${tracking}
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(params.customerName)},</p>
+      <p style="margin: 0;">${message}</p>
+      ${panel(`Encomenda: <strong>${params.orderNumber}</strong><br />Estado: <strong style="color: ${BRAND};">${label}</strong>${tracking}`)}
       ${link}
-      <p>Para qualquer questão, responda a este email ou ligue ${CONTACT_INFO.phonePrimary}.</p>
+      <p style="margin: 0;">Para qualquer questão, responda a este email ou ligue ${CONTACT_INFO.phonePrimary}.</p>
     `,
+      `Encomenda ${params.orderNumber}: ${label}`,
     ),
   };
 }

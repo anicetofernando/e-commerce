@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
-import { sendEmail } from "@/lib/email";
+import { getSiteUrl, sendEmail } from "@/lib/email";
 import { orderConfirmationEmail } from "@/lib/email-templates";
 import { formatCurrency } from "@/lib/utils";
 
@@ -45,6 +45,7 @@ export async function POST(request: Request) {
           orderNumber,
           customerName: order.customerName,
           total: formatCurrency(Number(order.total)),
+          ordersUrl: order.userId ? `${getSiteUrl()}/conta/pedidos` : null,
         }),
       });
     }
