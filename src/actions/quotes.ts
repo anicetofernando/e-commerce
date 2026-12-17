@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { PROVINCE_LABELS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { createSession } from "@/lib/session";
@@ -39,6 +40,10 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
     email: formData.get("email"),
     phone: formData.get("phone"),
     company: formData.get("company") || "",
+    taxId: formData.get("taxId") || "",
+    province: formData.get("province") || undefined,
+    city: formData.get("city") || "",
+    address: formData.get("address") || "",
     description: formData.get("description") || "",
     productSlug: formData.get("productSlug") || "",
   });
@@ -91,6 +96,22 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
   if (current) {
     userId = current.id;
     emailConfirmed = current.emailVerified && current.email === data.email;
+    // First address this customer gives us: keep it in the account too.
+    if ((await prisma.address.count({ where: { userId } })) === 0) {
+      await prisma.address.create({
+        data: {
+          userId,
+          label: "Principal",
+          recipientName: data.name,
+          phone: data.phone,
+          province: data.province,
+          city: data.city,
+          neighborhood: "",
+          street: data.address || "",
+          isDefault: true,
+        },
+      });
+    }
   } else {
     const existing = await prisma.user.findUnique({ where: { email: data.email }, select: { id: true } });
     userId =
@@ -102,8 +123,22 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
             email: data.email,
             phone: data.phone,
             company: data.company || null,
+            taxId: data.taxId || null,
             passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10),
             hasPassword: false,
+            // The address given here becomes the new account's first address.
+            addresses: {
+              create: {
+                label: "Principal",
+                recipientName: data.name,
+                phone: data.phone,
+                province: data.province,
+                city: data.city,
+                neighborhood: "",
+                street: data.address || "",
+                isDefault: true,
+              },
+            },
           },
           select: { id: true },
         })
@@ -120,6 +155,10 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
       email: data.email,
       phone: data.phone,
       company: data.company || null,
+      taxId: data.taxId || null,
+      province: data.province,
+      city: data.city,
+      address: data.address || null,
       productId: product?.id ?? null,
       productName: product?.name ?? null,
       description: data.description || null,
@@ -135,10 +174,13 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
     name: data.name,
     email: data.email,
     phone: data.phone,
-    company: data.company || null,
+    company: data.company ? `${data.company}${data.taxId ? ` (NUIT ${data.taxId})` : ""}` : null,
     productName: product?.name ?? null,
     description: data.description || null,
-    details: describeQuoteDetails(data.type, details),
+    details: [
+      { label: "Localização", value: [data.address, data.city, PROVINCE_LABELS[data.province]].filter(Boolean).join(", ") },
+      ...describeQuoteDetails(data.type, details),
+    ],
     images: imageUrls,
   };
   const site = getSiteUrl();

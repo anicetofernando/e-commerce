@@ -270,6 +270,18 @@ export const quoteRequestSchema = z.object({
   email: z.email("Introduza um email válido.").trim().toLowerCase(),
   phone: z.string().trim().min(9, "Introduza um número de telefone válido.").max(30),
   company: z.string().trim().max(120).optional().or(z.literal("")),
+  taxId: z
+    .string()
+    .trim()
+    .regex(/^\d{9}$/, "O NUIT tem 9 dígitos.")
+    .optional()
+    .or(z.literal("")),
+  province: z.enum(
+    ["MAPUTO_CIDADE", "MAPUTO_PROVINCIA", "GAZA", "INHAMBANE", "SOFALA", "MANICA", "TETE", "ZAMBEZIA", "NAMPULA", "CABO_DELGADO", "NIASSA"],
+    "Escolha a província.",
+  ),
+  city: z.string().trim().min(2, "Indique a cidade ou distrito.").max(80),
+  address: z.string().trim().max(200).optional().or(z.literal("")),
   description: z.string().trim().max(3000, "A descrição é demasiado longa.").optional().or(z.literal("")),
   productSlug: z.string().trim().max(200).optional().or(z.literal("")),
 });

@@ -1,5 +1,6 @@
 "use server";
 
+import { safeNextPath } from "@/lib/utils";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
@@ -103,7 +104,7 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
   }
 
   await createSession(user.id);
-  redirect(user.role === "ADMIN" ? "/admin" : "/conta");
+  redirect(safeNextPath(formData.get("next")) ?? (user.role === "ADMIN" ? "/admin" : "/conta"));
 }
 
 export async function logout() {

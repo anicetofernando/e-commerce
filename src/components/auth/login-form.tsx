@@ -6,11 +6,12 @@ import { login } from "@/actions/auth";
 import { Input, Label, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string | null }) {
   const [state, action] = useActionState(login, undefined);
 
   return (
     <form action={action} className="space-y-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {state?.message && <FormAlert message={state.message} tone="error" />}
 
       <div>

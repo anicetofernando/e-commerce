@@ -48,3 +48,9 @@ export function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)+/g, "");
 }
+
+/** A same-site path to return to after login ("/cotacao"), or null for anything else (other sites, "//x", "/\\x"). */
+export function safeNextPath(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  return /^\/(?![/\\])[\w\-./?=&%]*$/.test(value) ? value : null;
+}

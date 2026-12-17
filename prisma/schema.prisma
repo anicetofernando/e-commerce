@@ -482,6 +482,12 @@ model QuoteRequest {
   email          String
   phone          String
   company        String?
+  /// Company tax number (NUIT), when the request is made for a company.
+  taxId          String?
+  province       Province?
+  city           String?
+  /// Street, neighbourhood and any reference point.
+  address        String?
   productId      String?
   product        Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
   productName    String?
