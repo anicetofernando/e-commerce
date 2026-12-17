@@ -1,9 +1,7 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
-import { Client } from "basic-ftp";
 
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 
@@ -18,52 +16,67 @@ export function detectImageExtension(bytes: Buffer): string | null {
   return IMAGE_SIGNATURES.find((s) => s.test(bytes))?.ext ?? null;
 }
 
-function ftpConfigured() {
-  return Boolean(process.env.FTP_HOST && process.env.FTP_USER && process.env.FTP_PASS && process.env.UPLOADS_PUBLIC_URL);
+function cloudinaryConfig() {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const key = process.env.CLOUDINARY_API_KEY?.trim();
+  const secret = process.env.CLOUDINARY_API_SECRET?.trim();
+  return cloud && key && secret ? { cloud, key, secret } : null;
 }
 
-/** Whether uploaded photos can be stored right now (cPanel FTP, or the local folder in development). */
+/** Whether uploaded photos can be stored right now (Cloudinary, or the local folder in development). */
 export function uploadsAvailable() {
-  return ftpConfigured() || process.env.NODE_ENV !== "production";
+  return Boolean(cloudinaryConfig()) || process.env.NODE_ENV !== "production";
+}
+
+/** Cloudinary signature: SHA-1 of the sorted parameters followed by the API secret. */
+export function cloudinarySignature(params: Record<string, string>, secret: string) {
+  const query = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${params[k]}`)
+    .join("&");
+  return createHash("sha1").update(query + secret).digest("hex");
 }
 
 /**
  * Stores images in `folder` and returns their public URLs. In production
- * they go to the company's cPanel hosting over FTPS (FTP_* settings, served
- * from UPLOADS_PUBLIC_URL); in development, to public/uploads.
+ * they go to Cloudinary with a signed upload (CLOUDINARY_* settings; the
+ * secret never leaves the server); in development, to public/uploads.
  */
 export async function saveImages(folder: string, files: { bytes: Buffer; ext: string }[]): Promise<string[]> {
   if (files.length === 0) return [];
   const month = new Date().toISOString().slice(0, 7);
-  const names = files.map((f) => `${month}/${randomBytes(12).toString("hex")}.${f.ext}`);
+  const ids = files.map(() => randomBytes(12).toString("hex"));
 
-  if (ftpConfigured()) {
-    const client = new Client(20_000);
-    try {
-      await client.access({
-        host: process.env.FTP_HOST!,
-        port: Number(process.env.FTP_PORT) || 21,
-        user: process.env.FTP_USER!,
-        password: process.env.FTP_PASS!,
-        secure: process.env.FTP_SECURE !== "false",
+  const cfg = cloudinaryConfig();
+  if (cfg) {
+    const urls: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const params = {
+        folder: `albimaq/${folder}/${month}`,
+        public_id: ids[i],
+        timestamp: String(Math.floor(Date.now() / 1000)),
+      };
+      const form = new FormData();
+      for (const [k, v] of Object.entries(params)) form.append(k, v);
+      form.append("api_key", cfg.key);
+      form.append("signature", cloudinarySignature(params, cfg.secret));
+      form.append("file", new Blob([new Uint8Array(files[i].bytes)]), `${ids[i]}.${files[i].ext}`);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/image/upload`, {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.timeout(30_000),
       });
-      const base = (process.env.FTP_DIR || "/").replace(/\/$/, "");
-      for (let i = 0; i < files.length; i++) {
-        const remote = `${base}/${folder}/${names[i]}`;
-        await client.ensureDir(path.posix.dirname(remote));
-        await client.cd("/");
-        await client.uploadFrom(Readable.from(files[i].bytes), remote);
-      }
-    } finally {
-      client.close();
+      const data = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
+      if (!res.ok || !data.secure_url) throw new Error(`Cloudinary upload failed (${res.status}): ${data.error?.message ?? "unknown"}`);
+      urls.push(data.secure_url);
     }
-    const publicBase = process.env.UPLOADS_PUBLIC_URL!.replace(/\/$/, "");
-    return names.map((n) => `${publicBase}/${folder}/${n}`);
+    return urls;
   }
 
   if (process.env.NODE_ENV === "production") {
-    throw new Error("Image uploads are not configured (FTP_* / UPLOADS_PUBLIC_URL).");
+    throw new Error("Image uploads are not configured (CLOUDINARY_*).");
   }
+  const names = files.map((f, i) => `${month}/${ids[i]}.${f.ext}`);
   const root = path.join(process.cwd(), "public", "uploads", folder);
   for (let i = 0; i < files.length; i++) {
     const target = path.join(root, names[i]);
