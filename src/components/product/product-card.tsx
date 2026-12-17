@@ -3,16 +3,19 @@ import Link from "next/link";
 import { Rating } from "@/components/ui/rating";
 import { Badge } from "@/components/ui/badge";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
+import { Button } from "@/components/ui/button";
 import { formatCurrency, cn } from "@/lib/utils";
 import { BRAND_LOGOS } from "@/lib/brand-logos";
 import type { ProductCardData } from "@/lib/types";
 
 export function ProductCard({ product, className }: { product: ProductCardData; className?: string }) {
-  const discount = product.compareAtPrice
+  // Already includes the store-wide quote mode (applied in lib/data).
+  const quoteOnly = product.quoteOnly;
+  const discount = !quoteOnly && product.compareAtPrice
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : null;
   const outOfStock = product.stockQuantity <= 0;
-  const lowStock = !outOfStock && product.stockQuantity <= 5;
+  const lowStock = !quoteOnly && !outOfStock && product.stockQuantity <= 5;
   const brandLogos = product.brands
     .map((b) => ({ ...b, logo: BRAND_LOGOS[b.slug] }))
     .filter((b) => b.logo)
@@ -54,7 +57,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
             ))}
           </div>
         )}
-        {outOfStock && (
+        {outOfStock && !quoteOnly && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/70">
             <Badge tone="red">Sem Stock</Badge>
           </div>
@@ -77,28 +80,45 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
           <div className="mt-1.5 h-[18px]" />
         )}
 
-        <div className="mt-2.5 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-ink-900">{formatCurrency(product.price)}</span>
-          {product.compareAtPrice && (
-            <span className="text-sm text-ink-400 line-through">{formatCurrency(product.compareAtPrice)}</span>
-          )}
-        </div>
-        {lowStock && <p className="mt-1 text-xs font-medium text-amber-600">Últimas {product.stockQuantity} unidades</p>}
+        {quoteOnly ? (
+          <div className="mt-2.5">
+            <p className="text-sm font-semibold text-ink-700">Preço sob consulta</p>
+            <p className={cn("mt-0.5 text-xs font-medium", outOfStock ? "text-amber-600" : "text-green-700")}>
+              {outOfStock ? "Sob consulta" : "Disponível"}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-lg font-bold text-ink-900">{formatCurrency(product.price)}</span>
+              {product.compareAtPrice && (
+                <span className="text-sm text-ink-400 line-through">{formatCurrency(product.compareAtPrice)}</span>
+              )}
+            </div>
+            {lowStock && <p className="mt-1 text-xs font-medium text-amber-600">Últimas {product.stockQuantity} unidades</p>}
+          </>
+        )}
 
         <div className="mt-auto pt-3">
-          <AddToCartButton
-            product={{
-              id: product.id,
-              name: product.name,
-              slug: product.slug,
-              sku: product.sku,
-              price: product.price,
-              image: product.image?.url ?? "",
-              stockQuantity: product.stockQuantity,
-            }}
-            className="w-full"
-            size="sm"
-          />
+          {quoteOnly ? (
+            <Button href={`/cotacao?produto=${product.slug}`} size="sm" className="w-full">
+              Pedir Cotação
+            </Button>
+          ) : (
+            <AddToCartButton
+              product={{
+                id: product.id,
+                name: product.name,
+                slug: product.slug,
+                sku: product.sku,
+                price: product.price,
+                image: product.image?.url ?? "",
+                stockQuantity: product.stockQuantity,
+              }}
+              className="w-full"
+              size="sm"
+            />
+          )}
         </div>
       </div>
     </div>

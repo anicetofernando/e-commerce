@@ -122,6 +122,7 @@ export const adminProductSchema = z.object({
   weightKg: z.coerce.number().positive().optional().or(z.literal("")),
   warrantyMonths: z.coerce.number().int().min(0).optional().or(z.literal("")),
   isFeatured: z.boolean().optional(),
+  quoteOnly: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -262,3 +263,18 @@ export const adminSiteSettingsSchema = z.object({
 });
 
 export type AdminSiteSettingsInput = z.infer<typeof adminSiteSettingsSchema>;
+
+export const quoteRequestSchema = z.object({
+  type: z.enum(["VENDA", "ALUGUER", "REPARACAO", "MANUTENCAO", "TRANSPORTE"], "Escolha o tipo de pedido."),
+  name: z.string().trim().min(2, "Indique o seu nome.").max(120),
+  email: z.email("Introduza um email válido.").trim().toLowerCase(),
+  phone: z.string().trim().min(9, "Introduza um número de telefone válido.").max(30),
+  company: z.string().trim().max(120).optional().or(z.literal("")),
+  description: z.string().trim().max(3000, "A descrição é demasiado longa.").optional().or(z.literal("")),
+  productSlug: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
+export const adminQuoteUpdateSchema = z.object({
+  status: z.enum(["NOVA", "EM_ANALISE", "RESPONDIDA", "ACEITE", "RECUSADA", "FECHADA"]),
+  adminNotes: z.string().trim().max(5000).optional().or(z.literal("")),
+});

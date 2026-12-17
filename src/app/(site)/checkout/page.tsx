@@ -3,11 +3,14 @@ import { Container } from "@/components/ui/container";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getSiteSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Finalizar Compra" };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
+  if ((await getSiteSettings()).quoteOnlyMode) redirect("/cotacao");
   const user = await getCurrentUser();
   const addresses = user
     ? await prisma.address.findMany({ where: { userId: user.id }, orderBy: { isDefault: "desc" } })

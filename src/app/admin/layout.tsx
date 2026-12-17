@@ -9,14 +9,15 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
 
-  const [messages, reviews] = await Promise.all([
+  const [messages, reviews, quotes] = await Promise.all([
     prisma.contactMessage.count({ where: { isRead: false } }),
     prisma.review.count({ where: { isApproved: false } }),
+    prisma.quoteRequest.count({ where: { status: "NOVA" } }),
   ]);
 
   return (
     <div className="flex h-screen bg-ink-50/60">
-      <AdminSidebar counts={{ messages, reviews }} />
+      <AdminSidebar counts={{ messages, reviews, quotes }} />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         <header className="flex h-16 shrink-0 items-center justify-end gap-4 border-b border-ink-100 bg-white px-6">

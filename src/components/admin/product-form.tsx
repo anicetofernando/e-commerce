@@ -33,6 +33,7 @@ type ProductFormData = {
   weightKg: number | null;
   warrantyMonths: number;
   isFeatured: boolean;
+  quoteOnly?: boolean;
   isActive: boolean;
   images: { url: string; alt: string }[];
   specs: { label: string; value: string }[];
@@ -187,6 +188,13 @@ export function ProductForm({
           <input id="isFeatured" name="isFeatured" type="checkbox" defaultChecked={product?.isFeatured ?? false} className="h-4 w-4 accent-brand-600" />
           <Label htmlFor="isFeatured" className="mb-0">
             Produto em destaque
+          </Label>
+        </div>
+        <div className="flex items-start gap-2">
+          <input id="quoteOnly" name="quoteOnly" type="checkbox" defaultChecked={product?.quoteOnly ?? false} className="mt-0.5 h-4 w-4 accent-brand-600" />
+          <Label htmlFor="quoteOnly" className="mb-0">
+            Só por cotação
+            <span className="block text-xs font-normal text-ink-500">Esconde o preço deste produto; o cliente pede uma cotação em vez de comprar.</span>
           </Label>
         </div>
       </div>

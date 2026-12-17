@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { CONTACT_INFO } from "@/lib/constants";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
@@ -34,6 +35,7 @@ function toCardData(
     averageRating: Number(product.averageRating),
     reviewCount: product.reviewCount,
     isFeatured: product.isFeatured,
+    quoteOnly: product.quoteOnly,
     image: product.images[0] ? { url: product.images[0].url, alt: product.images[0].alt } : null,
     categoryName: product.category.name,
     categorySlug: product.category.slug,
@@ -74,7 +76,7 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardData[]>
     take: limit,
     orderBy: { createdAt: "desc" },
   });
-  return products.map(toCardData);
+  return await toCards(products);
 }
 
 export async function getNewProducts(limit = 8): Promise<ProductCardData[]> {
@@ -84,7 +86,7 @@ export async function getNewProducts(limit = 8): Promise<ProductCardData[]> {
     take: limit,
     orderBy: { createdAt: "desc" },
   });
-  return products.map(toCardData);
+  return await toCards(products);
 }
 
 export async function getPopularProducts(limit = 8): Promise<ProductCardData[]> {
@@ -94,7 +96,7 @@ export async function getPopularProducts(limit = 8): Promise<ProductCardData[]> 
     take: limit,
     orderBy: [{ reviewCount: "desc" }, { averageRating: "desc" }],
   });
-  return products.map(toCardData);
+  return await toCards(products);
 }
 
 export type ProductFilters = {
@@ -175,7 +177,7 @@ export async function searchProducts(filters: ProductFilters) {
   ]);
 
   return {
-    products: products.map(toCardData),
+    products: await toCards(products),
     total,
     page,
     pageSize: PAGE_SIZE,
@@ -217,7 +219,7 @@ export async function getRelatedProducts(categoryId: string, excludeId: string, 
     take: limit,
     orderBy: { isFeatured: "desc" },
   });
-  return products.map(toCardData);
+  return await toCards(products);
 }
 
 export async function getBrandsWithModels() {
@@ -281,7 +283,7 @@ export async function getUserOrders(userId: string) {
   }));
 }
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async function getSiteSettings() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });
   if (settings) return { ...settings, usdExchangeRate: Number(settings.usdExchangeRate) };
 
@@ -295,8 +297,24 @@ export async function getSiteSettings() {
     address: CONTACT_INFO.address,
     hours: CONTACT_INFO.hours,
     usdExchangeRate: 64,
+    quoteOnlyMode: false,
     updatedAt: new Date(),
   };
+});
+
+/** Card data with the store-wide quote mode applied to every product. */
+async function toCards(products: Parameters<typeof toCardData>[0][]): Promise<ProductCardData[]> {
+  const { quoteOnlyMode } = await getSiteSettings();
+  return products.map((p) => {
+    const card = toCardData(p);
+    // Quote-only prices never leave the server, not even hidden in the page data.
+    return quoteOnlyMode || card.quoteOnly ? { ...card, quoteOnly: true, price: 0, compareAtPrice: null } : card;
+  });
+}
+
+/** True when this product must be sold by quote (no price, no checkout). */
+export async function isQuoteOnly(product: { quoteOnly: boolean }) {
+  return product.quoteOnly || (await getSiteSettings()).quoteOnlyMode;
 }
 
 const DEFAULT_HERO_SLIDES = [

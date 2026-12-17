@@ -2,12 +2,22 @@
 
 import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
-import { verifyEmailCode, resendVerificationCode } from "@/actions/auth";
+import { verifyEmailCode, resendVerificationCode, type AuthFormState } from "@/actions/auth";
 import { Input, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function VerifyCodeForm() {
-  const [state, action] = useActionState(verifyEmailCode, undefined);
+export function VerifyCodeForm({
+  verifyAction = verifyEmailCode,
+  resendAction = resendVerificationCode,
+  laterHref = "/conta",
+  laterLabel = "Confirmar mais tarde",
+}: {
+  verifyAction?: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
+  resendAction?: () => Promise<{ ok: boolean; message: string }>;
+  laterHref?: string;
+  laterLabel?: string;
+}) {
+  const [state, action] = useActionState(verifyAction, undefined);
   const [isResending, startResend] = useTransition();
   const [resend, setResend] = useState<{ message: string; ok: boolean } | undefined>();
 
@@ -26,6 +36,7 @@ export function VerifyCodeForm() {
           className="text-center font-mono text-2xl tracking-[0.5em]"
         />
         <FieldError messages={state?.errors?.code} />
+        {state?.message && <FormAlert message={state.message} tone="error" />}
         <SubmitButton className="w-full justify-center" size="lg">
           Confirmar Email
         </SubmitButton>
@@ -40,7 +51,7 @@ export function VerifyCodeForm() {
           disabled={isResending}
           onClick={() =>
             startResend(async () => {
-              setResend(await resendVerificationCode());
+              setResend(await resendAction());
             })
           }
           className="font-semibold text-brand-600 hover:underline disabled:opacity-50"
@@ -50,8 +61,8 @@ export function VerifyCodeForm() {
         .
       </p>
       <p className="text-sm">
-        <Link href="/conta" className="text-ink-500 hover:text-brand-600">
-          Confirmar mais tarde
+        <Link href={laterHref} className="text-ink-500 hover:text-brand-600">
+          {laterLabel}
         </Link>
       </p>
     </div>

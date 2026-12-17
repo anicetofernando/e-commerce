@@ -10,7 +10,7 @@ import { ProductGrid } from "@/components/product/product-grid";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductActions } from "@/components/product/product-actions";
 import { ReviewForm } from "@/components/product/review-form";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { getProductBySlug, getRelatedProducts, isQuoteOnly } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -33,9 +33,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, user] = await Promise.all([
+  const [related, user, quoteOnly] = await Promise.all([
     getRelatedProducts(product.categoryId, product.id, 4),
     getCurrentUser(),
+    isQuoteOnly(product),
   ]);
 
   let initialWishlisted = false;
@@ -46,7 +47,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     initialWishlisted = Boolean(existing);
   }
 
-  const discount = product.compareAtPrice
+  const discount = !quoteOnly && product.compareAtPrice
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : null;
   const outOfStock = product.stockQuantity <= 0;
@@ -88,18 +89,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {product.oemNumber && <span className="text-sm text-ink-400">· OEM: {product.oemNumber}</span>}
           </div>
 
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-3xl font-black text-ink-900">{formatCurrency(product.price)}</span>
-            {product.compareAtPrice && (
-              <>
-                <span className="text-lg text-ink-400 line-through">{formatCurrency(product.compareAtPrice)}</span>
-                <Badge tone="brand">-{discount}%</Badge>
-              </>
-            )}
-          </div>
+          {quoteOnly ? (
+            <p className="mt-5 text-xl font-bold text-ink-900">Preço sob consulta</p>
+          ) : (
+            <div className="mt-5 flex items-baseline gap-3">
+              <span className="text-3xl font-black text-ink-900">{formatCurrency(product.price)}</span>
+              {product.compareAtPrice && (
+                <>
+                  <span className="text-lg text-ink-400 line-through">{formatCurrency(product.compareAtPrice)}</span>
+                  <Badge tone="brand">-{discount}%</Badge>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge tone={outOfStock ? "red" : "green"}>{outOfStock ? "Sem Stock" : `Em Stock (${product.stockQuantity} un.)`}</Badge>
+            {quoteOnly ? (
+              <Badge tone={outOfStock ? "amber" : "green"}>{outOfStock ? "Sob consulta" : "Disponível"}</Badge>
+            ) : (
+              <Badge tone={outOfStock ? "red" : "green"}>{outOfStock ? "Sem Stock" : `Em Stock (${product.stockQuantity} un.)`}</Badge>
+            )}
             {product.condition !== "NOVO" && (
               <Badge tone="ink">{product.condition === "RECONDICIONADO" ? "Recondicionado" : "Usado"}</Badge>
             )}
@@ -110,12 +119,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
           <div className="mt-6">
             <ProductActions
+              quoteOnly={quoteOnly}
               product={{
                 id: product.id,
                 name: product.name,
                 slug: product.slug,
                 sku: product.sku,
-                price: product.price,
+                price: quoteOnly ? 0 : product.price,
                 image: product.images[0]?.url ?? "",
                 stockQuantity: product.stockQuantity,
               }}

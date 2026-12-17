@@ -4,11 +4,14 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { WishlistButton } from "@/components/product/wishlist-button";
+import { Button } from "@/components/ui/button";
 
 export function ProductActions({
   product,
   initialWishlisted,
+  quoteOnly = false,
 }: {
+  quoteOnly?: boolean;
   product: {
     id: string;
     name: string;
@@ -22,6 +25,17 @@ export function ProductActions({
 }) {
   const [quantity, setQuantity] = useState(1);
   const outOfStock = product.stockQuantity <= 0;
+
+  if (quoteOnly) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button href={`/cotacao?produto=${product.slug}`} size="lg">
+          Pedir Cotação
+        </Button>
+        <WishlistButton productId={product.id} initialWishlisted={initialWishlisted} variant="full" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-3">

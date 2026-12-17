@@ -68,7 +68,7 @@ export default function ServicosPage() {
               <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{service.title}</h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-600">{service.description}</p>
               <div className="mt-6">
-                <Button href="/contacto">Pedir Orçamento</Button>
+                <Button href={`/cotacao?tipo=${service.id}`}>Pedir Orçamento</Button>
               </div>
             </div>
             <div className="relative h-64 sm:h-80">

@@ -19,6 +19,7 @@ export const getCurrentUser = cache(async () => {
       taxId: true,
       role: true,
       emailVerified: true,
+      hasPassword: true,
       createdAt: true,
     },
   });

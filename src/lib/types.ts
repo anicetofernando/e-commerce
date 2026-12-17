@@ -12,6 +12,7 @@ export type ProductCardData = {
   averageRating: number;
   reviewCount: number;
   isFeatured: boolean;
+  quoteOnly: boolean;
   image: { url: string; alt: string } | null;
   categoryName: string;
   categorySlug: string;

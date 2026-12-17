@@ -8,16 +8,9 @@ import { createSession, deleteSession } from "@/lib/session";
 import { getCurrentUser } from "@/lib/auth";
 import { loginSchema, signupSchema, requestPasswordResetSchema, resetPasswordSchema } from "@/lib/validation";
 import { sendEmail, getSiteUrl } from "@/lib/email";
-import { passwordResetEmail, emailVerificationCodeEmail } from "@/lib/email-templates";
+import { passwordResetEmail } from "@/lib/email-templates";
+import { confirmCode, issueVerificationCode, resendCode } from "@/lib/account-codes";
 import { isWithinCooldown } from "@/lib/rate-limit";
-import {
-  CODE_TTL_MS,
-  MAX_ATTEMPTS,
-  checkCode,
-  generateCode,
-  hashCode,
-  resendWaitSeconds,
-} from "@/lib/verification-code";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const RESET_REQUEST_COOLDOWN_MS = 2 * 60 * 1000;
@@ -77,26 +70,6 @@ export async function signup(_prevState: AuthFormState, formData: FormData): Pro
   redirect("/verificar-email");
 }
 
-/** Creates a fresh 6-digit code for the user, stores its hash and emails it. */
-async function issueVerificationCode(userId: string, email: string) {
-  const code = generateCode();
-  const now = new Date();
-  await prisma.user.update({
-    where: { id: userId },
-    data: {
-      emailVerificationCodeHash: hashCode(userId, code),
-      emailVerificationCodeExpiresAt: new Date(now.getTime() + CODE_TTL_MS),
-      emailVerificationCodeSentAt: now,
-      emailVerificationAttempts: 0,
-    },
-  });
-  await sendEmail({
-    to: email,
-    subject: `${code} é o seu código de confirmação`,
-    html: emailVerificationCodeEmail(code),
-  });
-}
-
 export async function login(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const validated = loginSchema.safeParse({
     email: formData.get("email"),
@@ -114,6 +87,14 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
 
   if (!user) {
     return { message: "Email ou palavra-passe incorretos.", values };
+  }
+
+  if (!user.hasPassword) {
+    return {
+      message:
+        "Esta conta foi criada num pedido de cotação e ainda não tem palavra-passe. Use «Esqueceu-se da palavra-passe?» para criar uma.",
+      values,
+    };
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
@@ -173,7 +154,8 @@ export async function resetPassword(token: string, _prevState: AuthFormState, fo
   const passwordHash = await bcrypt.hash(validated.data.password, 10);
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash, resetToken: null, resetTokenExpiresAt: null },
+    // The reset link reached this inbox, so the email is confirmed too.
+    data: { passwordHash, hasPassword: true, emailVerified: true, resetToken: null, resetTokenExpiresAt: null },
   });
 
   await createSession(user.id);
@@ -195,50 +177,8 @@ export async function verifyEmailCode(_prevState: AuthFormState, formData: FormD
   if (!current) redirect("/entrar");
   if (current.emailVerified) redirect("/conta");
 
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: current.id },
-    select: {
-      id: true,
-      emailVerificationCodeHash: true,
-      emailVerificationCodeExpiresAt: true,
-      emailVerificationAttempts: true,
-    },
-  });
-
-  const result = checkCode(user.id, String(formData.get("code") ?? ""), {
-    codeHash: user.emailVerificationCodeHash,
-    expiresAt: user.emailVerificationCodeExpiresAt,
-    attempts: user.emailVerificationAttempts,
-  });
-
-  if (result === "wrong") {
-    const attempts = user.emailVerificationAttempts + 1;
-    await prisma.user.update({ where: { id: user.id }, data: { emailVerificationAttempts: attempts } });
-    const left = MAX_ATTEMPTS - attempts;
-    return {
-      errors: {
-        code: [
-          left > 0
-            ? `Código incorreto. Restam ${left} ${left === 1 ? "tentativa" : "tentativas"}.`
-            : "Código incorreto. Peça um novo código.",
-        ],
-      },
-    };
-  }
-  if (result === "expired") return { errors: { code: ["Este código expirou. Peça um novo código."] } };
-  if (result === "too-many-attempts") return { errors: { code: ["Demasiadas tentativas. Peça um novo código."] } };
-  if (result === "missing") return { errors: { code: ["Ainda não há código ativo. Peça um novo código."] } };
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: {
-      emailVerified: true,
-      emailVerificationToken: null,
-      emailVerificationCodeHash: null,
-      emailVerificationCodeExpiresAt: null,
-      emailVerificationAttempts: 0,
-    },
-  });
+  const result = await confirmCode(current.id, String(formData.get("code") ?? ""));
+  if (!result.ok) return { errors: { code: [result.error] } };
   redirect("/conta?email=confirmado");
 }
 
@@ -251,15 +191,5 @@ export async function resendVerificationCode(): Promise<{ message: string; ok: b
     return { ok: false, message: "O seu email já está confirmado." };
   }
 
-  const { emailVerificationCodeSentAt } = await prisma.user.findUniqueOrThrow({
-    where: { id: current.id },
-    select: { emailVerificationCodeSentAt: true },
-  });
-  const wait = resendWaitSeconds(emailVerificationCodeSentAt);
-  if (wait > 0) {
-    return { ok: false, message: `Aguarde ${wait} segundos antes de pedir outro código.` };
-  }
-
-  await issueVerificationCode(current.id, current.email);
-  return { ok: true, message: `Enviámos um novo código para ${current.email}.` };
+  return resendCode(current.id, current.email);
 }

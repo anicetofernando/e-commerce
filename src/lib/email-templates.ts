@@ -81,16 +81,19 @@ function layout(title: string, bodyHtml: string, preheader = "") {
 </html>`;
 }
 
-export function emailVerificationCodeEmail(code: string) {
+export function emailVerificationCodeEmail(code: string, quoteNumber?: string) {
+  const intro = quoteNumber
+    ? `Recebemos o seu pedido de cotação <strong>${escapeHtml(quoteNumber)}</strong>. Para o confirmar e aceder à sua área de cliente, introduza este código no site:`
+    : `Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:`;
   return layout(
-    "Confirme o seu email",
+    quoteNumber ? "Confirme o seu pedido" : "Confirme o seu email",
     `
-      <p style="margin: 0 0 14px;">Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:</p>
+      <p style="margin: 0 0 14px;">${intro}</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 26px 0;">
         <tr><td align="center" style="padding: 22px; background: ${BRAND_LIGHT}; border: 2px dashed ${BRAND}; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; letter-spacing: 10px; color: ${BRAND};">${code}</td></tr>
       </table>
       <p style="margin: 0 0 14px;">O código é válido durante <strong>15 minutos</strong>.</p>
-      <p style="margin: 0; color: ${MUTED};">Se não criou esta conta, pode ignorar este email.</p>
+      <p style="margin: 0; color: ${MUTED};">${quoteNumber ? "Se não fez este pedido" : "Se não criou esta conta"}, pode ignorar este email.</p>
     `,
     `O seu código de confirmação é ${code}`,
   );
@@ -185,4 +188,67 @@ export function orderStatusEmail(params: {
       `Encomenda ${params.orderNumber}: ${label}`,
     ),
   };
+}
+
+type QuoteSummary = {
+  number: string;
+  typeLabel: string;
+  name: string;
+  email: string;
+  phone: string;
+  company?: string | null;
+  productName?: string | null;
+  description?: string | null;
+  details: { label: string; value: string }[];
+  images: string[];
+};
+
+function quoteSummaryPanel(q: QuoteSummary, includeContact: boolean) {
+  const rows: string[] = [
+    `Pedido: <strong>${escapeHtml(q.number)}</strong>`,
+    `Tipo: <strong>${escapeHtml(q.typeLabel)}</strong>`,
+  ];
+  if (q.productName) rows.push(`Produto: <strong>${escapeHtml(q.productName)}</strong>`);
+  for (const d of q.details) rows.push(`${escapeHtml(d.label)}: <strong>${escapeHtml(d.value)}</strong>`);
+  if (includeContact) {
+    rows.push(`Cliente: <strong>${escapeHtml(q.name)}</strong>${q.company ? ` (${escapeHtml(q.company)})` : ""}`);
+    rows.push(`Email: <a href="mailto:${escapeHtml(q.email)}" style="color: ${BRAND};">${escapeHtml(q.email)}</a>`);
+    rows.push(`Telefone: <strong>${escapeHtml(q.phone)}</strong>`);
+  }
+  const description = q.description
+    ? `<p style="margin: 0 0 14px;"><strong>Descrição:</strong><br />${escapeHtml(q.description).replace(/\n/g, "<br />")}</p>`
+    : "";
+  const photos = q.images.length
+    ? `<p style="margin: 0 0 14px;"><strong>Fotos (${q.images.length}):</strong> ${q.images
+        .map((url, i) => `<a href="${escapeHtml(url)}" style="color: ${BRAND};">foto ${i + 1}</a>`)
+        .join(" · ")}</p>`
+    : "";
+  return panel(rows.join("<br />")) + description + photos;
+}
+
+/** To a signed-in customer right after sending a quote request. */
+export function quoteReceivedEmail(q: QuoteSummary, accountUrl: string) {
+  return layout(
+    "Recebemos o seu pedido de cotação",
+    `
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(q.name)},</p>
+      <p style="margin: 0;">Obrigado pelo seu pedido. A nossa equipa vai analisá-lo e enviar-lhe a cotação o mais breve possível.</p>
+      ${quoteSummaryPanel(q, false)}
+      ${button(accountUrl, "Ver os meus pedidos")}
+    `,
+    `Pedido de cotação ${q.number} recebido`,
+  );
+}
+
+/** To the company inbox whenever a quote request arrives. */
+export function newQuoteAdminEmail(q: QuoteSummary, adminUrl: string) {
+  return layout(
+    `Novo pedido de cotação: ${escapeHtml(q.typeLabel)}`,
+    `
+      <p style="margin: 0;">Chegou um novo pedido de cotação pelo site.</p>
+      ${quoteSummaryPanel(q, true)}
+      ${button(adminUrl, "Abrir no painel")}
+    `,
+    `${q.number} · ${q.name}`,
+  );
 }

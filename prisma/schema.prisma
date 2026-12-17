@@ -48,6 +48,9 @@ model User {
   emailVerificationCodeExpiresAt DateTime?
   emailVerificationCodeSentAt    DateTime?
   emailVerificationAttempts      Int       @default(0)
+  // False for accounts created from a quote request until the customer
+  // chooses a password (they confirm their email with the 6-digit code).
+  hasPassword               Boolean   @default(true)
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
 
@@ -55,6 +58,7 @@ model User {
   orders    Order[]
   reviews   Review[]
   wishlist  WishlistItem[]
+  quotes    QuoteRequest[]
 }
 
 model Address {
@@ -163,6 +167,8 @@ model Product {
   warrantyMonths        Int              @default(0)
   isFeatured            Boolean          @default(false)
   isActive              Boolean          @default(true)
+  // Hide the price and checkout for this product: customers ask for a quote.
+  quoteOnly             Boolean          @default(false)
   averageRating         Decimal          @default(0) @db.Decimal(2, 1)
   reviewCount           Int              @default(0)
   createdAt             DateTime         @default(now())
@@ -174,6 +180,7 @@ model Product {
   reviews       Review[]
   wishlistedBy  WishlistItem[]
   orderItems    OrderItem[]
+  quoteRequests QuoteRequest[]
 
   @@index([categoryId])
   @@index([isFeatured])
@@ -428,6 +435,9 @@ model SiteSettings {
   // MZN per 1 USD, used to convert order totals for the international card
   // (Stripe) checkout — Stripe does not settle in MZN.
   usdExchangeRate Decimal @default(64) @db.Decimal(10, 4)
+  // Quote-only store: no prices, cart or checkout anywhere; every product
+  // shows "Pedir Cotação" instead.
+  quoteOnlyMode  Boolean  @default(false)
   updatedAt      DateTime @updatedAt
 }
 
@@ -439,4 +449,52 @@ model PricingTable {
   id        String   @id @default("singleton")
   data      Json     @default("{}")
   updatedAt DateTime @updatedAt
+}
+
+enum QuoteType {
+  VENDA
+  ALUGUER
+  REPARACAO
+  MANUTENCAO
+  TRANSPORTE
+}
+
+enum QuoteStatus {
+  NOVA
+  EM_ANALISE
+  RESPONDIDA
+  ACEITE
+  RECUSADA
+  FECHADA
+}
+
+/// A customer's request for a price (parts, rental, repair, maintenance or
+/// transport). Can be sent without an account; the email is confirmed with
+/// a 6-digit code, which also creates the customer's account.
+model QuoteRequest {
+  id             String      @id @default(cuid())
+  number         String      @unique
+  type           QuoteType
+  status         QuoteStatus @default(NOVA)
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  email          String
+  phone          String
+  company        String?
+  productId      String?
+  product        Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String?
+  description    String?
+  /// Type-specific answers (see src/lib/quote.ts), all optional.
+  details        Json        @default("{}")
+  images         String[]    @default([])
+  emailConfirmed Boolean     @default(false)
+  adminNotes     String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([status])
+  @@index([email])
+  @@index([userId])
 }

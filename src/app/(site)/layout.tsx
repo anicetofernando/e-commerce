@@ -2,14 +2,16 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/layout/cart-drawer";
 import { Toaster } from "@/components/ui/toaster";
+import { getSiteSettings } from "@/lib/data";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const { quoteOnlyMode } = await getSiteSettings();
   return (
     <>
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-      <CartDrawer />
+      {!quoteOnlyMode && <CartDrawer />}
       <Toaster />
     </>
   );

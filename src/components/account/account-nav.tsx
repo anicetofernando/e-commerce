@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Package, MapPin, Heart, UserCircle, LogOut } from "lucide-react";
+import { LayoutGrid, Package, MapPin, Heart, UserCircle, LogOut, FileQuestion } from "lucide-react";
 import { logout } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/conta", label: "Visão Geral", icon: LayoutGrid },
   { href: "/conta/pedidos", label: "Os Meus Pedidos", icon: Package },
+  { href: "/conta/cotacoes", label: "As Minhas Cotações", icon: FileQuestion },
   { href: "/conta/enderecos", label: "Endereços", icon: MapPin },
   { href: "/conta/favoritos", label: "Favoritos", icon: Heart },
   { href: "/conta/perfil", label: "Perfil", icon: UserCircle },

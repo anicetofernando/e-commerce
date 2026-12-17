@@ -25,6 +25,7 @@ function parseProductFormData(formData: FormData) {
     weightKg: formData.get("weightKg") || "",
     warrantyMonths: formData.get("warrantyMonths") || "",
     isFeatured: formData.get("isFeatured") === "on",
+    quoteOnly: formData.get("quoteOnly") === "on",
     isActive: formData.get("isActive") === "on",
   });
 }
@@ -86,6 +87,7 @@ export async function createProduct(_prevState: AuthFormState, formData: FormDat
       weightKg: data.weightKg ? Number(data.weightKg) : null,
       warrantyMonths: data.warrantyMonths ? Number(data.warrantyMonths) : 0,
       isFeatured: data.isFeatured ?? false,
+      quoteOnly: data.quoteOnly ?? false,
       isActive: data.isActive ?? true,
       images: { create: images.map((img, i) => ({ ...img, position: i })) },
       specs: { create: specs.map((s, i) => ({ ...s, position: i })) },
@@ -138,6 +140,7 @@ export async function updateProduct(id: string, _prevState: AuthFormState, formD
         weightKg: data.weightKg ? Number(data.weightKg) : null,
         warrantyMonths: data.warrantyMonths ? Number(data.warrantyMonths) : 0,
         isFeatured: data.isFeatured ?? false,
+        quoteOnly: data.quoteOnly ?? false,
         isActive: data.isActive ?? true,
       },
     }),

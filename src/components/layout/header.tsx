@@ -11,6 +11,7 @@ import { HeaderSearch } from "@/components/layout/header-search";
 import { Logo } from "@/components/layout/logo";
 
 export async function Header() {
+  const { quoteOnlyMode } = await getSiteSettings();
   const [categories, user, settings] = await Promise.all([getCategories(), getCurrentUser(), getSiteSettings()]);
 
   return (
@@ -62,7 +63,7 @@ export async function Header() {
           >
             <Heart size={22} />
           </Link>
-          <CartButton />
+          {!quoteOnlyMode && <CartButton />}
         </div>
       </Container>
 
@@ -114,6 +115,13 @@ export async function Header() {
                 </Link>
               </div>
             </NavDropdown>
+
+            <Link
+              href="/cotacao"
+              className="ml-auto flex shrink-0 items-center rounded-md bg-white/10 px-3 py-2 font-semibold text-white hover:bg-white/20"
+            >
+              Pedir Cotação
+            </Link>
           </nav>
         </Container>
       </div>

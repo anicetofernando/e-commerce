@@ -60,6 +60,19 @@ export async function placeOrder(input: CheckoutSubmission): Promise<CheckoutRes
     return { success: false, message: "Um ou mais produtos do carrinho já não estão disponíveis." };
   }
 
+  // Quote-only products (or the whole store in quote mode) are never sold
+  // through checkout, whatever the browser's cart says.
+  const settings = await getSiteSettings();
+  const quoteOnlyItem = products.find((p) => p.quoteOnly);
+  if (settings.quoteOnlyMode || quoteOnlyItem) {
+    return {
+      success: false,
+      message: quoteOnlyItem
+        ? `"${quoteOnlyItem.name}" é vendido por cotação. Retire-o do carrinho e peça uma cotação.`
+        : "De momento as encomendas são feitas por cotação. Peça uma cotação na página do produto.",
+    };
+  }
+
   for (const item of input.items) {
     const product = products.find((p) => p.id === item.productId);
     if (!product || product.stockQuantity < item.quantity) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  FileQuestion,
   LayoutDashboard,
   Package,
   LayoutGrid,
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
   {
     label: "Vendas",
     items: [
+      { href: "/admin/cotacoes", label: "Pedidos de Cotação", icon: FileQuestion, countKey: "quotes" as const },
       { href: "/admin/encomendas", label: "Encomendas", icon: ShoppingCart },
       { href: "/admin/clientes", label: "Clientes", icon: Users },
       { href: "/admin/avaliacoes", label: "Avaliações", icon: Star, countKey: "reviews" as const },
@@ -67,7 +69,7 @@ const NAV_GROUPS = [
   },
 ];
 
-export function AdminSidebar({ counts }: { counts: { messages: number; reviews: number } }) {
+export function AdminSidebar({ counts }: { counts: { messages: number; reviews: number; quotes: number } }) {
   const pathname = usePathname();
 
   return (
