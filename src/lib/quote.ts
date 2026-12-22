@@ -23,14 +23,39 @@ export const QUOTE_TYPE_LABELS = Object.fromEntries(QUOTE_TYPES.map((t) => [t.va
   string
 >;
 
+/** Labels in the admin panel. */
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
   NOVA: "Nova",
   EM_ANALISE: "Em análise",
-  RESPONDIDA: "Respondida",
+  RESPONDIDA: "Cotação enviada",
   ACEITE: "Aceite",
   RECUSADA: "Recusada",
-  FECHADA: "Fechada",
+  FECHADA: "Concluída",
 };
+
+/** The same statuses, as the customer reads them. */
+export const QUOTE_STATUS_CUSTOMER_LABELS: Record<QuoteStatus, string> = {
+  NOVA: "Enviado",
+  EM_ANALISE: "Em análise",
+  RESPONDIDA: "Cotação recebida",
+  ACEITE: "Aceite",
+  RECUSADA: "Recusada",
+  FECHADA: "Concluída",
+};
+
+/** Steps of the customer's progress bar; a declined request stops at step 4. */
+export const QUOTE_PROGRESS: { status: QuoteStatus; label: string }[] = [
+  { status: "NOVA", label: "Enviado" },
+  { status: "EM_ANALISE", label: "Em análise" },
+  { status: "RESPONDIDA", label: "Cotação recebida" },
+  { status: "ACEITE", label: "Aceite" },
+  { status: "FECHADA", label: "Concluída" },
+];
+
+export function quoteProgressIndex(status: QuoteStatus) {
+  if (status === "RECUSADA") return 3;
+  return QUOTE_PROGRESS.findIndex((s) => s.status === status);
+}
 
 export const QUOTE_STATUS_STYLES: Record<QuoteStatus, string> = {
   NOVA: "bg-brand-50 text-brand-700 ring-brand-600/20",
@@ -115,4 +140,66 @@ export function generateQuoteNumber() {
   const year = new Date().getFullYear();
   const random = Math.floor(100000 + Math.random() * 900000);
   return `COT-${year}-${random}`;
+}
+
+export type OfferItem = { description: string; quantity: number; unitPrice: number };
+export const MAX_OFFER_ITEMS = 30;
+
+/**
+ * Lines of a quotation as typed in the admin panel: each needs a description,
+ * a quantity above 0 and a price of 0 or more. Returns the clean lines and
+ * the total (rounded to cents), or an error message.
+ */
+export function parseOfferItems(raw: unknown): { items: OfferItem[]; total: number } | { error: string } {
+  let list: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      return { error: "Linhas da cotação inválidas." };
+    }
+  }
+  if (!Array.isArray(list) || list.length === 0) return { error: "Adicione pelo menos uma linha à cotação." };
+  if (list.length > MAX_OFFER_ITEMS) return { error: `No máximo ${MAX_OFFER_ITEMS} linhas.` };
+
+  const items: OfferItem[] = [];
+  for (const [i, row] of list.entries()) {
+    const r = (row ?? {}) as Record<string, unknown>;
+    const description = String(r.description ?? "").trim().slice(0, 300);
+    const quantity = Number(r.quantity);
+    const unitPrice = Number(r.unitPrice);
+    if (!description) return { error: `Linha ${i + 1}: falta a descrição.` };
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000) return { error: `Linha ${i + 1}: quantidade inválida.` };
+    if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 1_000_000_000) return { error: `Linha ${i + 1}: preço inválido.` };
+    items.push({ description, quantity: roundCents(quantity), unitPrice: roundCents(unitPrice) });
+  }
+  return { items, total: offerTotal(items) };
+}
+
+export function offerTotal(items: OfferItem[]) {
+  return roundCents(items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0));
+}
+
+function roundCents(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+/** Items stored as JSON, read back safely for display. */
+export function readOfferItems(json: unknown): OfferItem[] {
+  if (!Array.isArray(json)) return [];
+  return json.map((r) => ({
+    description: String((r as OfferItem)?.description ?? ""),
+    quantity: Number((r as OfferItem)?.quantity) || 0,
+    unitPrice: Number((r as OfferItem)?.unitPrice) || 0,
+  }));
+}
+
+/** A quotation stays acceptable until the end of its "valid until" day (plus a day of grace). */
+export function isOfferExpired(validUntil: Date | null, now: number = Date.now()) {
+  return Boolean(validUntil && validUntil.getTime() < now - 24 * 3600 * 1000);
+}
+
+/** Default validity for a new quotation: 15 days from today, as yyyy-mm-dd. */
+export function defaultOfferValidity(now: number = Date.now()) {
+  return new Date(now + 15 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 }

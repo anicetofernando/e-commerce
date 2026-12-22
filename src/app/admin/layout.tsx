@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const [messages, reviews, quotes] = await Promise.all([
     prisma.contactMessage.count({ where: { isRead: false } }),
     prisma.review.count({ where: { isApproved: false } }),
-    prisma.quoteRequest.count({ where: { status: "NOVA" } }),
+    prisma.quoteRequest.count({ where: { adminUnread: true } }),
   ]);
 
   return (

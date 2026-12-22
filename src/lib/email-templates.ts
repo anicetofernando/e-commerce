@@ -252,3 +252,122 @@ export function newQuoteAdminEmail(q: QuoteSummary, adminUrl: string) {
     `${q.number} · ${q.name}`,
   );
 }
+
+function formatMzn(value: number) {
+  return `${new Intl.NumberFormat("pt-MZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} MTn`;
+}
+
+function paragraphs(text: string) {
+  return escapeHtml(text).replace(/\n/g, "<br />");
+}
+
+/** Table of quotation lines, shown in the customer's email. */
+function offerTable(items: { description: string; quantity: number; unitPrice: number }[], total: number) {
+  const cell = `padding: 10px 8px; border-bottom: 1px solid #e6e9ef; font-family: ${FONT}; font-size: 14px; color: ${INK};`;
+  const head = `padding: 8px; border-bottom: 2px solid ${INK}; font-family: ${FONT}; font-size: 12px; color: ${MUTED}; text-transform: uppercase;`;
+  const rows = items
+    .map(
+      (i) => `<tr>
+        <td style="${cell}">${escapeHtml(i.description)}</td>
+        <td style="${cell} text-align: center;">${i.quantity}</td>
+        <td style="${cell} text-align: right; white-space: nowrap;">${formatMzn(i.unitPrice)}</td>
+        <td style="${cell} text-align: right; white-space: nowrap;">${formatMzn(i.quantity * i.unitPrice)}</td>
+      </tr>`,
+    )
+    .join("");
+  return `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;">
+      <tr><th align="left" style="${head}">Descrição</th><th style="${head}">Qtd.</th><th align="right" style="${head}">Preço</th><th align="right" style="${head}">Subtotal</th></tr>
+      ${rows}
+      <tr><td colspan="3" align="right" style="padding: 14px 8px; font-family: ${FONT}; font-size: 15px; font-weight: bold; color: ${INK};">Total</td>
+          <td align="right" style="padding: 14px 8px; font-family: ${FONT}; font-size: 17px; font-weight: bold; color: ${BRAND}; white-space: nowrap;">${formatMzn(total)}</td></tr>
+    </table>`;
+}
+
+/** To the customer: the company sent (or revised) a priced quotation. */
+export function quoteOfferEmail(p: {
+  name: string;
+  number: string;
+  revision: number;
+  items: { description: string; quantity: number; unitPrice: number }[];
+  total: number;
+  validUntil: string | null;
+  terms: string | null;
+  url: string;
+}) {
+  const title = p.revision > 1 ? "A sua cotação foi atualizada" : "A sua cotação está pronta";
+  return layout(
+    title,
+    `
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(p.name)},</p>
+      <p style="margin: 0;">Preparámos a cotação para o seu pedido <strong>${escapeHtml(p.number)}</strong>${p.revision > 1 ? ` (versão ${p.revision}, substitui a anterior)` : ""}.</p>
+      ${offerTable(p.items, p.total)}
+      ${p.validUntil ? `<p style="margin: 0 0 10px;">Válida até <strong>${escapeHtml(p.validUntil)}</strong>.</p>` : ""}
+      ${p.terms ? `<p style="margin: 0 0 10px; color: ${MUTED};">${paragraphs(p.terms)}</p>` : ""}
+      <p style="margin: 14px 0 0;">Na sua área de cliente pode aceitar ou recusar a cotação, descarregá-la em PDF e falar connosco.</p>
+      ${button(p.url, "Ver e responder")}
+    `,
+    `Cotação ${p.number}: ${formatMzn(p.total)}`,
+  );
+}
+
+/** A new message in a quote's conversation, to the customer or to the company. */
+export function quoteMessageEmail(p: {
+  toCompany: boolean;
+  name: string;
+  number: string;
+  authorName: string;
+  body: string;
+  images: string[];
+  url: string;
+}) {
+  const photos = p.images.length
+    ? `<p style="margin: 0 0 14px;">${p.images.map((u, i) => `<a href="${escapeHtml(u)}" style="color: ${BRAND};">foto ${i + 1}</a>`).join(" · ")}</p>`
+    : "";
+  return layout(
+    p.toCompany ? `Nova mensagem do cliente: ${escapeHtml(p.number)}` : "Tem uma nova mensagem da Albimaq",
+    `
+      ${p.toCompany ? "" : `<p style="margin: 0 0 14px;">Olá ${escapeHtml(p.name)},</p>`}
+      <p style="margin: 0;">${p.toCompany ? `<strong>${escapeHtml(p.authorName)}</strong> escreveu sobre o pedido` : "Respondemos ao seu pedido"} <strong>${escapeHtml(p.number)}</strong>:</p>
+      ${panel(paragraphs(p.body))}
+      ${photos}
+      ${button(p.url, p.toCompany ? "Responder no painel" : "Ver e responder")}
+    `,
+    p.body.slice(0, 90),
+  );
+}
+
+/** To the customer when the company changes the request's status. */
+export function quoteStatusEmail(p: { name: string; number: string; statusLabel: string; message: string; url: string }) {
+  return layout(
+    `Pedido ${escapeHtml(p.number)}: ${escapeHtml(p.statusLabel)}`,
+    `
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(p.name)},</p>
+      <p style="margin: 0;">${p.message}</p>
+      ${panel(`Pedido: <strong>${escapeHtml(p.number)}</strong><br />Estado: <strong style="color: ${BRAND};">${escapeHtml(p.statusLabel)}</strong>`)}
+      ${button(p.url, "Ver o pedido")}
+    `,
+    `${p.number}: ${p.statusLabel}`,
+  );
+}
+
+/** To the company when the customer accepts or declines a quotation. */
+export function quoteOfferResponseEmail(p: {
+  accepted: boolean;
+  number: string;
+  customerName: string;
+  total: number;
+  note: string | null;
+  url: string;
+}) {
+  return layout(
+    p.accepted ? `Cotação aceite: ${escapeHtml(p.number)}` : `Cotação recusada: ${escapeHtml(p.number)}`,
+    `
+      <p style="margin: 0;"><strong>${escapeHtml(p.customerName)}</strong> ${p.accepted ? "aceitou" : "recusou"} a cotação de <strong>${formatMzn(p.total)}</strong>.</p>
+      ${p.note ? panel(paragraphs(p.note)) : ""}
+      ${p.accepted ? `<p style="margin: 14px 0 0;">Contacte o cliente para combinar pagamento e entrega.</p>` : ""}
+      ${button(p.url, "Abrir no painel")}
+    `,
+    `${p.number}: ${p.accepted ? "aceite" : "recusada"}`,
+  );
+}

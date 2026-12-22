@@ -31,28 +31,28 @@ enum Province {
 }
 
 model User {
-  id                        String    @id @default(cuid())
-  name                      String
-  email                     String    @unique
-  passwordHash              String
-  phone                     String?
-  company                   String?
-  taxId                     String?
-  role                      Role      @default(CUSTOMER)
-  resetToken                String?   @unique
-  resetTokenExpiresAt       DateTime?
-  emailVerified             Boolean   @default(false)
-  emailVerificationToken    String?   @unique
+  id                             String    @id @default(cuid())
+  name                           String
+  email                          String    @unique
+  passwordHash                   String
+  phone                          String?
+  company                        String?
+  taxId                          String?
+  role                           Role      @default(CUSTOMER)
+  resetToken                     String?   @unique
+  resetTokenExpiresAt            DateTime?
+  emailVerified                  Boolean   @default(false)
+  emailVerificationToken         String?   @unique
   // 6-digit email confirmation code: only its hash is stored.
-  emailVerificationCodeHash String?
+  emailVerificationCodeHash      String?
   emailVerificationCodeExpiresAt DateTime?
   emailVerificationCodeSentAt    DateTime?
   emailVerificationAttempts      Int       @default(0)
   // False for accounts created from a quote request until the customer
   // chooses a password (they confirm their email with the 6-digit code).
-  hasPassword               Boolean   @default(true)
-  createdAt                 DateTime  @default(now())
-  updatedAt                 DateTime  @updatedAt
+  hasPassword                    Boolean   @default(true)
+  createdAt                      DateTime  @default(now())
+  updatedAt                      DateTime  @updatedAt
 
   addresses Address[]
   orders    Order[]
@@ -408,11 +408,11 @@ model PromoBanner {
 }
 
 model PartnerLogo {
-  id        String  @id @default(cuid())
-  name      String
-  imageUrl  String
-  position  Int     @default(0)
-  isActive  Boolean @default(true)
+  id       String  @id @default(cuid())
+  name     String
+  imageUrl String
+  position Int     @default(0)
+  isActive Boolean @default(true)
 }
 
 model BusinessQuestionnaireResponse {
@@ -424,21 +424,21 @@ model BusinessQuestionnaireResponse {
 }
 
 model SiteSettings {
-  id             String   @id @default("singleton")
-  companyName    String
-  phonePrimary   String
-  phoneSecondary String
-  whatsapp       String
-  email          String
-  address        String
-  hours          String
+  id              String   @id @default("singleton")
+  companyName     String
+  phonePrimary    String
+  phoneSecondary  String
+  whatsapp        String
+  email           String
+  address         String
+  hours           String
   // MZN per 1 USD, used to convert order totals for the international card
   // (Stripe) checkout — Stripe does not settle in MZN.
-  usdExchangeRate Decimal @default(64) @db.Decimal(10, 4)
+  usdExchangeRate Decimal  @default(64) @db.Decimal(10, 4)
   // Quote-only store: no prices, cart or checkout anywhere; every product
   // shows "Pedir Cotação" instead.
-  quoteOnlyMode  Boolean  @default(false)
-  updatedAt      DateTime @updatedAt
+  quoteOnlyMode   Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
 }
 
 // Flat {fieldKey: value} overrides for the equipment rental / labor services
@@ -472,12 +472,12 @@ enum QuoteStatus {
 /// transport). Can be sent without an account; the email is confirmed with
 /// a 6-digit code, which also creates the customer's account.
 model QuoteRequest {
-  id             String      @id @default(cuid())
-  number         String      @unique
+  id             String         @id @default(cuid())
+  number         String         @unique
   type           QuoteType
-  status         QuoteStatus @default(NOVA)
+  status         QuoteStatus    @default(NOVA)
   userId         String?
-  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user           User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   name           String
   email          String
   phone          String
@@ -489,18 +489,74 @@ model QuoteRequest {
   /// Street, neighbourhood and any reference point.
   address        String?
   productId      String?
-  product        Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  product        Product?       @relation(fields: [productId], references: [id], onDelete: SetNull)
   productName    String?
   description    String?
   /// Type-specific answers (see src/lib/quote.ts), all optional.
-  details        Json        @default("{}")
-  images         String[]    @default([])
-  emailConfirmed Boolean     @default(false)
+  details        Json           @default("{}")
+  images         String[]       @default([])
+  emailConfirmed Boolean        @default(false)
   adminNotes     String?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  offers         QuoteOffer[]
+  messages       QuoteMessage[]
+  /// Something new the customer / the company has not opened yet.
+  customerUnread Boolean        @default(false)
+  adminUnread    Boolean        @default(true)
+  /// Last activity either side can see (new offer, message or status).
+  lastActivityAt DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@index([status])
   @@index([email])
   @@index([userId])
+}
+
+enum QuoteOfferStatus {
+  PENDENTE
+  ACEITE
+  RECUSADA
+  SUBSTITUIDA
+}
+
+/// A priced quotation the company sends for a request. A new one replaces
+/// the previous pending one (SUBSTITUIDA); the customer accepts or declines.
+model QuoteOffer {
+  id             String           @id @default(cuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest     @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  /// Revision number within the request: 1, 2, 3…
+  revision       Int
+  /// [{ description, quantity, unitPrice }] in meticais.
+  items          Json
+  total          Decimal          @db.Decimal(12, 2)
+  validUntil     DateTime?
+  /// Conditions shown to the customer: delivery time, payment, IVA…
+  terms          String?
+  status         QuoteOfferStatus @default(PENDENTE)
+  /// Reason the customer gave when declining.
+  responseNote   String?
+  respondedAt    DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@unique([quoteRequestId, revision])
+}
+
+enum QuoteMessageAuthor {
+  CLIENTE
+  EMPRESA
+}
+
+/// Conversation between the customer and the company about a request.
+model QuoteMessage {
+  id             String             @id @default(cuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest       @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  author         QuoteMessageAuthor
+  authorName     String
+  body           String
+  images         String[]           @default([])
+  createdAt      DateTime           @default(now())
+
+  @@index([quoteRequestId, createdAt])
 }

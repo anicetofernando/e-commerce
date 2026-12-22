@@ -49,3 +49,4 @@ next-env.d.ts
 # Claude Code session runtime state
 .claude/scheduled_tasks.lock
 /public/uploads
+/public/_preview

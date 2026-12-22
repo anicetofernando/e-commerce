@@ -10,13 +10,15 @@ import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { createSession } from "@/lib/session";
 import { getSiteSettings } from "@/lib/data";
 import { getSiteUrl, sendEmail } from "@/lib/email";
-import { newQuoteAdminEmail, quoteReceivedEmail } from "@/lib/email-templates";
+import { newQuoteAdminEmail, quoteReceivedEmail, quoteStatusEmail } from "@/lib/email-templates";
+import type { QuoteStatus } from "@/generated/prisma/enums";
 import { confirmCode, issueVerificationCode, resendCode } from "@/lib/account-codes";
 import { clearPendingAccount, getPendingAccount, setPendingAccount } from "@/lib/pending-account";
 import { MAX_UPLOAD_BYTES, detectImageExtension, saveImages, uploadsAvailable } from "@/lib/uploads";
 import {
   MAX_QUOTE_IMAGES,
   QUOTE_FIELDS,
+  QUOTE_STATUS_CUSTOMER_LABELS,
   QUOTE_TYPE_LABELS,
   describeQuoteDetails,
   generateQuoteNumber,
@@ -196,9 +198,9 @@ export async function submitQuote(_prevState: AuthFormState, formData: FormData)
     await sendEmail({
       to: data.email,
       subject: `Recebemos o seu pedido de cotação ${number}`,
-      html: quoteReceivedEmail(summary, `${site}/conta/cotacoes`),
+      html: quoteReceivedEmail(summary, `${site}/conta/cotacoes/${number}`),
     });
-    redirect(`/conta/cotacoes?enviado=${number}`);
+    redirect(`/conta/cotacoes/${number}?enviado=1`);
   }
 
   await issueVerificationCode(userId, data.email, number);
@@ -217,7 +219,8 @@ export async function verifyQuoteCode(_prevState: AuthFormState, formData: FormD
   const user = await prisma.user.findUniqueOrThrow({ where: { id: pending.userId }, select: { hasPassword: true } });
   await clearPendingAccount();
   await createSession(pending.userId);
-  redirect(user.hasPassword ? "/conta/cotacoes?confirmado=1" : "/definir-senha");
+  const quotePage = pending.quoteNumber ? `/conta/cotacoes/${pending.quoteNumber}?confirmado=1` : "/conta/cotacoes?confirmado=1";
+  redirect(user.hasPassword ? quotePage : "/definir-senha");
 }
 
 export async function resendQuoteCode(): Promise<{ ok: boolean; message: string }> {
@@ -244,6 +247,14 @@ export async function setInitialPassword(_prevState: AuthFormState, formData: Fo
   redirect("/conta/cotacoes?senha=definida");
 }
 
+/** What the customer is told when the company moves a request to this status. */
+const STATUS_NOTICES: Partial<Record<QuoteStatus, string>> = {
+  EM_ANALISE: "O seu pedido está a ser analisado pela nossa equipa. Enviamos a cotação em breve.",
+  ACEITE: "O seu pedido foi confirmado. A nossa equipa vai contactá-lo para combinar o pagamento e a entrega.",
+  RECUSADA: "Infelizmente não podemos dar seguimento a este pedido. Veja as mensagens na sua área de cliente ou contacte-nos.",
+  FECHADA: "O seu pedido foi concluído. Obrigado por escolher a Albimaq.",
+};
+
 export async function updateQuote(id: string, _prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   await requireAdmin();
   const validated = adminQuoteUpdateSchema.safeParse({
@@ -252,10 +263,34 @@ export async function updateQuote(id: string, _prevState: AuthFormState, formDat
   });
   if (!validated.success) return { errors: validated.error.flatten().fieldErrors };
 
+  const before = await prisma.quoteRequest.findUnique({ where: { id } });
+  if (!before) return { message: "Pedido não encontrado." };
+  const status = validated.data.status;
+  const notice = status !== before.status ? STATUS_NOTICES[status] : undefined;
+
   await prisma.quoteRequest.update({
     where: { id },
-    data: { status: validated.data.status, adminNotes: validated.data.adminNotes || null },
+    data: {
+      status,
+      adminNotes: validated.data.adminNotes || null,
+      adminUnread: false,
+      ...(notice ? { customerUnread: true, lastActivityAt: new Date() } : {}),
+    },
   });
+  if (notice) {
+    await sendEmail({
+      to: before.email,
+      subject: `Pedido ${before.number}: ${QUOTE_STATUS_CUSTOMER_LABELS[status]}`,
+      html: quoteStatusEmail({
+        name: before.name,
+        number: before.number,
+        statusLabel: QUOTE_STATUS_CUSTOMER_LABELS[status],
+        message: notice,
+        url: `${getSiteUrl()}/conta/cotacoes/${before.number}`,
+      }),
+    });
+  }
+  revalidatePath(`/conta/cotacoes/${before.number}`);
   revalidatePath("/admin/cotacoes");
   revalidatePath(`/admin/cotacoes/${id}`);
   revalidatePath("/conta/cotacoes");

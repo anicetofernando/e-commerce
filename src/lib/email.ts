@@ -36,10 +36,21 @@ export function getSiteUrl() {
  * (e.g. local dev), the email is logged instead of sent so the surrounding
  * flow (checkout, contact, password reset) never fails because of it.
  */
-export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  replyTo = REPLY_TO,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  /** Where "Reply" goes; the company inbox unless given (e.g. the customer, for company notices). */
+  replyTo?: string;
+}) {
   if (smtp) {
     try {
-      await smtp.sendMail({ from: fromAddress(), replyTo: REPLY_TO, to, subject, html });
+      await smtp.sendMail({ from: fromAddress(), replyTo, to, subject, html });
       return { skipped: false };
     } catch (error) {
       console.error("[email] Falha ao enviar email por SMTP:", error);
@@ -58,7 +69,7 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
   try {
     await resend.emails.send({
       from: fromAddress(),
-      replyTo: REPLY_TO,
+      replyTo,
       to,
       subject,
       html,

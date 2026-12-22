@@ -10,7 +10,9 @@ export function formatCurrency(value: number | string, currency = "MZN") {
   return new Intl.NumberFormat("pt-MZ", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    // Whole meticais as before; cents only when the amount has them (quotations).
+    minimumFractionDigits: Number.isInteger(Math.round(amount * 100) / 100) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
