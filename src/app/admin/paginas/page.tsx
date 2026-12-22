@@ -10,7 +10,7 @@ export default async function AdminPagesContentPage() {
   const { pagesContent } = await getSiteSettings();
   return (
     <div>
-      <AdminPageHeader title="Páginas" description="Textos e imagens das páginas Sobre Nós, Serviços e Perguntas Frequentes." />
+      <AdminPageHeader title="Páginas" description="Textos e imagens das páginas Sobre Nós, Serviços, Perguntas Frequentes, Contacto, Termos e Privacidade, e títulos do rodapé." />
       <PagesContentForm content={pagesContent} />
     </div>
   );

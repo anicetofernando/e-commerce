@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/data";
 import { storeFormImages } from "@/lib/upload-form";
-import { DEFAULT_PAGES_CONTENT, MAX_FAQ, SERVICE_KEYS, readPagesContent, toParagraphs } from "@/lib/pages-content";
+import { DEFAULT_PAGES_CONTENT, MAX_FAQ, MAX_LEGAL_SECTIONS, SERVICE_KEYS, readPagesContent, toParagraphs } from "@/lib/pages-content";
 
 export type PagesContentFormState = { ok?: boolean; message?: string } | undefined;
 
@@ -15,7 +15,7 @@ const text = (fd: FormData, name: string) => {
 };
 const all = (fd: FormData, name: string) => fd.getAll(name).map((v) => (typeof v === "string" ? v : ""));
 
-/** Saves the Sobre Nós, Serviços and FAQ texts; an empty field goes back to the original text. */
+/** Saves the texts of the site pages and footer; an empty field goes back to the original text. */
 export async function savePagesContent(_prev: PagesContentFormState, fd: FormData): Promise<PagesContentFormState> {
   await requireAdmin();
 
@@ -34,11 +34,20 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
     };
   }
 
-  const questions = all(fd, "faq_question");
-  const answers = all(fd, "faq_answer");
-  if (questions.length > MAX_FAQ) return { message: `Pode ter no máximo ${MAX_FAQ} perguntas.` };
-  const half = questions.findIndex((q, i) => Boolean(q.trim()) !== Boolean((answers[i] ?? "").trim()));
-  if (half >= 0) return { message: `Pergunta ${half + 1}: preencha a pergunta e a resposta, ou apague as duas.` };
+  const pairs = (name: string, max: number, label: string) => {
+    const a = all(fd, `${name}_a`);
+    const b = all(fd, `${name}_b`);
+    if (a.length > max) return { error: `Pode ter no máximo ${max} (${label}).` };
+    const half = a.findIndex((x, i) => Boolean(x.trim()) !== Boolean((b[i] ?? "").trim()));
+    if (half >= 0) return { error: `${label} ${half + 1}: preencha o título e o texto, ou apague os dois.` };
+    return { items: a.map((x, i) => ({ a: x, b: b[i] ?? "" })) };
+  };
+  const faq = pairs("faq", MAX_FAQ, "Pergunta");
+  if ("error" in faq) return { message: faq.error };
+  const terms = pairs("terms_section", MAX_LEGAL_SECTIONS, "Termos, secção");
+  if ("error" in terms) return { message: terms.error };
+  const privacy = pairs("privacy_section", MAX_LEGAL_SECTIONS, "Privacidade, secção");
+  if ("error" in privacy) return { message: privacy.error };
 
   const content = readPagesContent({
     about: {
@@ -62,7 +71,33 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
     faq: {
       title: text(fd, "faq_title"),
       intro: text(fd, "faq_intro"),
-      items: questions.map((question, i) => ({ question, answer: answers[i] ?? "" })),
+      items: faq.items.map((p) => ({ question: p.a, answer: p.b })),
+    },
+    contact: {
+      eyebrow: text(fd, "contact_eyebrow"),
+      title: text(fd, "contact_title"),
+      intro: text(fd, "contact_intro"),
+      formTitle: text(fd, "contact_formTitle"),
+      infoTitle: text(fd, "contact_infoTitle"),
+      whatsappTitle: text(fd, "contact_whatsappTitle"),
+      whatsappText: text(fd, "contact_whatsappText"),
+    },
+    terms: {
+      title: text(fd, "terms_title"),
+      updated: text(fd, "terms_updated"),
+      sections: terms.items.map((p) => ({ title: p.a, text: p.b })),
+    },
+    privacy: {
+      title: text(fd, "privacy_title"),
+      updated: text(fd, "privacy_updated"),
+      sections: privacy.items.map((p) => ({ title: p.a, text: p.b })),
+    },
+    footer: {
+      institutionalTitle: text(fd, "footer_institutionalTitle"),
+      categoriesTitle: text(fd, "footer_categoriesTitle"),
+      contactsTitle: text(fd, "footer_contactsTitle"),
+      newsletterTitle: text(fd, "footer_newsletterTitle"),
+      newsletterText: text(fd, "footer_newsletterText"),
     },
   });
 

@@ -5,13 +5,13 @@ import { Send } from "lucide-react";
 import { subscribeNewsletter } from "@/actions/newsletter";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function NewsletterForm() {
+export function NewsletterForm({ title, text }: { title: string; text: string }) {
   const [state, formAction] = useActionState(subscribeNewsletter, undefined);
 
   return (
     <div>
-      <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">Newsletter</h3>
-      <p className="mb-3 text-sm text-ink-500">Receba novidades e promoções por email.</p>
+      <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">{title}</h3>
+      <p className="mb-3 text-sm text-ink-500">{text}</p>
       <form action={formAction} className="flex gap-2">
         <input
           type="email"

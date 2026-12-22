@@ -99,3 +99,12 @@ describe("toParagraphs", () => {
     expect(toParagraphs("Um\ncontinua\n\n\nDois\n")).toEqual(["Um continua", "Dois"]);
   });
 });
+
+describe("readPagesContent legal pages", () => {
+  it("keeps the sections as saved and the defaults otherwise", () => {
+    expect(readPagesContent({}).terms.sections.length).toBe(DEFAULT_PAGES_CONTENT.terms.sections.length);
+    const c = readPagesContent({ privacy: { title: "", sections: [{ title: "Única", text: "Texto\n\nSegundo" }] } });
+    expect(c.privacy.title).toBe("Política de Privacidade");
+    expect(c.privacy.sections).toEqual([{ title: "Única", text: "Texto\n\nSegundo" }]);
+  });
+});

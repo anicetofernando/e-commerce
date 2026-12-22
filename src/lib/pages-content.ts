@@ -32,10 +32,32 @@ export type PagesContent = {
     intro: string;
     items: FaqItem[];
   };
+  contact: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    formTitle: string;
+    infoTitle: string;
+    whatsappTitle: string;
+    whatsappText: string;
+  };
+  terms: LegalPage;
+  privacy: LegalPage;
+  footer: {
+    institutionalTitle: string;
+    categoriesTitle: string;
+    contactsTitle: string;
+    newsletterTitle: string;
+    newsletterText: string;
+  };
 };
 
+/** A legal page: sections numbered automatically; texts may use {email} and {empresa}. */
+export type LegalPage = { title: string; updated: string; sections: TextItem[] };
+export const MAX_LEGAL_SECTIONS = 30;
+
 export const MAX_FAQ = 30;
-export const PAGE_LIMITS = { short: 60, title: 160, text: 600, answer: 1500, paragraph: 1500 } as const;
+export const PAGE_LIMITS = { short: 60, title: 160, text: 600, answer: 1500, paragraph: 1500, legal: 4000 } as const;
 
 export const DEFAULT_PAGES_CONTENT: PagesContent = {
   about: {
@@ -127,6 +149,98 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
       },
     ],
   },
+  contact: {
+    eyebrow: "Fale Connosco",
+    title: "Entre em Contacto",
+    intro: "Tem dúvidas sobre compatibilidade de uma peça ou precisa de um orçamento? A nossa equipa técnica está pronta para ajudar.",
+    formTitle: "Envie-nos uma Mensagem",
+    infoTitle: "Informações de Contacto",
+    whatsappTitle: "Fale connosco no WhatsApp",
+    whatsappText: "Resposta rápida para dúvidas sobre peças",
+  },
+  terms: {
+    title: "Termos e Condições",
+    updated: "julho de 2026",
+    sections: [
+      {
+        title: "Introdução",
+        text: "Estes Termos e Condições regulam o acesso e utilização do site da Albimaq Peças ({empresa}), incluindo a compra de produtos através da nossa loja online. Ao aceder ou efetuar uma compra no nosso site, o utilizador aceita integralmente estes termos.",
+      },
+      {
+        title: "Produtos e Disponibilidade",
+        text: "Fazemos todos os esforços para garantir que a descrição, especificações e disponibilidade dos produtos apresentados são exatas. No entanto, a disponibilidade de stock pode variar e será confirmada pela nossa equipa após a submissão da encomenda.",
+      },
+      {
+        title: "Compatibilidade das Peças",
+        text: "As indicações de compatibilidade (marca, modelo, número OEM e referências cruzadas) têm caráter informativo, baseado nos dados disponíveis dos fabricantes. Recomendamos a confirmação com a nossa equipa técnica antes da compra em casos de dúvida, através do número de série da máquina.",
+      },
+      {
+        title: "Preços e Pagamento",
+        text: "Todos os preços apresentados estão expressos em Meticais (MZN) e podem ser alterados sem aviso prévio. O pagamento pode ser efetuado por transferência bancária, M-Pesa, e-Mola, numerário na entrega ou cartão internacional de débito/crédito, conforme disponibilidade e confirmação da encomenda. O pagamento por cartão internacional é processado em USD, à taxa de câmbio em vigor.",
+      },
+      {
+        title: "Entregas",
+        text: "Realizamos entregas em todo o território de Moçambique. Os prazos de entrega apresentados são estimativas e podem variar consoante a localização, disponibilidade de stock e condições logísticas.",
+      },
+      {
+        title: "Trocas, Devoluções e Garantia",
+        text: "Aceitamos pedidos de troca até 7 dias após a receção do produto, desde que este se encontre na embalagem original e sem sinais de uso ou instalação. Peças com defeito de fabrico estão cobertas pela garantia indicada na respetiva página do produto.",
+      },
+      {
+        title: "Conta de Utilizador",
+        text: "O utilizador é responsável por manter a confidencialidade das credenciais da sua conta e por todas as atividades realizadas através dela.",
+      },
+      {
+        title: "Lei Aplicável",
+        text: "Estes Termos e Condições regem-se pela legislação da República de Moçambique. Quaisquer litígios serão submetidos aos tribunais competentes moçambicanos.",
+      },
+      {
+        title: "Contactos",
+        text: "Para questões relacionadas com estes Termos e Condições, contacte-nos através de {email}.",
+      },
+    ],
+  },
+  privacy: {
+    title: "Política de Privacidade",
+    updated: "julho de 2026",
+    sections: [
+      {
+        title: "Dados que Recolhemos",
+        text: "Recolhemos os dados fornecidos diretamente por si ao criar uma conta, efetuar uma encomenda ou submeter um formulário de contacto: nome, email, telefone, endereço de entrega e, quando aplicável, dados da empresa (NUIT).",
+      },
+      {
+        title: "Finalidade do Tratamento",
+        text: "Utilizamos os seus dados para processar encomendas, gerir a sua conta, prestar apoio ao cliente, confirmar compatibilidade de peças e, com o seu consentimento, enviar comunicações comerciais através da newsletter.",
+      },
+      {
+        title: "Partilha de Dados",
+        text: "Não vendemos os seus dados pessoais a terceiros. Os dados podem ser partilhados com parceiros logísticos exclusivamente para efeitos de entrega da sua encomenda.",
+      },
+      {
+        title: "Segurança",
+        text: "Adotamos medidas técnicas e organizativas adequadas para proteger os seus dados pessoais contra acesso não autorizado, perda ou divulgação indevida, incluindo encriptação de palavras-passe.",
+      },
+      {
+        title: "Os Seus Direitos",
+        text: "Pode solicitar a qualquer momento o acesso, retificação ou eliminação dos seus dados pessoais, bem como retirar o consentimento para comunicações de marketing, contactando-nos através de {email}.",
+      },
+      {
+        title: "Cookies",
+        text: "Utilizamos cookies essenciais para o funcionamento do site, nomeadamente para manter a sessão da sua conta e o conteúdo do carrinho de compras.",
+      },
+      {
+        title: "Alterações a Esta Política",
+        text: "Esta política pode ser atualizada periodicamente. Recomendamos a consulta regular desta página para se manter informado sobre eventuais alterações.",
+      },
+    ],
+  },
+  footer: {
+    institutionalTitle: "Institucional",
+    categoriesTitle: "Categorias",
+    contactsTitle: "Contactos",
+    newsletterTitle: "Newsletter",
+    newsletterText: "Receba novidades e promoções por email.",
+  },
 };
 
 type Obj = Record<string, unknown>;
@@ -148,6 +262,19 @@ export function toParagraphs(text: string) {
     .filter(Boolean);
 }
 
+/** A legal page as saved (sections kept as saved, so they can be removed); never saved → defaults. */
+function readLegal(raw: unknown, d: LegalPage): LegalPage {
+  const r = isObj(raw) ? raw : {};
+  const sections = Array.isArray(r.sections)
+    ? r.sections
+        .filter(isObj)
+        .map((it) => ({ title: clean(it.title, PAGE_LIMITS.title), text: clean(it.text, PAGE_LIMITS.legal) }))
+        .filter((it) => it.title && it.text)
+        .slice(0, MAX_LEGAL_SECTIONS)
+    : d.sections;
+  return { title: str(r.title, d.title, PAGE_LIMITS.short), updated: str(r.updated, d.updated, PAGE_LIMITS.short), sections };
+}
+
 /** Saved content merged over the defaults, every field checked and trimmed. */
 export function readPagesContent(raw: unknown): PagesContent {
   const r = isObj(raw) ? raw : {};
@@ -157,6 +284,8 @@ export function readPagesContent(raw: unknown): PagesContent {
   const f = isObj(r.faq) ? r.faq : {};
   const sItems = isObj(s.items) ? s.items : {};
   const values = Array.isArray(a.values) ? a.values : [];
+  const c = isObj(r.contact) ? r.contact : {};
+  const ft = isObj(r.footer) ? r.footer : {};
 
   const story = (Array.isArray(a.story) ? a.story : []).map((p) => clean(p, PAGE_LIMITS.paragraph)).filter(Boolean).slice(0, 8);
 
@@ -207,6 +336,24 @@ export function readPagesContent(raw: unknown): PagesContent {
       title: str(f.title, D.faq.title, PAGE_LIMITS.short),
       intro: str(f.intro, D.faq.intro, PAGE_LIMITS.text),
       items: faqItems,
+    },
+    contact: {
+      eyebrow: str(c.eyebrow, D.contact.eyebrow, PAGE_LIMITS.short),
+      title: str(c.title, D.contact.title, PAGE_LIMITS.title),
+      intro: str(c.intro, D.contact.intro, PAGE_LIMITS.text),
+      formTitle: str(c.formTitle, D.contact.formTitle, PAGE_LIMITS.short),
+      infoTitle: str(c.infoTitle, D.contact.infoTitle, PAGE_LIMITS.short),
+      whatsappTitle: str(c.whatsappTitle, D.contact.whatsappTitle, PAGE_LIMITS.short),
+      whatsappText: str(c.whatsappText, D.contact.whatsappText, PAGE_LIMITS.title),
+    },
+    terms: readLegal(r.terms, D.terms),
+    privacy: readLegal(r.privacy, D.privacy),
+    footer: {
+      institutionalTitle: str(ft.institutionalTitle, D.footer.institutionalTitle, PAGE_LIMITS.short),
+      categoriesTitle: str(ft.categoriesTitle, D.footer.categoriesTitle, PAGE_LIMITS.short),
+      contactsTitle: str(ft.contactsTitle, D.footer.contactsTitle, PAGE_LIMITS.short),
+      newsletterTitle: str(ft.newsletterTitle, D.footer.newsletterTitle, PAGE_LIMITS.short),
+      newsletterText: str(ft.newsletterText, D.footer.newsletterText, PAGE_LIMITS.title),
     },
   };
 }

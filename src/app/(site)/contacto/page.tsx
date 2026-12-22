@@ -9,29 +9,27 @@ export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
+  const c = settings.pagesContent.contact;
 
   return (
     <div>
       <div className="bg-ink-900 py-14">
         <Container>
-          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">Fale Connosco</p>
-          <h1 className="text-3xl font-black text-white sm:text-4xl">Entre em Contacto</h1>
-          <p className="mt-3 max-w-xl text-sm text-ink-300">
-            Tem dúvidas sobre compatibilidade de uma peça ou precisa de um orçamento? A nossa equipa técnica
-            está pronta para ajudar.
-          </p>
+          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">{c.eyebrow}</p>
+          <h1 className="text-3xl font-black text-white sm:text-4xl">{c.title}</h1>
+          <p className="mt-3 max-w-xl text-sm text-ink-300">{c.intro}</p>
         </Container>
       </div>
 
       <Container className="grid gap-10 py-14 lg:grid-cols-[1fr_360px]">
         <div className="rounded-lg border border-ink-100 bg-white p-6">
-          <h2 className="mb-5 text-lg font-bold text-ink-900">Envie-nos uma Mensagem</h2>
+          <h2 className="mb-5 text-lg font-bold text-ink-900">{c.formTitle}</h2>
           <ContactForm />
         </div>
 
         <div className="space-y-5">
           <div className="rounded-lg border border-ink-100 bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold text-ink-900">Informações de Contacto</h2>
+            <h2 className="mb-4 text-lg font-bold text-ink-900">{c.infoTitle}</h2>
             <ul className="space-y-4 text-sm">
               <li className="flex items-start gap-3">
                 <MapPin size={18} className="mt-0.5 shrink-0 text-brand-600" />
@@ -72,8 +70,8 @@ export default async function ContactPage() {
           >
             <MessageCircle size={24} />
             <div>
-              <p className="text-sm font-bold">Fale connosco no WhatsApp</p>
-              <p className="text-xs">Resposta rápida para dúvidas sobre peças</p>
+              <p className="text-sm font-bold">{c.whatsappTitle}</p>
+              <p className="text-xs">{c.whatsappText}</p>
             </div>
           </a>
         </div>

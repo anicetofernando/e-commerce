@@ -9,6 +9,7 @@ import { NewsletterForm } from "@/components/layout/newsletter-form";
 export async function Footer() {
   const [categories, settings] = await Promise.all([getCategories(), getSiteSettings()]);
 
+  const ft = settings.pagesContent.footer;
   const socials = [
     { label: "Facebook", href: settings.facebookUrl, Icon: FacebookIcon },
     { label: "Instagram", href: settings.instagramUrl, Icon: InstagramIcon },
@@ -41,7 +42,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">Institucional</h3>
+          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">{ft.institutionalTitle}</h3>
           <ul className="space-y-2.5 text-sm">
             <li><Link href="/sobre" className="hover:text-brand-600">Sobre Nós</Link></li>
             <li><Link href="/contacto" className="hover:text-brand-600">Contacto</Link></li>
@@ -52,7 +53,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">Categorias</h3>
+          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">{ft.categoriesTitle}</h3>
           <ul className="space-y-2.5 text-sm">
             {categories.slice(0, 6).map((c) => (
               <li key={c.id}>
@@ -65,7 +66,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">Contactos</h3>
+          <h3 className="mb-4 text-sm font-bold tracking-wide text-ink-900 uppercase">{ft.contactsTitle}</h3>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-2.5">
               <MapPin size={16} className="mt-0.5 shrink-0 text-brand-500" />
@@ -92,7 +93,7 @@ export async function Footer() {
           </ul>
         </div>
 
-        <NewsletterForm />
+        <NewsletterForm title={ft.newsletterTitle} text={ft.newsletterText} />
       </Container>
 
       <div className="border-t border-ink-200">
