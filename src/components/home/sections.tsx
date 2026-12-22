@@ -16,10 +16,11 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { ACTIVITIES } from "@/components/home/activities";
+import { ACTIVITY_ICONS, buildActivities } from "@/components/home/activities";
 import { CountUp, Reveal } from "@/components/ui/reveal";
 import { formatDate } from "@/lib/utils";
 import type { HomeStat } from "@/lib/site-content";
+import type { HomeContent } from "@/lib/home-content";
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -30,24 +31,27 @@ function Eyebrow({ children, light }: { children: React.ReactNode; light?: boole
   );
 }
 
-export function ActivitiesSection() {
+export function ActivitiesSection({ content }: { content: HomeContent }) {
+  const activities = buildActivities(content);
   return (
     <section className="relative py-20 sm:py-24">
       <Container>
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <Reveal className="max-w-2xl">
-            <Eyebrow>O que fazemos</Eyebrow>
+            <Eyebrow>{content.activitiesEyebrow}</Eyebrow>
             <h2 className="mt-4 text-3xl font-black tracking-tight text-ink-900 sm:text-4xl lg:text-5xl">
-              Uma só empresa para tudo o que a sua máquina precisa.
+              {content.activitiesTitle}
             </h2>
           </Reveal>
           <Reveal delay={120} className="max-w-md text-ink-500">
-            Da peça de substituição ao transporte da máquina para a obra, tratamos de tudo com a mesma equipa técnica.
+            {content.activitiesIntro}
           </Reveal>
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {ACTIVITIES.map((a, i) => (
+          {activities.map((a, i) => {
+            const Icon = ACTIVITY_ICONS[a.key];
+            return (
             <Reveal key={a.key} delay={i * 110} className="h-full">
               <Link
                 href={a.href}
@@ -64,7 +68,7 @@ export function ActivitiesSection() {
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 to-transparent" />
                   <span className="absolute top-4 left-4 text-5xl font-black text-white/15">0{i + 1}</span>
                   <span className="absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
-                    <a.icon size={21} />
+                    <Icon size={21} />
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6">
@@ -84,21 +88,17 @@ export function ActivitiesSection() {
                 </div>
               </Link>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </Container>
     </section>
   );
 }
 
-const VALUES = [
-  { icon: ShieldCheck, title: "Qualidade garantida", text: "Peças originais e alternativas certificadas, testadas antes do envio." },
-  { icon: Truck, title: "Logística nacional", text: "Entregas e transporte em todas as províncias, com prazos claros." },
-  { icon: Wrench, title: "Conhecimento técnico", text: "Equipa com experiência prática de oficina, não apenas de vendas." },
-  { icon: Users, title: "Relação de longo prazo", text: "Acompanhamos a manutenção da sua frota, não só uma venda pontual." },
-];
+const VALUE_ICONS = [ShieldCheck, Truck, Wrench, Users];
 
-export function StatsSection({ stats }: { stats: HomeStat[] }) {
+export function StatsSection({ stats, content }: { stats: HomeStat[]; content: HomeContent }) {
   return (
     <section className="relative overflow-hidden bg-ink-900 py-20 text-white sm:py-24">
       <div className="pointer-events-none absolute -top-40 -right-40 h-[480px] w-[480px] rounded-full bg-brand-600/20 blur-3xl" />
@@ -106,13 +106,12 @@ export function StatsSection({ stats }: { stats: HomeStat[] }) {
       <Container className="relative">
         <div className="grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <Reveal variant="left">
-            <Eyebrow light>Porquê a Albimaq</Eyebrow>
+            <Eyebrow light>{content.whyEyebrow}</Eyebrow>
             <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-              Nascemos na oficina. Sabemos o que custa uma máquina parada.
+              {content.whyTitle}
             </h2>
             <p className="mt-5 max-w-lg leading-relaxed text-white/65">
-              A Albimaq começou no aluguer e manutenção de máquinas. Hoje juntamos peças, aluguer, transporte e reparação para que a
-              sua obra não pare.
+              {content.whyText}
             </p>
             <Link href="/sobre" className="group mt-8 inline-flex items-center gap-2 text-sm font-bold text-brand-400 hover:text-brand-300">
               Conhecer a empresa <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
@@ -132,35 +131,33 @@ export function StatsSection({ stats }: { stats: HomeStat[] }) {
         </div>
 
         <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {VALUES.map((v, i) => (
-            <Reveal key={v.title} delay={i * 90}>
+          {content.values.map((v, i) => {
+            const Icon = VALUE_ICONS[i % VALUE_ICONS.length];
+            return (
+            <Reveal key={i} delay={i * 90}>
               <div className="group h-full rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-300 hover:border-brand-500/50 hover:bg-white/[0.06]">
-                <v.icon size={24} className="text-brand-400 transition-transform duration-300 group-hover:scale-110" />
+                <Icon size={24} className="text-brand-400 transition-transform duration-300 group-hover:scale-110" />
                 <h3 className="mt-4 font-bold">{v.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/55">{v.text}</p>
               </div>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </Container>
     </section>
   );
 }
 
-const STEPS = [
-  { icon: ClipboardList, title: "Pede a cotação", text: "Diga-nos o que precisa: peça, aluguer, transporte ou reparação. Pode juntar fotos." },
-  { icon: FileText, title: "Recebe o preço", text: "Enviamos a cotação detalhada para a sua área de cliente e para o seu email." },
-  { icon: Handshake, title: "Aceita online", text: "Aceite com um clique, tire dúvidas na conversa e descarregue o PDF." },
-  { icon: Truck, title: "Entregamos", text: "Entregamos a peça, levamos a máquina ou a nossa equipa vai à obra." },
-];
+const STEP_ICONS = [ClipboardList, FileText, Handshake, Truck];
 
-export function HowItWorksSection() {
+export function HowItWorksSection({ content }: { content: HomeContent }) {
   return (
     <section className="bg-ink-50/70 py-20 sm:py-24">
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
-          <div className="flex justify-center"><Eyebrow>Como funciona</Eyebrow></div>
-          <h2 className="mt-4 text-3xl font-black tracking-tight text-ink-900 sm:text-4xl">Do pedido à obra em 4 passos.</h2>
+          <div className="flex justify-center"><Eyebrow>{content.stepsEyebrow}</Eyebrow></div>
+          <h2 className="mt-4 text-3xl font-black tracking-tight text-ink-900 sm:text-4xl">{content.stepsTitle}</h2>
         </Reveal>
 
         <Reveal className="relative mt-14">
@@ -168,10 +165,12 @@ export function HowItWorksSection() {
             <div className="line-grow h-full bg-brand-500" />
           </div>
           <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={200 + i * 180} className="text-center">
+            {content.steps.map((s, i) => {
+              const Icon = STEP_ICONS[i % STEP_ICONS.length];
+              return (
+              <Reveal as="li" key={i} delay={200 + i * 180} className="text-center">
                 <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-ink-50 bg-brand-600 text-white shadow-lg shadow-brand-600/25">
-                  <s.icon size={26} />
+                  <Icon size={26} />
                   <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink-900 text-xs font-bold">
                     {i + 1}
                   </span>
@@ -179,7 +178,8 @@ export function HowItWorksSection() {
                 <h3 className="mt-5 text-lg font-bold text-ink-900">{s.title}</h3>
                 <p className="mx-auto mt-2 max-w-[260px] text-sm leading-relaxed text-ink-500">{s.text}</p>
               </Reveal>
-            ))}
+              );
+            })}
           </ol>
         </Reveal>
 
@@ -188,7 +188,7 @@ export function HowItWorksSection() {
             href="/cotacao"
             className="group inline-flex items-center gap-2 rounded-md bg-brand-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-500"
           >
-            Começar o meu pedido <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+            {content.stepsCta} <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </Reveal>
       </Container>
@@ -198,15 +198,15 @@ export function HowItWorksSection() {
 
 type Post = { id: string; slug: string; title: string; excerpt: string; coverImageUrl: string; publishedAt: Date };
 
-export function NewsSection({ posts }: { posts: Post[] }) {
+export function NewsSection({ posts, content }: { posts: Post[]; content: HomeContent }) {
   if (posts.length === 0) return null;
   return (
     <section className="py-20 sm:py-24">
       <Container>
         <div className="flex items-end justify-between gap-6">
           <Reveal>
-            <Eyebrow>Notícias e dicas</Eyebrow>
-            <h2 className="mt-4 text-3xl font-black tracking-tight text-ink-900 sm:text-4xl">Do nosso blog</h2>
+            <Eyebrow>{content.newsEyebrow}</Eyebrow>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-ink-900 sm:text-4xl">{content.newsTitle}</h2>
           </Reveal>
           <Reveal delay={100}>
             <Link href="/blog" className="group hidden items-center gap-2 text-sm font-bold text-brand-600 sm:flex">
@@ -239,7 +239,9 @@ export function ContactCtaSection({
   address,
   hours,
   whatsappHref,
+  content,
 }: {
+  content: HomeContent;
   phone: string;
   phoneSecondary: string;
   address: string;
@@ -254,10 +256,10 @@ export function ContactCtaSection({
       <Container>
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <Reveal variant="left">
-            <Eyebrow light>Fale connosco</Eyebrow>
-            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">Tem uma máquina parada? Respondemos hoje.</h2>
+            <Eyebrow light>{content.contactEyebrow}</Eyebrow>
+            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">{content.contactTitle}</h2>
             <p className="mt-5 max-w-lg leading-relaxed text-white/65">
-              Envie o pedido online, ligue-nos ou escreva no WhatsApp. A nossa equipa técnica ajuda a identificar a peça ou o serviço certo.
+              {content.contactText}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/cotacao" className="group flex items-center gap-2 rounded-md bg-brand-600 px-6 py-3.5 text-sm font-bold transition-all hover:-translate-y-0.5 hover:bg-brand-500">

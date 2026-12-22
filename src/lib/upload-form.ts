@@ -2,15 +2,16 @@ import "server-only";
 import { MAX_UPLOAD_BYTES, detectImageExtension, saveImages, uploadsAvailable } from "@/lib/uploads";
 
 /**
- * Photos sent with a form (field `images`), checked by their real bytes and
+ * Photos sent with a form (field `images` unless given), checked by their real bytes and
  * stored in `folder`. Returns their URLs, or a message for the customer.
  */
 export async function storeFormImages(
   formData: FormData,
   folder: string,
   max: number,
+  field = "images",
 ): Promise<{ urls: string[] } | { error: string }> {
-  const files = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
+  const files = formData.getAll(field).filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return { urls: [] };
   if (files.length > max) return { error: `Pode enviar no máximo ${max} fotos.` };
   if (!uploadsAvailable()) return { error: "O envio de fotos está indisponível de momento. Envie sem fotos." };

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ArrowRight, Building2, Newspaper, HelpCircle, Phone, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACTIVITIES } from "@/components/home/activities";
+import { ACTIVITY_ICONS, type Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 
 type MenuKey = "empresa" | "servicos" | "pecas" | null;
@@ -18,7 +18,15 @@ const COMPANY_LINKS = [
   { href: "/contacto", label: "Contacto", hint: "Morada, telefones e horário", icon: Phone },
 ];
 
-export function MainNav({ categories, homeHref = "/" }: { categories: CategoryNavData[]; homeHref?: string }) {
+export function MainNav({
+  categories,
+  activities,
+  homeHref = "/",
+}: {
+  categories: CategoryNavData[];
+  activities: Activity[];
+  homeHref?: string;
+}) {
   const [open, setOpen] = useState<MenuKey>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -115,7 +123,9 @@ export function MainNav({ categories, homeHref = "/" }: { categories: CategoryNa
 
       <Panel open={open === "servicos"} onEnter={() => enter("servicos")} onLeave={leave} className="left-0 w-full">
         <div className="grid grid-cols-4 gap-4">
-          {ACTIVITIES.map((a, i) => (
+          {activities.map((a, i) => {
+            const Icon = ACTIVITY_ICONS[a.key];
+            return (
             <Link
               key={a.key}
               href={a.href}
@@ -131,12 +141,13 @@ export function MainNav({ categories, homeHref = "/" }: { categories: CategoryNa
               </div>
               <div className="p-3.5">
                 <p className="flex items-center gap-2 font-bold text-ink-900 group-hover:text-brand-600">
-                  <a.icon size={16} className="text-brand-600" /> {a.title}
+                  <Icon size={16} className="text-brand-600" /> {a.title}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed font-normal text-ink-500">{a.description}</p>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </Panel>
 

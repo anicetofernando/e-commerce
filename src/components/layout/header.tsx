@@ -10,9 +10,12 @@ import { HeaderShell } from "@/components/layout/header-shell";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { whatsappLink } from "@/components/layout/whatsapp";
+import { buildActivities } from "@/components/home/activities";
 
 export async function Header() {
   const [categories, user, settings] = await Promise.all([getCategories(), getCurrentUser(), getSiteSettings()]);
+
+  const activities = buildActivities(settings.homeContent);
 
   // Same light grey as the footer, so the page is framed top and bottom.
   const topBar = (
@@ -49,7 +52,7 @@ export async function Header() {
   return (
     <HeaderShell topBar={topBar}>
       <Container className="flex h-20 items-center gap-4 lg:gap-8">
-        <MobileNav categories={categories} phonePrimary={settings.phonePrimary} />
+        <MobileNav categories={categories} activities={activities} phonePrimary={settings.phonePrimary} />
         <Logo />
         <HeaderSearch variant="desktop" />
         <div className="ml-auto flex items-center gap-1 lg:ml-0">
@@ -76,7 +79,7 @@ export async function Header() {
 
       <div className="hidden bg-brand-600 lg:block">
         <Container>
-          <MainNav categories={categories} />
+          <MainNav categories={categories} activities={activities} />
         </Container>
       </div>
     </HeaderShell>

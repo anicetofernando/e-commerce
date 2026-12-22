@@ -16,6 +16,7 @@ import {
   Settings,
   ExternalLink,
   GalleryHorizontal,
+  LayoutTemplate,
   Megaphone,
   Handshake,
   ClipboardList,
@@ -52,6 +53,7 @@ const NAV_GROUPS = [
   {
     label: "Conteúdo",
     items: [
+      { href: "/admin/pagina-inicial", label: "Página Inicial", icon: LayoutTemplate },
       { href: "/admin/hero", label: "Hero (Início)", icon: GalleryHorizontal },
       { href: "/admin/promocoes", label: "Promoções", icon: Megaphone },
       { href: "/admin/parceiros", label: "Parceiros", icon: Handshake },

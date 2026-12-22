@@ -32,7 +32,7 @@ export default async function Home() {
       <Reveal variant="fade">
         <BrandsStrip brands={brands} />
       </Reveal>
-      <ActivitiesSection />
+      <ActivitiesSection content={settings.homeContent} />
       <Reveal>
         <CategoryGrid categories={categories} />
       </Reveal>
@@ -59,12 +59,13 @@ export default async function Home() {
       <Reveal variant="fade">
         <CtaBand />
       </Reveal>
-      <StatsSection stats={settings.homeStats} />
-      <HowItWorksSection />
+      <StatsSection stats={settings.homeStats} content={settings.homeContent} />
+      <HowItWorksSection content={settings.homeContent} />
       <PromoBanners />
       <ClientsMarquee />
-      <NewsSection posts={posts} />
+      <NewsSection posts={posts} content={settings.homeContent} />
       <ContactCtaSection
+        content={settings.homeContent}
         phone={settings.phonePrimary}
         phoneSecondary={settings.phoneSecondary}
         address={settings.address}

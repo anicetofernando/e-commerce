@@ -4,15 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, ChevronDown, Phone, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACTIVITIES } from "@/components/home/activities";
+import { ACTIVITY_ICONS, type Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 
 export function MobileNav({
   categories,
+  activities,
   phonePrimary,
   homeHref = "/",
 }: {
   categories: CategoryNavData[];
+  activities: Activity[];
   phonePrimary: string;
   homeHref?: string;
 }) {
@@ -86,14 +88,17 @@ export function MobileNav({
             {group(
               "servicos",
               "Serviços",
-              ACTIVITIES.map((a) => (
+              activities.map((a) => {
+                const Icon = ACTIVITY_ICONS[a.key];
+                return (
                 <Link key={a.key} href={a.href} onClick={close} className="flex items-center gap-3 px-5 py-2 text-sm text-ink-700 hover:text-brand-600">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                    <a.icon size={16} />
+                    <Icon size={16} />
                   </span>
                   {a.title}
                 </Link>
-              )),
+                );
+              }),
             )}
             {group("pecas", "Peças", [
               item("/loja", "Todas as peças"),

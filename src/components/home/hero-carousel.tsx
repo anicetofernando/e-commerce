@@ -98,7 +98,7 @@ function HeroArrowNav({ slideCount, setActive }: { slideCount: number; setActive
   );
 }
 
-export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
+export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badges: string[] }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -139,13 +139,13 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
 
           <div className="hero-rise mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-600" style={{ ["--d" as string]: "360ms" }}>
             <span className="flex items-center gap-2">
-              <Truck size={17} className="text-brand-600" /> Entrega nacional
+              <Truck size={17} className="text-brand-600" /> {badges[0]}
             </span>
             <span className="flex items-center gap-2">
-              <ShieldCheck size={17} className="text-brand-600" /> Peças garantidas
+              <ShieldCheck size={17} className="text-brand-600" /> {badges[1]}
             </span>
             <span className="flex items-center gap-2">
-              <Headset size={17} className="text-brand-600" /> Suporte técnico
+              <Headset size={17} className="text-brand-600" /> {badges[2]}
             </span>
           </div>
 

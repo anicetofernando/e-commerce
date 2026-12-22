@@ -43,3 +43,31 @@ describe("fillContactTokens", () => {
     expect(fillContactTokens("50%%x%%", contact)).toBe("50%%x%%");
   });
 });
+
+import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
+
+describe("readHomeContent", () => {
+  it("uses the original texts while nothing was saved", () => {
+    expect(readHomeContent({})).toEqual(DEFAULT_HOME_CONTENT);
+  });
+
+  it("keeps edited texts and refills empty ones", () => {
+    const c = readHomeContent({
+      whyTitle: "  Novo título  ",
+      whyText: "",
+      steps: [{ title: "Passo editado", text: "" }],
+      activities: { aluguer: { title: "Aluguer", points: ["Um", "", "Dois"], image: "javascript:alert(1)" } },
+    });
+    expect(c.whyTitle).toBe("Novo título");
+    expect(c.whyText).toBe(DEFAULT_HOME_CONTENT.whyText);
+    expect(c.steps[0]).toEqual({ title: "Passo editado", text: DEFAULT_HOME_CONTENT.steps[0].text });
+    expect(c.steps).toHaveLength(4);
+    expect(c.activities.aluguer.points).toEqual(["Um", "Dois"]);
+    expect(c.activities.aluguer.image).toBe(DEFAULT_HOME_CONTENT.activities.aluguer.image);
+  });
+
+  it("accepts a Cloudinary image", () => {
+    const url = "https://res.cloudinary.com/diuvx2x1/image/upload/v1/pagina-inicial/a.jpg";
+    expect(readHomeContent({ activities: { pecas: { image: url } } }).activities.pecas.image).toBe(url);
+  });
+});

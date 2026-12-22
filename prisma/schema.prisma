@@ -448,6 +448,9 @@ model SiteSettings {
   instagramUrl    String   @default("")
   linkedinUrl     String   @default("")
   youtubeUrl      String   @default("")
+  // Texts of the home page blocks (admin/pagina-inicial); missing or empty
+  // fields use the defaults in src/lib/home-content.ts.
+  homeContent     Json     @default("{}")
   updatedAt       DateTime @updatedAt
 }
 

@@ -13,11 +13,8 @@ export async function CtaBand() {
     >
       <Container className="flex flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
         <div>
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">Não encontrou a peça que procura?</h2>
-          <p className="mt-2 max-w-xl text-sm text-ink-300">
-            A nossa equipa técnica ajuda-o a identificar a referência correta a partir do número de série da
-            sua máquina ou de uma peça danificada.
-          </p>
+          <h2 className="text-2xl font-bold text-white sm:text-3xl">{settings.homeContent.ctaBandTitle}</h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-300">{settings.homeContent.ctaBandText}</p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-center gap-3">
           <Button href="/contacto" size="lg">
