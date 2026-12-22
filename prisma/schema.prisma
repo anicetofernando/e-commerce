@@ -438,6 +438,16 @@ model SiteSettings {
   // Quote-only store: no prices, cart or checkout anywhere; every product
   // shows "Pedir Cotação" instead.
   quoteOnlyMode   Boolean  @default(false)
+  // Company figures on the home and About pages: [{value, suffix, label}].
+  // Empty means "use the built-in defaults" (src/lib/site-content.ts).
+  homeStats       Json     @default("[]")
+  // Short company text in the footer; empty uses the built-in default.
+  footerAbout     String   @default("")
+  // Social profiles; an empty one is not shown.
+  facebookUrl     String   @default("")
+  instagramUrl    String   @default("")
+  linkedinUrl     String   @default("")
+  youtubeUrl      String   @default("")
   updatedAt       DateTime @updatedAt
 }
 

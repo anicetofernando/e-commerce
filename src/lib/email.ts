@@ -2,6 +2,8 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { CONTACT_INFO } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/data";
+import { fillContactTokens } from "@/lib/email-contact";
 
 const REPLY_TO = "info@albimaq.co.mz";
 
@@ -48,6 +50,9 @@ export async function sendEmail({
   /** Where "Reply" goes; the company inbox unless given (e.g. the customer, for company notices). */
   replyTo?: string;
 }) {
+  const settings = await getSiteSettings();
+  html = fillContactTokens(html, settings);
+  subject = fillContactTokens(subject, settings);
   if (smtp) {
     try {
       await smtp.sendMail({ from: fromAddress(), replyTo, to, subject, html });

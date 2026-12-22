@@ -251,6 +251,14 @@ export const businessQuestionnaireSchema = z.object({
 
 export type BusinessQuestionnaireInput = z.infer<typeof businessQuestionnaireSchema>;
 
+const socialUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "Cole o endereço completo, a começar por https://")
+  .optional()
+  .or(z.literal(""));
+
 export const adminSiteSettingsSchema = z.object({
   companyName: z.string().trim().min(2, "Introduza o nome da empresa."),
   phonePrimary: z.string().trim().min(6, "Introduza um telefone válido."),
@@ -260,6 +268,21 @@ export const adminSiteSettingsSchema = z.object({
   address: z.string().trim().min(5, "Introduza a morada."),
   hours: z.string().trim().min(5, "Introduza o horário."),
   usdExchangeRate: z.coerce.number().positive("A taxa de câmbio deve ser maior que zero."),
+  footerAbout: z.string().trim().max(400, "Máximo 400 caracteres.").optional().or(z.literal("")),
+  facebookUrl: socialUrl,
+  instagramUrl: socialUrl,
+  linkedinUrl: socialUrl,
+  youtubeUrl: socialUrl,
+  homeStats: z
+    .array(
+      z.object({
+        value: z.coerce.number().int("Use um número inteiro.").min(0, "O número não pode ser negativo.").max(10_000_000),
+        suffix: z.string().trim().max(4),
+        label: z.string().trim().max(60, "Máximo 60 caracteres."),
+      }),
+    )
+    .max(4)
+    .default([]),
 });
 
 export type AdminSiteSettingsInput = z.infer<typeof adminSiteSettingsSchema>;

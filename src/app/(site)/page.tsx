@@ -11,7 +11,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
 import { whatsappLink } from "@/components/layout/whatsapp";
 import { getBlogPosts, getCategories, getFeaturedProducts, getPopularProducts, getNewProducts, getSiteSettings } from "@/lib/data";
-import { CONTACT_INFO } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -60,16 +59,16 @@ export default async function Home() {
       <Reveal variant="fade">
         <CtaBand />
       </Reveal>
-      <StatsSection />
+      <StatsSection stats={settings.homeStats} />
       <HowItWorksSection />
       <PromoBanners />
       <ClientsMarquee />
       <NewsSection posts={posts} />
       <ContactCtaSection
         phone={settings.phonePrimary}
-        phoneSecondary={CONTACT_INFO.phoneSecondary}
-        address={CONTACT_INFO.address}
-        hours={CONTACT_INFO.hours}
+        phoneSecondary={settings.phoneSecondary}
+        address={settings.address}
+        hours={settings.hours}
         whatsappHref={whatsappLink(settings.whatsapp)}
       />
     </>

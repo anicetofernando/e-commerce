@@ -1,5 +1,6 @@
 import type { OrderStatus } from "@/generated/prisma/client";
-import { CONTACT_INFO, ORDER_STATUS_LABELS } from "@/lib/constants";
+import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import { contactToken } from "@/lib/email-contact";
 
 /** Escapes text typed by people (names, tracking numbers) before it goes into email HTML. */
 export function escapeHtml(value: string) {
@@ -46,7 +47,8 @@ function panel(innerHtml: string) {
  */
 function layout(title: string, bodyHtml: string, preheader = "") {
   const site = siteUrl();
-  const phone = (n: string) => `<a href="tel:${n.replace(/\s/g, "")}" style="color: #ffffff; text-decoration: none;">${n}</a>`;
+  const phone = (key: "phonePrimary" | "phoneSecondary") =>
+    `<a href="tel:${contactToken(key, "tel")}" style="color: #ffffff; text-decoration: none;">${contactToken(key)}</a>`;
   return `<!DOCTYPE html>
 <html lang="pt">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${title}</title></head>
@@ -65,12 +67,12 @@ function layout(title: string, bodyHtml: string, preheader = "") {
           <p style="margin: 28px 0 0; color: ${MUTED};">Com os melhores cumprimentos,<br /><strong style="color: ${INK};">Equipa Albimaq</strong></p>
         </td></tr>
         <tr><td style="background: ${INK}; padding: 26px 36px; font-family: ${FONT}; font-size: 13px; line-height: 1.7; color: #c9d1de;">
-          <p style="margin: 0 0 10px; font-size: 14px; font-weight: bold; color: #ffffff;">${CONTACT_INFO.companyName}</p>
-          <p style="margin: 0;">Telefone: ${phone(CONTACT_INFO.phonePrimary)} · ${phone(CONTACT_INFO.phoneSecondary)}</p>
-          <p style="margin: 0;">WhatsApp: <a href="https://wa.me/${CONTACT_INFO.whatsapp.replace(/\D/g, "")}" style="color: #ffffff; text-decoration: none;">${CONTACT_INFO.whatsapp}</a></p>
-          <p style="margin: 0;">Email: <a href="mailto:${CONTACT_INFO.email}" style="color: #ffffff; text-decoration: none;">${CONTACT_INFO.email}</a></p>
-          <p style="margin: 0;">${CONTACT_INFO.address}</p>
-          <p style="margin: 0 0 14px;">${CONTACT_INFO.hours}</p>
+          <p style="margin: 0 0 10px; font-size: 14px; font-weight: bold; color: #ffffff;">${contactToken("companyName")}</p>
+          <p style="margin: 0;">Telefone: ${phone("phonePrimary")} · ${phone("phoneSecondary")}</p>
+          <p style="margin: 0;">WhatsApp: <a href="https://wa.me/${contactToken("whatsapp", "digits")}" style="color: #ffffff; text-decoration: none;">${contactToken("whatsapp")}</a></p>
+          <p style="margin: 0;">Email: <a href="mailto:${contactToken("email")}" style="color: #ffffff; text-decoration: none;">${contactToken("email")}</a></p>
+          <p style="margin: 0;">${contactToken("address")}</p>
+          <p style="margin: 0 0 14px;">${contactToken("hours")}</p>
           <p style="margin: 0;"><a href="${site}" style="color: #ff8a4c; font-weight: bold; text-decoration: none;">${site.replace(/^https?:\/\//, "")}</a></p>
         </td></tr>
       </table>
@@ -84,7 +86,7 @@ function layout(title: string, bodyHtml: string, preheader = "") {
 export function emailVerificationCodeEmail(code: string, quoteNumber?: string) {
   const intro = quoteNumber
     ? `Recebemos o seu pedido de cotação <strong>${escapeHtml(quoteNumber)}</strong>. Para o confirmar e aceder à sua área de cliente, introduza este código no site:`
-    : `Obrigado por criar uma conta na ${CONTACT_INFO.companyName}. Para confirmar o seu email, introduza este código no site:`;
+    : `Obrigado por criar uma conta na ${contactToken("companyName")}. Para confirmar o seu email, introduza este código no site:`;
   return layout(
     quoteNumber ? "Confirme o seu pedido" : "Confirme o seu email",
     `
@@ -137,7 +139,7 @@ export function contactReceivedEmail(name: string) {
     `
       <p style="margin: 0 0 14px;">Olá ${escapeHtml(name)},</p>
       <p style="margin: 0 0 14px;">Obrigado por nos contactar. Recebemos a sua mensagem e a nossa equipa vai responder o mais breve possível, normalmente no mesmo dia útil.</p>
-      <p style="margin: 0;">Se o assunto for urgente, ligue-nos ou envie mensagem por WhatsApp para <strong>${CONTACT_INFO.whatsapp}</strong>.</p>
+      <p style="margin: 0;">Se o assunto for urgente, ligue-nos ou envie mensagem por WhatsApp para <strong>${contactToken("whatsapp")}</strong>.</p>
     `,
     "A nossa equipa vai responder em breve",
   );
@@ -183,7 +185,7 @@ export function orderStatusEmail(params: {
       <p style="margin: 0;">${message}</p>
       ${panel(`Encomenda: <strong>${params.orderNumber}</strong><br />Estado: <strong style="color: ${BRAND};">${label}</strong>${tracking}`)}
       ${link}
-      <p style="margin: 0;">Para qualquer questão, responda a este email ou ligue ${CONTACT_INFO.phonePrimary}.</p>
+      <p style="margin: 0;">Para qualquer questão, responda a este email ou ligue ${contactToken("phonePrimary")}.</p>
     `,
       `Encomenda ${params.orderNumber}: ${label}`,
     ),

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { updateSiteSettings } from "@/actions/admin-settings";
+import { HOME_STATS_COUNT, type HomeStat } from "@/lib/site-content";
 
 type Settings = {
   companyName: string;
@@ -14,7 +15,20 @@ type Settings = {
   address: string;
   hours: string;
   usdExchangeRate: number;
+  homeStats: HomeStat[];
+  footerAbout: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  linkedinUrl: string;
+  youtubeUrl: string;
 };
+
+const SOCIALS = [
+  { name: "facebookUrl", label: "Facebook", placeholder: "https://www.facebook.com/albimaq" },
+  { name: "instagramUrl", label: "Instagram", placeholder: "https://www.instagram.com/albimaq" },
+  { name: "linkedinUrl", label: "LinkedIn", placeholder: "https://www.linkedin.com/company/albimaq" },
+  { name: "youtubeUrl", label: "YouTube", placeholder: "https://www.youtube.com/@albimaq" },
+] as const;
 
 export function SiteSettingsForm({ settings }: { settings: Settings }) {
   const [state, formAction] = useActionState(updateSiteSettings, undefined);
@@ -70,6 +84,57 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
         </p>
         <FieldError messages={state?.errors?.usdExchangeRate} />
       </div>
+
+      <fieldset className="space-y-3 border-t border-ink-100 pt-5">
+        <legend className="text-sm font-bold text-ink-900">Números da empresa</legend>
+        <p className="text-xs text-ink-400">
+          Aparecem na página inicial (com contagem animada) e na página Sobre Nós. Deixe a descrição vazia para esconder uma linha.
+        </p>
+        <div className="hidden grid-cols-[110px_70px_1fr] gap-3 text-xs font-semibold text-ink-500 sm:grid">
+          <span>Número</span>
+          <span>Sinal</span>
+          <span>Descrição</span>
+        </div>
+        {Array.from({ length: HOME_STATS_COUNT }, (_, i) => {
+          const stat = settings.homeStats[i];
+          return (
+            <div key={i} className="grid grid-cols-[1fr_70px] gap-3 sm:grid-cols-[110px_70px_1fr]">
+              <Input name={`stat_value_${i}`} type="number" min="0" step="1" defaultValue={stat?.value ?? ""} aria-label={`Número ${i + 1}`} placeholder="300" />
+              <Input name={`stat_suffix_${i}`} defaultValue={stat?.suffix ?? ""} maxLength={4} aria-label={`Sinal ${i + 1}`} placeholder="+" />
+              <Input
+                name={`stat_label_${i}`}
+                defaultValue={stat?.label ?? ""}
+                maxLength={60}
+                aria-label={`Descrição ${i + 1}`}
+                placeholder="Empresas servidas"
+                className="col-span-2 sm:col-span-1"
+              />
+            </div>
+          );
+        })}
+        <FieldError messages={state?.errors?.homeStats} />
+      </fieldset>
+
+      <fieldset className="space-y-4 border-t border-ink-100 pt-5">
+        <legend className="text-sm font-bold text-ink-900">Redes sociais</legend>
+        <p className="text-xs text-ink-400">Cole o endereço da página. As que ficarem vazias não aparecem no site.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SOCIALS.map((s) => (
+            <div key={s.name}>
+              <Label>{s.label}</Label>
+              <Input name={s.name} type="url" defaultValue={settings[s.name]} placeholder={s.placeholder} />
+              <FieldError messages={state?.errors?.[s.name]} />
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-2 border-t border-ink-100 pt-5">
+        <legend className="text-sm font-bold text-ink-900">Texto do rodapé</legend>
+        <Textarea name="footerAbout" defaultValue={settings.footerAbout} maxLength={400} className="min-h-20" />
+        <p className="text-xs text-ink-400">Uma ou duas frases sobre a empresa, por baixo do logótipo no rodapé.</p>
+        <FieldError messages={state?.errors?.footerAbout} />
+      </fieldset>
 
       <SubmitButton>Guardar Definições</SubmitButton>
     </form>

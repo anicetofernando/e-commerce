@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { CONTACT_INFO } from "@/lib/constants";
+import { DEFAULT_FOOTER_ABOUT, DEFAULT_HOME_STATS, readHomeStats } from "@/lib/site-content";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -285,7 +286,14 @@ export async function getUserOrders(userId: string) {
 
 export const getSiteSettings = cache(async function getSiteSettings() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });
-  if (settings) return { ...settings, usdExchangeRate: Number(settings.usdExchangeRate) };
+  if (settings) {
+    return {
+      ...settings,
+      usdExchangeRate: Number(settings.usdExchangeRate),
+      homeStats: readHomeStats(settings.homeStats),
+      footerAbout: settings.footerAbout || DEFAULT_FOOTER_ABOUT,
+    };
+  }
 
   return {
     id: "singleton",
@@ -298,6 +306,12 @@ export const getSiteSettings = cache(async function getSiteSettings() {
     hours: CONTACT_INFO.hours,
     usdExchangeRate: 64,
     quoteOnlyMode: false,
+    homeStats: DEFAULT_HOME_STATS,
+    footerAbout: DEFAULT_FOOTER_ABOUT,
+    facebookUrl: "",
+    instagramUrl: "",
+    linkedinUrl: "",
+    youtubeUrl: "",
     updatedAt: new Date(),
   };
 });

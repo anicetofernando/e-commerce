@@ -19,6 +19,7 @@ import { Container } from "@/components/ui/container";
 import { ACTIVITIES } from "@/components/home/activities";
 import { CountUp, Reveal } from "@/components/ui/reveal";
 import { formatDate } from "@/lib/utils";
+import type { HomeStat } from "@/lib/site-content";
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -90,13 +91,6 @@ export function ActivitiesSection() {
   );
 }
 
-const STATS = [
-  { value: 15, suffix: "+", label: "Anos de experiência" },
-  { value: 300, suffix: "+", label: "Empresas servidas" },
-  { value: 11, suffix: "", label: "Províncias com entrega" },
-  { value: 2000, suffix: "+", label: "Peças em catálogo" },
-];
-
 const VALUES = [
   { icon: ShieldCheck, title: "Qualidade garantida", text: "Peças originais e alternativas certificadas, testadas antes do envio." },
   { icon: Truck, title: "Logística nacional", text: "Entregas e transporte em todas as províncias, com prazos claros." },
@@ -104,7 +98,7 @@ const VALUES = [
   { icon: Users, title: "Relação de longo prazo", text: "Acompanhamos a manutenção da sua frota, não só uma venda pontual." },
 ];
 
-export function StatsSection() {
+export function StatsSection({ stats }: { stats: HomeStat[] }) {
   return (
     <section className="relative overflow-hidden bg-ink-900 py-20 text-white sm:py-24">
       <div className="pointer-events-none absolute -top-40 -right-40 h-[480px] w-[480px] rounded-full bg-brand-600/20 blur-3xl" />
@@ -126,7 +120,7 @@ export function StatsSection() {
           </Reveal>
 
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10">
-            {STATS.map((s, i) => (
+            {stats.map((s, i) => (
               <Reveal key={s.label} variant="zoom" delay={i * 100} className="bg-ink-900 p-7 sm:p-9">
                 <p className="text-4xl font-black text-white sm:text-5xl">
                   <CountUp value={s.value} suffix={s.suffix} />
@@ -277,7 +271,7 @@ export function ContactCtaSection({
 
           <Reveal variant="right" delay={150} className="space-y-3">
             {[
-              { icon: Phone, title: "Telefone", body: <><a href={`tel:${phone}`} className="hover:text-brand-300">{phone}</a> · <a href={`tel:${phoneSecondary}`} className="hover:text-brand-300">{phoneSecondary}</a></> },
+              { icon: Phone, title: "Telefone", body: <><a href={`tel:${phone}`} className="hover:text-brand-300">{phone}</a>{phoneSecondary && <> · <a href={`tel:${phoneSecondary}`} className="hover:text-brand-300">{phoneSecondary}</a></>}</> },
               { icon: MapPin, title: "Onde estamos", body: <a href={mapHref} target="_blank" rel="noopener noreferrer" className="hover:text-brand-300">{address}</a> },
               { icon: Clock, title: "Horário", body: hours },
             ].map((c) => (

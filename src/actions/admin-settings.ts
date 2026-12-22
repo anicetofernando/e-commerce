@@ -6,9 +6,16 @@ import { requireAdmin } from "@/lib/auth";
 import { adminSiteSettingsSchema } from "@/lib/validation";
 import type { AuthFormState } from "@/actions/auth";
 import { getSiteSettings } from "@/lib/data";
+import { HOME_STATS_COUNT } from "@/lib/site-content";
 
 export async function updateSiteSettings(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   await requireAdmin();
+
+  const statRows = Array.from({ length: HOME_STATS_COUNT }, (_, i) => ({
+    value: formData.get(`stat_value_${i}`) || 0,
+    suffix: formData.get(`stat_suffix_${i}`) || "",
+    label: formData.get(`stat_label_${i}`) || "",
+  }));
 
   const validated = adminSiteSettingsSchema.safeParse({
     companyName: formData.get("companyName"),
@@ -19,35 +26,43 @@ export async function updateSiteSettings(_prevState: AuthFormState, formData: Fo
     address: formData.get("address"),
     hours: formData.get("hours"),
     usdExchangeRate: formData.get("usdExchangeRate"),
+    footerAbout: formData.get("footerAbout") || "",
+    facebookUrl: formData.get("facebookUrl") || "",
+    instagramUrl: formData.get("instagramUrl") || "",
+    linkedinUrl: formData.get("linkedinUrl") || "",
+    youtubeUrl: formData.get("youtubeUrl") || "",
+    homeStats: statRows,
   });
   if (!validated.success) {
-    return { errors: validated.error.flatten().fieldErrors };
+    const { fieldErrors } = validated.error.flatten();
+    const statIssue = validated.error.issues.find((i) => i.path[0] === "homeStats");
+    return {
+      errors: statIssue ? { ...fieldErrors, homeStats: [`Números da empresa, linha ${Number(statIssue.path[1]) + 1}: ${statIssue.message}`] } : fieldErrors,
+    };
   }
 
-  const data = validated.data;
+  const d = validated.data;
+  const fields = {
+    companyName: d.companyName,
+    phonePrimary: d.phonePrimary,
+    phoneSecondary: d.phoneSecondary || "",
+    whatsapp: d.whatsapp || d.phonePrimary,
+    email: d.email,
+    address: d.address,
+    hours: d.hours,
+    usdExchangeRate: d.usdExchangeRate,
+    footerAbout: d.footerAbout || "",
+    facebookUrl: d.facebookUrl || "",
+    instagramUrl: d.instagramUrl || "",
+    linkedinUrl: d.linkedinUrl || "",
+    youtubeUrl: d.youtubeUrl || "",
+    // Rows left without a label are not shown.
+    homeStats: d.homeStats.filter((s) => s.label),
+  };
   await prisma.siteSettings.upsert({
     where: { id: "singleton" },
-    create: {
-      id: "singleton",
-      companyName: data.companyName,
-      phonePrimary: data.phonePrimary,
-      phoneSecondary: data.phoneSecondary || "",
-      whatsapp: data.whatsapp || data.phonePrimary,
-      email: data.email,
-      address: data.address,
-      hours: data.hours,
-      usdExchangeRate: data.usdExchangeRate,
-    },
-    update: {
-      companyName: data.companyName,
-      phonePrimary: data.phonePrimary,
-      phoneSecondary: data.phoneSecondary || "",
-      whatsapp: data.whatsapp || data.phonePrimary,
-      email: data.email,
-      address: data.address,
-      hours: data.hours,
-      usdExchangeRate: data.usdExchangeRate,
-    },
+    create: { id: "singleton", ...fields },
+    update: fields,
   });
 
   revalidatePath("/", "layout");

@@ -2,15 +2,10 @@ import type { Metadata } from "next";
 import { Wrench, Truck, ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { getSiteSettings } from "@/lib/data";
+import { formatStatNumber } from "@/lib/site-content";
 
 export const metadata: Metadata = { title: "Sobre Nós" };
-
-const STATS = [
-  { value: "15+", label: "Anos de Experiência" },
-  { value: "2.000+", label: "Peças em Catálogo" },
-  { value: "300+", label: "Empresas Servidas" },
-  { value: "11", label: "Províncias com Entrega" },
-];
 
 const VALUES = [
   {
@@ -35,7 +30,8 @@ const VALUES = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { homeStats } = await getSiteSettings();
   return (
     <div>
       <div className="bg-ink-900 py-16">
@@ -67,9 +63,11 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            {STATS.map((stat) => (
+            {homeStats.map((stat) => (
               <div key={stat.label} className="rounded-lg border border-ink-100 bg-ink-50/60 p-6 text-center">
-                <p className="text-3xl font-black text-brand-600">{stat.value}</p>
+                <p className="text-3xl font-black text-brand-600">{formatStatNumber(stat.value)}
+                  {stat.suffix}
+                </p>
                 <p className="mt-1 text-sm text-ink-600">{stat.label}</p>
               </div>
             ))}

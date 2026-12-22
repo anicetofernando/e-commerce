@@ -3,32 +3,41 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { getCategories, getSiteSettings } from "@/lib/data";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/layout/logo";
-import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/layout/social-icons";
+import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/layout/social-icons";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 
 export async function Footer() {
   const [categories, settings] = await Promise.all([getCategories(), getSiteSettings()]);
+
+  const socials = [
+    { label: "Facebook", href: settings.facebookUrl, Icon: FacebookIcon },
+    { label: "Instagram", href: settings.instagramUrl, Icon: InstagramIcon },
+    { label: "LinkedIn", href: settings.linkedinUrl, Icon: LinkedinIcon },
+    { label: "YouTube", href: settings.youtubeUrl, Icon: YoutubeIcon },
+  ].filter((s) => s.href);
 
   return (
     <footer className="bg-ink-50 text-ink-600">
       <Container className="grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-6">
         <div className="sm:col-span-2 lg:col-span-2">
           <Logo />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-500">
-            A Albimaq Peças fornece peças originais e alternativas de alta qualidade para máquinas de
-            construção, movimentação de terras e equipamento industrial em todo Moçambique.
-          </p>
-          <div className="mt-5 flex items-center gap-3">
-            <a href="#" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-500 ring-1 ring-ink-200 hover:bg-brand-600 hover:text-white hover:ring-brand-600">
-              <FacebookIcon size={16} />
-            </a>
-            <a href="#" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-500 ring-1 ring-ink-200 hover:bg-brand-600 hover:text-white hover:ring-brand-600">
-              <InstagramIcon size={16} />
-            </a>
-            <a href="#" aria-label="LinkedIn" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-500 ring-1 ring-ink-200 hover:bg-brand-600 hover:text-white hover:ring-brand-600">
-              <LinkedinIcon size={16} />
-            </a>
-          </div>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-500">{settings.footerAbout}</p>
+          {socials.length > 0 && (
+            <div className="mt-5 flex items-center gap-3">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-500 ring-1 ring-ink-200 transition-colors hover:bg-brand-600 hover:text-white hover:ring-brand-600"
+                >
+                  <s.Icon size={16} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div>

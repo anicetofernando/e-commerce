@@ -12,7 +12,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Definições do Site" description="Modo de venda e dados de contacto usados em todo o site (cabeçalho, rodapé e páginas)." />
+      <AdminPageHeader title="Definições do Site" description="Modo de venda, contactos, números da empresa e redes sociais usados em todo o site (topo, rodapé, página inicial e páginas)." />
       <QuoteModeSwitch initialEnabled={settings.quoteOnlyMode} />
       <SiteSettingsForm settings={settings} />
     </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { User, Heart, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { getCategories, getSiteSettings } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
-import { CONTACT_INFO } from "@/lib/constants";
 import { Container } from "@/components/ui/container";
 import { CartButton } from "@/components/layout/cart-button";
 import { HeaderSearch } from "@/components/layout/header-search";
@@ -27,7 +26,7 @@ export async function Header() {
             <Mail size={13} className="text-brand-600" /> {settings.email}
           </a>
           <span className="hidden items-center gap-1.5 xl:flex">
-            <Clock size={13} className="text-brand-600" /> {CONTACT_INFO.hours}
+            <Clock size={13} className="text-brand-600" /> {settings.hours}
           </span>
         </div>
         <div className="flex items-center gap-5">
