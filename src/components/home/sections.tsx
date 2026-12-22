@@ -16,8 +16,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { ACTIVITIES } from "@/components/novo/activities";
-import { CountUp, Reveal } from "@/components/novo/reveal";
+import { ACTIVITIES } from "@/components/home/activities";
+import { CountUp, Reveal } from "@/components/ui/reveal";
 import { formatDate } from "@/lib/utils";
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {

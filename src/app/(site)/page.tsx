@@ -5,33 +5,46 @@ import { BrandsStrip } from "@/components/home/brands-strip";
 import { ClientsMarquee } from "@/components/home/clients-marquee";
 import { CtaBand } from "@/components/home/cta-band";
 import { ProductTabs } from "@/components/home/product-tabs";
+import { ActivitiesSection, ContactCtaSection, HowItWorksSection, NewsSection, StatsSection } from "@/components/home/sections";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getCategories, getFeaturedProducts, getPopularProducts, getNewProducts } from "@/lib/data";
+import { Reveal } from "@/components/ui/reveal";
+import { whatsappLink } from "@/components/layout/whatsapp";
+import { getBlogPosts, getCategories, getFeaturedProducts, getPopularProducts, getNewProducts, getSiteSettings } from "@/lib/data";
+import { CONTACT_INFO } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [categories, featured, popular, recent, brands] = await Promise.all([
+  const [categories, featured, popular, recent, brands, posts, settings] = await Promise.all([
     getCategories(),
     getFeaturedProducts(8),
     getPopularProducts(8),
     getNewProducts(8),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
+    getBlogPosts(3),
+    getSiteSettings(),
   ]);
 
   return (
     <>
       <Hero />
-      <BrandsStrip brands={brands} />
-      <CategoryGrid categories={categories} />
+      <Reveal variant="fade">
+        <BrandsStrip brands={brands} />
+      </Reveal>
+      <ActivitiesSection />
+      <Reveal>
+        <CategoryGrid categories={categories} />
+      </Reveal>
 
       {featured.length > 0 && (
         <section className="bg-ink-50/60 py-14 sm:py-16">
           <Container>
-            <SectionHeading title="Produtos em Destaque" href="/loja" centered />
-            <div className="mt-8">
+            <Reveal>
+              <SectionHeading title="Produtos em Destaque" href="/loja" centered />
+            </Reveal>
+            <Reveal delay={120} className="mt-8">
               <ProductTabs
                 tabs={[
                   { key: "populares", label: "Mais Populares", products: popular },
@@ -39,14 +52,26 @@ export default async function Home() {
                   { key: "novidades", label: "Novidades", products: recent },
                 ]}
               />
-            </div>
+            </Reveal>
           </Container>
         </section>
       )}
 
+      <Reveal variant="fade">
+        <CtaBand />
+      </Reveal>
+      <StatsSection />
+      <HowItWorksSection />
       <PromoBanners />
       <ClientsMarquee />
-      <CtaBand />
+      <NewsSection posts={posts} />
+      <ContactCtaSection
+        phone={settings.phonePrimary}
+        phoneSecondary={CONTACT_INFO.phoneSecondary}
+        address={CONTACT_INFO.address}
+        hours={CONTACT_INFO.hours}
+        whatsappHref={whatsappLink(settings.whatsapp)}
+      />
     </>
   );
 }

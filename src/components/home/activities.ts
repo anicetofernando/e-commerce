@@ -8,12 +8,11 @@ export type Activity = {
   href: string;
   cta: string;
   image: string;
-  heroPhoto: string;
   icon: LucideIcon;
   points: string[];
 };
 
-/** The company's four lines of business, shown in the hero, the menu and the activities block. */
+/** The company's four lines of business, shown in the menu and on the home page. */
 export const ACTIVITIES: Activity[] = [
   {
     key: "pecas",
@@ -23,7 +22,6 @@ export const ACTIVITIES: Activity[] = [
     href: "/loja",
     cta: "Ver catálogo",
     image: "/servicos/vendapecas.png",
-    heroPhoto: "/images/hero-photos/motor.jpg",
     icon: Cog,
     points: ["Motor, hidráulica, transmissão", "Identificação pelo nº de série", "Entrega em todo o país"],
   },
@@ -35,7 +33,6 @@ export const ACTIVITIES: Activity[] = [
     href: "/servicos#aluguer",
     cta: "Pedir aluguer",
     image: "/servicos/aluguer.png",
-    heroPhoto: "/servicos/aluguer.png",
     icon: Tractor,
     points: ["Escavadoras e pás carregadoras", "Com ou sem operador", "Manutenção incluída"],
   },
@@ -47,7 +44,6 @@ export const ACTIVITIES: Activity[] = [
     href: "/servicos#transporte",
     cta: "Pedir transporte",
     image: "/servicos/transporte.png",
-    heroPhoto: "/images/hero-photos/transporte.jpg",
     icon: Truck,
     points: ["Plataforma baixa", "Licenças e escolta", "Todas as províncias"],
   },
@@ -59,16 +55,7 @@ export const ACTIVITIES: Activity[] = [
     href: "/servicos#manutencao",
     cta: "Pedir reparação",
     image: "/servicos/manutencao.png",
-    heroPhoto: "/images/hero-photos/hidraulica.jpg",
     icon: Wrench,
     points: ["Oficina e assistência na obra", "Hidráulica e motores", "Manutenção preventiva"],
   },
 ];
-
-/**
- * Background video for the hero. Leave empty to show the activity photos
- * with slow camera motion instead. Point it at an MP4 (ideally on
- * Cloudinary, ~15–20 s, muted, under 5 MB) to switch the hero to video.
- */
-export const HERO_VIDEO_URL = process.env.NEXT_PUBLIC_HERO_VIDEO_URL ?? "";
-export const HERO_VIDEO_POSTER = "/images/hero-photos/transporte.jpg";

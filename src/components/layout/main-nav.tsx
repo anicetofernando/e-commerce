@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ArrowRight, Building2, Newspaper, HelpCircle, Phone, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACTIVITIES } from "@/components/novo/activities";
+import { ACTIVITIES } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 
 type MenuKey = "empresa" | "servicos" | "pecas" | null;

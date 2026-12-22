@@ -122,7 +122,7 @@ body {
   scrollbar-width: none;
 }
 
-/* ---- New home (test page): scroll reveals, hero motion ---- */
+/* ---- Home: scroll reveals and entrance motion ---- */
 .reveal {
   opacity: 0;
   transform: translate3d(0, 32px, 0);
@@ -138,12 +138,6 @@ body {
 .reveal[data-reveal="fade"] { transform: none; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
-@keyframes ken-burns {
-  from { transform: scale(1.04) translate3d(0, 0, 0); }
-  to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
-}
-.animate-ken-burns { animation: ken-burns 9s ease-out forwards; }
-
 @keyframes hero-rise {
   from { opacity: 0; transform: translate3d(0, 28px, 0); }
   to { opacity: 1; transform: none; }
@@ -153,26 +147,6 @@ body {
   animation: hero-rise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   animation-delay: var(--d, 0ms);
 }
-
-@keyframes word-in {
-  from { opacity: 0; transform: translate3d(0, 0.6em, 0); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.animate-word-in { animation: word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-
-@keyframes progress-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-.animate-progress { transform-origin: left; animation: progress-fill var(--dur, 6s) linear forwards; }
-
-@keyframes scroll-cue {
-  0% { transform: translateY(0); opacity: 0; }
-  30% { opacity: 1; }
-  80% { transform: translateY(10px); opacity: 0; }
-  100% { opacity: 0; }
-}
-.animate-scroll-cue { animation: scroll-cue 2s ease-in-out infinite; }
 
 .line-grow { transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s; }
 .is-visible .line-grow { transform: scaleX(1); }
@@ -186,6 +160,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal[data-reveal] { opacity: 1; transform: none; transition: none; }
   .hero-rise { opacity: 1; animation: none; }
-  .animate-ken-burns, .animate-word-in, .animate-scroll-cue, .animate-wa-ping { animation: none; }
+  .animate-wa-ping { animation: none; }
   .line-grow { transform: none; transition: none; }
 }

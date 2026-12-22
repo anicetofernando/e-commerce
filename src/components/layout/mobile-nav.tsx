@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, ChevronDown, Phone, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACTIVITIES } from "@/components/novo/activities";
+import { ACTIVITIES } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 
 export function MobileNav({

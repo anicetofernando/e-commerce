@@ -31,9 +31,9 @@ function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: n
           fill
           sizes="520px"
           className={cn(
-            "object-contain transition-opacity duration-700",
+            "object-contain transition-all duration-1000 ease-out",
             s.photoCompact && "scale-90",
-            i === active ? "opacity-100" : "opacity-0",
+            i === active ? "translate-x-0 scale-100 opacity-100" : "translate-x-8 scale-95 opacity-0",
           )}
           priority={i === 0}
         />
@@ -123,12 +123,12 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
       <HeroArrowNav slideCount={slides.length} setActive={setActive} />
 
       <div className="container-page relative flex items-start justify-between gap-8">
-        <div key={slide.id} className="max-w-xl animate-[fade-in-up_0.5s_ease]">
-          <h1 className="text-2xl leading-tight font-black text-ink-900 sm:text-3xl lg:text-4xl">
+        <div key={slide.id} className="max-w-xl">
+          <h1 className="hero-rise text-2xl leading-tight font-black text-ink-900 sm:text-3xl lg:text-4xl">
             {slide.headlineMain} <span className="text-brand-600">{slide.headlineHighlight}</span>
           </h1>
-          <p className="mt-4 max-w-md text-base text-ink-600">{slide.description}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="hero-rise mt-4 max-w-md text-base text-ink-600" style={{ ["--d" as string]: "120ms" }}>{slide.description}</p>
+          <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ ["--d" as string]: "240ms" }}>
             <Button href={slide.ctaHref} size="lg">
               {slide.ctaLabel}
             </Button>
@@ -137,7 +137,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideData[] }) {
             </Button>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-600">
+          <div className="hero-rise mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-600" style={{ ["--d" as string]: "360ms" }}>
             <span className="flex items-center gap-2">
               <Truck size={17} className="text-brand-600" /> Entrega nacional
             </span>
