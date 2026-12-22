@@ -121,3 +121,71 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ---- New home (test page): scroll reveals, hero motion ---- */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal[data-reveal="left"] { transform: translate3d(-40px, 0, 0); }
+.reveal[data-reveal="right"] { transform: translate3d(40px, 0, 0); }
+.reveal[data-reveal="zoom"] { transform: scale(0.94); }
+.reveal[data-reveal="fade"] { transform: none; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes ken-burns {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+}
+.animate-ken-burns { animation: ken-burns 9s ease-out forwards; }
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise {
+  opacity: 0;
+  animation: hero-rise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes word-in {
+  from { opacity: 0; transform: translate3d(0, 0.6em, 0); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.animate-word-in { animation: word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes progress-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-progress { transform-origin: left; animation: progress-fill var(--dur, 6s) linear forwards; }
+
+@keyframes scroll-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  80% { transform: translateY(10px); opacity: 0; }
+  100% { opacity: 0; }
+}
+.animate-scroll-cue { animation: scroll-cue 2s ease-in-out infinite; }
+
+.line-grow { transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s; }
+.is-visible .line-grow { transform: scaleX(1); }
+
+@keyframes wa-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.animate-wa-ping { animation: wa-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .hero-rise { opacity: 1; animation: none; }
+  .animate-ken-burns, .animate-word-in, .animate-scroll-cue, .animate-wa-ping { animation: none; }
+  .line-grow { transform: none; transition: none; }
+}
