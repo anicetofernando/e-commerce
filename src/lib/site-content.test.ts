@@ -71,3 +71,31 @@ describe("readHomeContent", () => {
     expect(readHomeContent({ activities: { pecas: { image: url } } }).activities.pecas.image).toBe(url);
   });
 });
+
+import { DEFAULT_PAGES_CONTENT, readPagesContent, toParagraphs } from "@/lib/pages-content";
+
+describe("readPagesContent", () => {
+  it("uses the original texts while nothing was saved", () => {
+    expect(readPagesContent({})).toEqual(DEFAULT_PAGES_CONTENT);
+  });
+
+  it("keeps the FAQ as saved, dropping half-filled questions", () => {
+    const c = readPagesContent({
+      faq: { items: [{ question: "Q1", answer: "A1" }, { question: "Só pergunta", answer: "" }] },
+    });
+    expect(c.faq.items).toEqual([{ question: "Q1", answer: "A1" }]);
+    expect(readPagesContent({ faq: { items: [] } }).faq.items).toEqual([]);
+  });
+
+  it("refills empty service fields and rejects unsafe images", () => {
+    const c = readPagesContent({ services: { items: { aluguer: { title: "", image: "http://x.com/a.png" } } } });
+    expect(c.services.items.aluguer.title).toBe(DEFAULT_PAGES_CONTENT.services.items.aluguer.title);
+    expect(c.services.items.aluguer.image).toBe(DEFAULT_PAGES_CONTENT.services.items.aluguer.image);
+  });
+});
+
+describe("toParagraphs", () => {
+  it("splits at blank lines and joins wrapped lines", () => {
+    expect(toParagraphs("Um\ncontinua\n\n\nDois\n")).toEqual(["Um continua", "Dois"]);
+  });
+});

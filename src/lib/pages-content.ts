@@ -1,0 +1,212 @@
+/**
+ * Texts of the Sobre Nós, Serviços and Perguntas Frequentes pages, edited
+ * in admin/paginas and stored as JSON on SiteSettings. Missing or empty
+ * fields fall back to the defaults below (the FAQ list is kept as saved,
+ * so questions can be removed).
+ */
+
+export type TextItem = { title: string; text: string };
+export type FaqItem = { question: string; answer: string };
+export type ServiceKey = "aluguer" | "transporte" | "manutencao";
+export const SERVICE_KEYS: ServiceKey[] = ["aluguer", "transporte", "manutencao"];
+export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string };
+
+export type PagesContent = {
+  about: {
+    eyebrow: string;
+    title: string;
+    storyTitle: string;
+    story: string[];
+    button: string;
+    valuesTitle: string;
+    values: TextItem[];
+  };
+  services: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    items: Record<ServiceKey, ServiceContent>;
+  };
+  faq: {
+    title: string;
+    intro: string;
+    items: FaqItem[];
+  };
+};
+
+export const MAX_FAQ = 30;
+export const PAGE_LIMITS = { short: 60, title: 160, text: 600, answer: 1500, paragraph: 1500 } as const;
+
+export const DEFAULT_PAGES_CONTENT: PagesContent = {
+  about: {
+    eyebrow: "Sobre a Albimaq",
+    title: "Mais de uma década a manter o equipamento pesado de Moçambique a trabalhar.",
+    storyTitle: "A Nossa História",
+    story: [
+      "A Albimaq nasceu do aluguer e manutenção de máquinas de construção e transporte, um setor onde rapidamente percebemos um problema recorrente das empresas moçambicanas: a dificuldade em encontrar peças de substituição fiáveis e entregues a tempo.",
+      "Com base nesse conhecimento prático de oficina, criámos a Albimaq Peças — um catálogo dedicado a peças originais e alternativas para escavadoras, retroescavadoras, pás carregadoras, tratores e outro equipamento pesado, com o mesmo rigor técnico que aplicamos na manutenção da nossa própria frota.",
+    ],
+    button: "Ver Catálogo de Peças",
+    valuesTitle: "Porque Trabalhar Connosco",
+    values: [
+      { title: "Qualidade Garantida", text: "Trabalhamos apenas com peças originais e alternativas certificadas, testadas antes do envio." },
+      { title: "Logística Nacional", text: "Rede de distribuição que cobre todas as províncias de Moçambique, com prazos claros." },
+      { title: "Conhecimento Técnico", text: "Equipa com experiência prática em manutenção de equipamento pesado, não apenas em vendas." },
+      { title: "Relação de Longo Prazo", text: "Acompanhamos as necessidades de manutenção da sua frota, não apenas uma venda pontual." },
+    ],
+  },
+  services: {
+    eyebrow: "Para Além das Peças",
+    title: "Os Nossos Serviços",
+    intro: "Apoio completo ao seu equipamento pesado — do aluguer à manutenção, passando pelo transporte seguro entre obras.",
+    items: {
+      aluguer: {
+        title: "Aluguer de Máquinas",
+        description:
+          "Empilhadores, mini-carregadoras, pás carregadoras e manipuladores telescópicos disponíveis para aluguer de curta ou longa duração, com apoio técnico incluído.",
+        image: "/servicos/aluguer.png",
+        imageAlt: "Frota de máquinas disponíveis para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
+        button: "Pedir Orçamento",
+      },
+      transporte: {
+        title: "Transporte de Máquinas",
+        description:
+          "Movimentação de empilhadores, pás carregadoras e outro equipamento pesado em veículo articulado próprio, com todas as condições de segurança até à obra.",
+        image: "/servicos/transporte.png",
+        imageAlt: "Empilhador transportado num semirreboque de plataforma baixa",
+        button: "Pedir Orçamento",
+      },
+      manutencao: {
+        title: "Manutenção e Reparação",
+        description:
+          "Diagnóstico, manutenção preventiva e reparação de sistemas hidráulicos, motores e transmissões, feita por técnicos experientes.",
+        image: "/servicos/manutencao.png",
+        imageAlt: "Técnicos a fazer manutenção ao motor de uma pá carregadora, com ferramentas e peças no chão",
+        button: "Pedir Orçamento",
+      },
+    },
+  },
+  faq: {
+    title: "Perguntas Frequentes",
+    intro: "Respostas rápidas às dúvidas mais comuns sobre compatibilidade, entregas, pagamentos e garantia.",
+    items: [
+      {
+        question: "Como sei se uma peça é compatível com a minha máquina?",
+        answer:
+          'Cada peça no nosso catálogo indica a marca e o(s) modelo(s) de máquina compatíveis, além do número OEM e referências cruzadas. Também pode usar o localizador "Encontrar por Máquina" para filtrar peças pela marca e modelo do seu equipamento. Em caso de dúvida, contacte a nossa equipa técnica com o número de série da máquina.',
+      },
+      {
+        question: "Quais são os métodos de pagamento disponíveis?",
+        answer:
+          "Aceitamos transferência bancária, M-Pesa, e-Mola, numerário na entrega (sujeito a confirmação e disponibilidade na sua zona) e cartão internacional de débito/crédito, processado de imediato online. Para os restantes métodos, após finalizar a encomenda, a nossa equipa entra em contacto para confirmar os detalhes do pagamento.",
+      },
+      {
+        question: "Para onde fazem entregas e quanto tempo demora?",
+        answer:
+          "Entregamos em todas as províncias de Moçambique. Encomendas para a Área Metropolitana de Maputo chegam geralmente em 1 a 3 dias úteis; outras províncias entre 3 a 7 dias úteis, dependendo da disponibilidade de stock e da localização.",
+      },
+      {
+        question: "As peças têm garantia?",
+        answer:
+          "Sim. A maioria das peças novas tem garantia entre 3 a 12 meses contra defeitos de fabrico, indicada na página do produto. Peças recondicionadas têm garantia específica, também indicada individualmente.",
+      },
+      {
+        question: "Vendem apenas peças novas?",
+        answer:
+          "Trabalhamos principalmente com peças novas, mas também disponibilizamos peças recondicionadas e usadas em bom estado para determinados componentes de maior valor, como turbocompressores, sempre identificadas claramente no produto.",
+      },
+      {
+        question: "Fazem vendas por grosso para empresas e frotas?",
+        answer:
+          "Sim. Para empresas com frotas de equipamento, oferecemos condições comerciais específicas para compras recorrentes ou em maior volume. Contacte a nossa equipa comercial para uma proposta personalizada.",
+      },
+      {
+        question: "Posso devolver ou trocar uma peça?",
+        answer:
+          "Aceitamos trocas em até 7 dias após a receção, desde que a peça esteja na embalagem original e sem sinais de instalação, exceto em casos de defeito de fabrico, que seguem os termos de garantia.",
+      },
+    ],
+  },
+};
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const str = (v: unknown, fallback: string, max: number) => clean(v, max) || fallback;
+
+function imagePath(v: unknown, fallback: string) {
+  if (typeof v !== "string") return fallback;
+  const s = v.trim();
+  return /^\/[\w\-./]+$/.test(s) || /^https:\/\/res\.cloudinary\.com\/[^\s"']+$/.test(s) ? s : fallback;
+}
+
+/** Splits a text box into paragraphs at blank lines. */
+export function toParagraphs(text: string) {
+  return text
+    .split(/\r?\n\s*\r?\n/)
+    .map((p) => p.replace(/\s*\r?\n\s*/g, " ").trim())
+    .filter(Boolean);
+}
+
+/** Saved content merged over the defaults, every field checked and trimmed. */
+export function readPagesContent(raw: unknown): PagesContent {
+  const r = isObj(raw) ? raw : {};
+  const D = DEFAULT_PAGES_CONTENT;
+  const a = isObj(r.about) ? r.about : {};
+  const s = isObj(r.services) ? r.services : {};
+  const f = isObj(r.faq) ? r.faq : {};
+  const sItems = isObj(s.items) ? s.items : {};
+  const values = Array.isArray(a.values) ? a.values : [];
+
+  const story = (Array.isArray(a.story) ? a.story : []).map((p) => clean(p, PAGE_LIMITS.paragraph)).filter(Boolean).slice(0, 8);
+
+  // The FAQ keeps what was saved (so questions can be deleted); never saved → defaults.
+  const faqItems = Array.isArray(f.items)
+    ? f.items
+        .filter(isObj)
+        .map((it) => ({ question: clean(it.question, PAGE_LIMITS.title), answer: clean(it.answer, PAGE_LIMITS.answer) }))
+        .filter((it) => it.question && it.answer)
+        .slice(0, MAX_FAQ)
+    : D.faq.items;
+
+  return {
+    about: {
+      eyebrow: str(a.eyebrow, D.about.eyebrow, PAGE_LIMITS.short),
+      title: str(a.title, D.about.title, PAGE_LIMITS.title),
+      storyTitle: str(a.storyTitle, D.about.storyTitle, PAGE_LIMITS.short),
+      story: story.length > 0 ? story : D.about.story,
+      button: str(a.button, D.about.button, PAGE_LIMITS.short),
+      valuesTitle: str(a.valuesTitle, D.about.valuesTitle, PAGE_LIMITS.short),
+      values: D.about.values.map((d, i) => {
+        const v = isObj(values[i]) ? values[i] : {};
+        return { title: str(v.title, d.title, PAGE_LIMITS.title), text: str(v.text, d.text, PAGE_LIMITS.text) };
+      }),
+    },
+    services: {
+      eyebrow: str(s.eyebrow, D.services.eyebrow, PAGE_LIMITS.short),
+      title: str(s.title, D.services.title, PAGE_LIMITS.title),
+      intro: str(s.intro, D.services.intro, PAGE_LIMITS.text),
+      items: Object.fromEntries(
+        SERVICE_KEYS.map((k) => {
+          const it = isObj(sItems[k]) ? sItems[k] : {};
+          const d = D.services.items[k];
+          return [
+            k,
+            {
+              title: str(it.title, d.title, PAGE_LIMITS.title),
+              description: str(it.description, d.description, PAGE_LIMITS.text),
+              image: imagePath(it.image, d.image),
+              imageAlt: str(it.imageAlt, d.imageAlt, PAGE_LIMITS.title),
+              button: str(it.button, d.button, PAGE_LIMITS.short),
+            },
+          ];
+        }),
+      ) as Record<ServiceKey, ServiceContent>,
+    },
+    faq: {
+      title: str(f.title, D.faq.title, PAGE_LIMITS.short),
+      intro: str(f.intro, D.faq.intro, PAGE_LIMITS.text),
+      items: faqItems,
+    },
+  };
+}

@@ -1,48 +1,12 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState } from "react";
 import Image from "next/image";
-import { Input, Textarea, Label, FormAlert } from "@/components/ui/field";
+import { Textarea, Label, FormAlert } from "@/components/ui/field";
+import { ContentField as Field, ContentSection as Section } from "@/components/admin/content-fields";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { saveHomeContent } from "@/actions/admin-home";
 import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, LIMITS, type HomeContent } from "@/lib/home-content";
-
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-ink-100 bg-white p-6">
-      <h2 className="text-base font-bold text-ink-900">{title}</h2>
-      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
-      <div className="mt-5 space-y-4">{children}</div>
-    </section>
-  );
-}
-
-function Field({
-  label,
-  name,
-  value,
-  placeholder,
-  max,
-  long,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  placeholder: string;
-  max: number;
-  long?: boolean;
-}) {
-  return (
-    <div>
-      <Label>{label}</Label>
-      {long ? (
-        <Textarea name={name} defaultValue={value} placeholder={placeholder} maxLength={max} className="min-h-20" />
-      ) : (
-        <Input name={name} defaultValue={value} placeholder={placeholder} maxLength={max} />
-      )}
-    </div>
-  );
-}
 
 /** Admin form for every text of the home page blocks. Empty fields go back to the original text. */
 export function HomeContentForm({ content }: { content: HomeContent }) {

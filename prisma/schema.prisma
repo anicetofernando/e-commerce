@@ -451,6 +451,9 @@ model SiteSettings {
   // Texts of the home page blocks (admin/pagina-inicial); missing or empty
   // fields use the defaults in src/lib/home-content.ts.
   homeContent     Json     @default("{}")
+  // Texts of the Sobre Nós, Serviços and FAQ pages (admin/paginas); see
+  // src/lib/pages-content.ts for the defaults.
+  pagesContent    Json     @default("{}")
   updatedAt       DateTime @updatedAt
 }
 

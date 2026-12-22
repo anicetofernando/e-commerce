@@ -3,6 +3,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { CONTACT_INFO } from "@/lib/constants";
 import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
+import { DEFAULT_PAGES_CONTENT, readPagesContent } from "@/lib/pages-content";
 import { DEFAULT_FOOTER_ABOUT, DEFAULT_HOME_STATS, readHomeStats } from "@/lib/site-content";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
 import type { Prisma } from "@/generated/prisma/client";
@@ -294,6 +295,7 @@ export const getSiteSettings = cache(async function getSiteSettings() {
       homeStats: readHomeStats(settings.homeStats),
       footerAbout: settings.footerAbout || DEFAULT_FOOTER_ABOUT,
       homeContent: readHomeContent(settings.homeContent),
+      pagesContent: readPagesContent(settings.pagesContent),
     };
   }
 
@@ -315,6 +317,7 @@ export const getSiteSettings = cache(async function getSiteSettings() {
     linkedinUrl: "",
     youtubeUrl: "",
     homeContent: DEFAULT_HOME_CONTENT,
+    pagesContent: DEFAULT_PAGES_CONTENT,
     updatedAt: new Date(),
   };
 });
