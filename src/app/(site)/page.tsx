@@ -5,7 +5,7 @@ import { BrandsStrip } from "@/components/home/brands-strip";
 import { ClientsMarquee } from "@/components/home/clients-marquee";
 import { CtaBand } from "@/components/home/cta-band";
 import { ProductTabs } from "@/components/home/product-tabs";
-import { ActivitiesSection, ContactCtaSection, HowItWorksSection, NewsSection, StatsSection } from "@/components/home/sections";
+import { AboutSection, ActivitiesSection, ContactSection, NewsSection, PromiseBand, TestimonialsSection } from "@/components/home/sections";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
@@ -33,6 +33,7 @@ export default async function Home() {
         <BrandsStrip brands={brands} />
       </Reveal>
       <ActivitiesSection content={settings.homeContent} />
+      <PromiseBand content={settings.homeContent} />
       <Reveal>
         <CategoryGrid categories={categories} />
       </Reveal>
@@ -59,15 +60,16 @@ export default async function Home() {
       <Reveal variant="fade">
         <CtaBand />
       </Reveal>
-      <StatsSection stats={settings.homeStats} content={settings.homeContent} />
-      <HowItWorksSection content={settings.homeContent} />
-      <PromoBanners />
+      <AboutSection stats={settings.homeStats} content={settings.homeContent} />
+      <div className="pt-14 sm:pt-16">
+        <PromoBanners />
+      </div>
       <ClientsMarquee />
+      <TestimonialsSection content={settings.homeContent} />
       <NewsSection posts={posts} content={settings.homeContent} />
-      <ContactCtaSection
+      <ContactSection
         content={settings.homeContent}
         phone={settings.phonePrimary}
-        phoneSecondary={settings.phoneSecondary}
         address={settings.address}
         hours={settings.hours}
         whatsappHref={whatsappLink(settings.whatsapp)}

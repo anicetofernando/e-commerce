@@ -4,15 +4,22 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ArrowRight, Building2, Newspaper, HelpCircle, Phone, Search } from "lucide-react";
+import { ChevronDown, ArrowRight, Building2, Newspaper, HelpCircle, Phone, Search, Handshake } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_ICONS, type Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 
 type MenuKey = "empresa" | "servicos" | "pecas" | null;
 
+const CONDITION_LINKS = [
+  { href: "/loja?condicao=NOVO", label: "Novas" },
+  { href: "/loja?condicao=RECONDICIONADO", label: "Recondicionadas" },
+  { href: "/loja?condicao=USADO", label: "Usadas" },
+];
+
 const COMPANY_LINKS = [
   { href: "/sobre", label: "Sobre Nós", hint: "História, missão e valores", icon: Building2 },
+  { href: "/#clientes", label: "Clientes e Parceiros", hint: "Empresas que confiam em nós", icon: Handshake },
   { href: "/blog", label: "Notícias", hint: "Novidades e dicas técnicas", icon: Newspaper },
   { href: "/faq", label: "Perguntas Frequentes", hint: "Encomendas, entregas, garantias", icon: HelpCircle },
   { href: "/contacto", label: "Contacto", hint: "Morada, telefones e horário", icon: Phone },
@@ -153,6 +160,20 @@ export function MainNav({
 
       <Panel open={open === "pecas"} onEnter={() => enter("pecas")} onLeave={leave} className="left-0 w-full">
         <div className="grid grid-cols-[1fr_260px] gap-6">
+          <div>
+          <div className="mb-3 flex items-center gap-2 border-b border-ink-100 pb-3">
+            <span className="mr-1 text-xs font-bold tracking-widest text-ink-400 uppercase">Estado</span>
+            {CONDITION_LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(null)}
+                className="rounded-full border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
           <div className="grid grid-cols-3 gap-1">
             {categories.map((c) => (
               <Link
@@ -170,6 +191,7 @@ export function MainNav({
                 </span>
               </Link>
             ))}
+          </div>
           </div>
           <div className="flex flex-col justify-between rounded-xl bg-ink-900 p-5 text-white">
             <div>

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/data";
 import { storeFormImages } from "@/lib/upload-form";
-import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
+import { ACTIVITY_KEYS, CONTACT_CARD_KEYS, DEFAULT_HOME_CONTENT, MAX_TESTIMONIALS, readHomeContent } from "@/lib/home-content";
 
 export type HomeContentFormState = { ok?: boolean; message?: string } | undefined;
 
@@ -18,9 +18,10 @@ const SIMPLE_FIELDS = [
   "whyEyebrow",
   "whyTitle",
   "whyText",
-  "stepsEyebrow",
-  "stepsTitle",
-  "stepsCta",
+  "promiseTitle",
+  "aboutCta",
+  "testimonialsEyebrow",
+  "testimonialsTitle",
   "newsEyebrow",
   "newsTitle",
   "contactEyebrow",
@@ -40,24 +41,50 @@ export async function saveHomeContent(_prev: HomeContentFormState, fd: FormData)
   const raw: Record<string, unknown> = {};
   for (const f of SIMPLE_FIELDS) raw[f] = text(fd, f);
   raw.heroBadges = DEFAULT_HOME_CONTENT.heroBadges.map((_, i) => text(fd, `heroBadge_${i}`));
-  raw.values = DEFAULT_HOME_CONTENT.values.map((_, i) => ({ title: text(fd, `value_${i}_title`), text: text(fd, `value_${i}_text`) }));
-  raw.steps = DEFAULT_HOME_CONTENT.steps.map((_, i) => ({ title: text(fd, `step_${i}_title`), text: text(fd, `step_${i}_text`) }));
+  raw.promises = DEFAULT_HOME_CONTENT.promises.map((_, i) => ({ title: text(fd, `promise_${i}_title`), text: text(fd, `promise_${i}_text`) }));
+
+  /** The picture of one field: a new upload, the current one, or "" to go back to the original. */
+  const image = async (name: string, label: string) => {
+    const upload = await storeFormImages(fd, "pagina-inicial", 1, name);
+    if ("error" in upload) return { error: `${label}: ${upload.error}` };
+    if (upload.urls[0]) return { url: upload.urls[0] };
+    return { url: fd.get(`${name}Default`) === "on" ? "" : text(fd, `${name}Current`) };
+  };
 
   const activities: Record<string, unknown> = {};
   for (const key of ACTIVITY_KEYS) {
-    let image = fd.get(`act_${key}_imageDefault`) === "on" ? "" : text(fd, `act_${key}_imageCurrent`);
-    const upload = await storeFormImages(fd, "pagina-inicial", 1, `act_${key}_image`);
-    if ("error" in upload) return { message: `${DEFAULT_HOME_CONTENT.activities[key].title}: ${upload.error}` };
-    if (upload.urls[0]) image = upload.urls[0];
+    const img = await image(`act_${key}_image`, DEFAULT_HOME_CONTENT.activities[key].title);
+    if ("error" in img) return { message: img.error };
     activities[key] = {
       title: text(fd, `act_${key}_title`),
       description: text(fd, `act_${key}_description`),
       cta: text(fd, `act_${key}_cta`),
-      image,
-      points: text(fd, `act_${key}_points`).split(/\r?\n/),
+      image: img.url,
     };
   }
   raw.activities = activities;
+
+  const about = await image("aboutImage", "Quem somos");
+  if ("error" in about) return { message: about.error };
+  raw.aboutImage = about.url;
+
+  const cards: Record<string, unknown> = {};
+  for (const key of CONTACT_CARD_KEYS) {
+    const img = await image(`card_${key}_image`, `Cartão ${DEFAULT_HOME_CONTENT.contactCards[key].title}`);
+    if ("error" in img) return { message: img.error };
+    cards[key] = { title: text(fd, `card_${key}_title`), text: text(fd, `card_${key}_text`), cta: text(fd, `card_${key}_cta`), image: img.url };
+  }
+  raw.contactCards = cards;
+
+  const who = fd.getAll("testimonial_a").map(String);
+  const quotes = fd.getAll("testimonial_b").map(String);
+  if (who.length > MAX_TESTIMONIALS) return { message: `Pode ter no máximo ${MAX_TESTIMONIALS} testemunhos.` };
+  const half = who.findIndex((w, i) => Boolean(w.trim()) !== Boolean((quotes[i] ?? "").trim()));
+  if (half >= 0) return { message: `Testemunho ${half + 1}: preencha o nome e o texto, ou apague os dois.` };
+  raw.testimonials = who.map((w, i) => {
+    const [name, ...role] = w.split(/\s+[—–-]\s+/);
+    return { name, role: role.join(" — "), quote: quotes[i] ?? "" };
+  });
 
   const content = readHomeContent(raw);
   const current = await getSiteSettings();

@@ -55,14 +55,15 @@ describe("readHomeContent", () => {
     const c = readHomeContent({
       whyTitle: "  Novo título  ",
       whyText: "",
-      steps: [{ title: "Passo editado", text: "" }],
-      activities: { aluguer: { title: "Aluguer", points: ["Um", "", "Dois"], image: "javascript:alert(1)" } },
+      promises: [{ title: "Compromisso editado", text: "" }],
+      activities: { aluguer: { title: "Aluguer", image: "javascript:alert(1)" } },
+      testimonials: [{ quote: "Muito bom", name: "Ana", role: "" }, { quote: "", name: "Sem texto" }],
     });
     expect(c.whyTitle).toBe("Novo título");
     expect(c.whyText).toBe(DEFAULT_HOME_CONTENT.whyText);
-    expect(c.steps[0]).toEqual({ title: "Passo editado", text: DEFAULT_HOME_CONTENT.steps[0].text });
-    expect(c.steps).toHaveLength(4);
-    expect(c.activities.aluguer.points).toEqual(["Um", "Dois"]);
+    expect(c.promises[0]).toEqual({ title: "Compromisso editado", text: DEFAULT_HOME_CONTENT.promises[0].text });
+    expect(c.promises).toHaveLength(4);
+    expect(c.testimonials).toEqual([{ quote: "Muito bom", name: "Ana", role: "" }]);
     expect(c.activities.aluguer.image).toBe(DEFAULT_HOME_CONTENT.activities.aluguer.image);
   });
 

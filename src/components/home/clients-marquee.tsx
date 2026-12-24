@@ -8,7 +8,7 @@ export async function ClientsMarquee() {
   const loop = [...partners, ...partners];
 
   return (
-    <section className="overflow-hidden border-y border-ink-100 bg-white py-10">
+    <section id="clientes" className="scroll-mt-28 overflow-hidden border-y border-ink-100 bg-white py-10">
       <div className="group relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-32" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-32" />

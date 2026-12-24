@@ -103,10 +103,14 @@ export function MobileNav({
             {group("pecas", "Peças", [
               item("/loja", "Todas as peças"),
               item("/marcas", "Encontrar por máquina"),
+              item("/loja?condicao=NOVO", "Peças novas"),
+              item("/loja?condicao=RECONDICIONADO", "Peças recondicionadas"),
+              item("/loja?condicao=USADO", "Peças usadas"),
               ...categories.map((c) => item(`/loja?categoria=${c.slug}`, c.name)),
             ])}
             {group("empresa", "Empresa", [
               item("/sobre", "Sobre Nós"),
+              item("/#clientes", "Clientes e Parceiros"),
               item("/blog", "Notícias"),
               item("/faq", "Perguntas Frequentes"),
             ])}
