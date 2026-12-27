@@ -16,7 +16,7 @@ export function LoginForm({ next }: { next?: string | null }) {
 
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="o.seu@email.com" required autoFocus defaultValue={state?.values?.email} />
+        <Input id="email" name="email" type="email" placeholder="o.seu@email.com" required defaultValue={state?.values?.email} />
       </div>
 
       <div>

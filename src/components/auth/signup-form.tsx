@@ -15,7 +15,7 @@ export function SignupForm() {
 
       <div>
         <Label htmlFor="name">Nome Completo</Label>
-        <Input id="name" name="name" defaultValue={state?.values?.name} placeholder="O seu nome" required autoFocus />
+        <Input id="name" name="name" defaultValue={state?.values?.name} placeholder="O seu nome" required />
         <FieldError messages={state?.errors?.name} />
       </div>
 
