@@ -1,34 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import Image from "next/image";
-import { Label, FormAlert } from "@/components/ui/field";
-import { ContentField as Field, ContentSection as Section } from "@/components/admin/content-fields";
+import { FormAlert } from "@/components/ui/field";
+import { ContentField as Field, ContentSection as Section, ImagePicker } from "@/components/admin/content-fields";
 import { RepeatableList } from "@/components/admin/repeatable-list";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { saveHomeContent } from "@/actions/admin-home";
 import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, LIMITS, MAX_TESTIMONIALS, type HomeContent } from "@/lib/home-content";
-
-/** Current picture, a file field to replace it and, once changed, a box to go back to the original. */
-function ImagePicker({ name, current, original }: { name: string; current: string; original: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-ink-900">
-        <Image src={current} alt="" fill sizes="96px" className="object-cover" />
-      </div>
-      <div className="min-w-0 flex-1 text-xs">
-        <input type="hidden" name={`${name}Current`} value={current} />
-        <Label>Trocar imagem (JPG, PNG ou WebP, até 3 MB)</Label>
-        <input name={name} type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs" />
-        {current !== original && (
-          <label className="mt-1 flex items-center gap-1.5 text-ink-500">
-            <input type="checkbox" name={`${name}Default`} /> Repor a imagem original
-          </label>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /** Admin form for every text of the home page blocks. Empty fields go back to the original text. */
 export function HomeContentForm({ content }: { content: HomeContent }) {

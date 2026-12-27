@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Input, Textarea, Label } from "@/components/ui/field";
 
@@ -39,3 +40,33 @@ export function ContentField({
   );
 }
 
+/** Current picture, a file field to replace it and, once changed, a box to go back to the original. */
+export function ImagePicker({
+  name,
+  current,
+  original,
+  label = "Trocar imagem",
+}: {
+  name: string;
+  current: string;
+  original: string;
+  label?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-ink-900">
+        <Image src={current} alt="" fill sizes="96px" className="object-cover" />
+      </div>
+      <div className="min-w-0 flex-1 text-xs">
+        <input type="hidden" name={`${name}Current`} value={current} />
+        <Label>{label} (JPG, PNG ou WebP, até 3 MB)</Label>
+        <input name={name} type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs" />
+        {current !== original && (
+          <label className="mt-1 flex items-center gap-1.5 text-ink-500">
+            <input type="checkbox" name={`${name}Default`} /> Repor a imagem original
+          </label>
+        )}
+      </div>
+    </div>
+  );
+}

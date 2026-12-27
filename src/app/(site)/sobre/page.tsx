@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -16,13 +17,18 @@ export default async function AboutPage() {
       <PageHeader title={about.title} />
 
       <Container className="py-12 sm:py-14">
-        <div className="max-w-3xl">
-          <h2 className="text-xl font-bold text-ink-900">{about.storyTitle}</h2>
-          {about.story.map((p, i) => (
-            <p key={i} className="mt-4 leading-relaxed text-ink-600">
-              {p}
-            </p>
-          ))}
+        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <h2 className="text-xl font-bold text-ink-900">{about.storyTitle}</h2>
+            {about.story.map((p, i) => (
+              <p key={i} className="mt-4 leading-relaxed text-ink-600">
+                {p}
+              </p>
+            ))}
+          </div>
+          <div className="relative aspect-video overflow-hidden rounded-md bg-ink-100">
+            <Image src={about.image} alt="Instalações da Albimaq na Beira" fill sizes="(min-width:1024px) 540px, 100vw" className="object-cover" />
+          </div>
         </div>
 
         <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-ink-100 py-6 sm:grid-cols-4">

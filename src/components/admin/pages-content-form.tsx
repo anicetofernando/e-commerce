@@ -1,11 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import Image from "next/image";
 import { Textarea, Label, FormAlert } from "@/components/ui/field";
 import { RepeatableList } from "@/components/admin/repeatable-list";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { ContentField as Field, ContentSection as Section } from "@/components/admin/content-fields";
+import { ContentField as Field, ContentSection as Section, ImagePicker } from "@/components/admin/content-fields";
 import { savePagesContent } from "@/actions/admin-pages";
 import {
   DEFAULT_PAGES_CONTENT,
@@ -27,8 +26,9 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
     <form action={formAction} className="max-w-4xl space-y-6">
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
 
-      <Section title="Sobre Nós" hint="Os números da empresa nesta página editam-se em Definições → Números da empresa.">
+      <Section title="Sobre Nós" hint="Os números da empresa nesta página editam-se em Definições → Números da empresa. Troque uma foto de cada vez.">
         <Field label="Título da página" name="about_title" value={content.about.title} placeholder={D.about.title} max={L.title} />
+        <ImagePicker name="about_image" current={content.about.image} original={D.about.image} label="Foto da empresa" />
         <Field label="Título da história" name="about_storyTitle" value={content.about.storyTitle} placeholder={D.about.storyTitle} max={L.short} />
         <div>
           <Label>A nossa história</Label>
@@ -50,7 +50,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
         </div>
       </Section>
 
-      <Section title="Serviços">
+      <Section title="Serviços" hint="Troque uma foto de cada vez e guarde.">
         <Field label="Título da página" name="services_title" value={content.services.title} placeholder={D.services.title} max={L.title} />
         <Field label="Texto de abertura" name="services_intro" value={content.services.intro} placeholder={D.services.intro} max={L.text} long />
         <div className="space-y-4">
@@ -60,36 +60,14 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
             return (
               <fieldset key={key} className="space-y-3 rounded-lg border border-ink-100 bg-ink-50/50 p-4">
                 <legend className="px-1 text-sm font-bold text-brand-700">{d.title}</legend>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-ink-100">
-                    <Image src={s.image} alt="" fill sizes="96px" className="object-contain" />
-                  </div>
-                  <div className="min-w-0 flex-1 text-xs">
-                    <input type="hidden" name={`svc_${key}_imageCurrent`} value={s.image} />
-                    <Label>Trocar imagem (JPG, PNG ou WebP, até 3 MB)</Label>
-                    <input name={`svc_${key}_image`} type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs" />
-                    {s.image !== d.image && (
-                      <label className="mt-1 flex items-center gap-1.5 text-ink-500">
-                        <input type="checkbox" name={`svc_${key}_imageDefault`} /> Repor a imagem original
-                      </label>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-ink-900">
-                    <Image src={s.banner} alt="" fill sizes="96px" className="object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1 text-xs">
-                    <input type="hidden" name={`svc_${key}_bannerCurrent`} value={s.banner} />
-                    <Label>Foto da faixa e do topo da página (larga, até 3 MB; troque uma foto de cada vez)</Label>
-                    <input name={`svc_${key}_banner`} type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs" />
-                    {s.banner !== d.banner && (
-                      <label className="mt-1 flex items-center gap-1.5 text-ink-500">
-                        <input type="checkbox" name={`svc_${key}_bannerDefault`} /> Repor a foto original
-                      </label>
-                    )}
-                  </div>
-                </div>
+                <ImagePicker name={`svc_${key}_image`} current={s.image} original={d.image} label="Imagem da página Serviços" />
+                <ImagePicker name={`svc_${key}_banner`} current={s.banner} original={d.banner} label="Foto da faixa e do topo da página" />
+                {key === "manutencao" && s.banner === d.banner && (
+                  <p className="text-xs text-ink-500">Com a foto original, a faixa mostra o vídeo da reparação. Se trocar a foto, passa a mostrar a foto.</p>
+                )}
+                {d.photos.map((p, i) => (
+                  <ImagePicker key={p} name={`svc_${key}_photo${i}`} current={s.photos[i]} original={p} label={`Foto ${i + 1} da página do serviço`} />
+                ))}
                 <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
                   <Field label="Título" name={`svc_${key}_title`} value={s.title} placeholder={d.title} max={L.title} />
                   <Field label="Texto do botão" name={`svc_${key}_button`} value={s.button} placeholder={d.button} max={L.short} />

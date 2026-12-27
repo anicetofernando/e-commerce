@@ -9,7 +9,7 @@ export type TextItem = { title: string; text: string };
 export type FaqItem = { question: string; answer: string };
 export type ServiceKey = "aluguer" | "transporte" | "manutencao";
 export const SERVICE_KEYS: ServiceKey[] = ["aluguer", "transporte", "manutencao"];
-export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string; banner: string; details: string[] };
+export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string; banner: string; photos: string[]; details: string[] };
 export const MAX_DETAILS = 12;
 
 export type PagesContent = {
@@ -18,6 +18,7 @@ export type PagesContent = {
     storyTitle: string;
     story: string[];
     button: string;
+    image: string;
     valuesTitle: string;
     values: TextItem[];
   };
@@ -66,6 +67,7 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
       "Com base nesse conhecimento prático de oficina, criámos a Albimaq Peças, um catálogo de peças originais e alternativas para escavadoras, retroescavadoras, pás carregadoras, tratores e outro equipamento pesado, com o mesmo rigor técnico que aplicamos na manutenção da nossa própria frota.",
     ],
     button: "Ver Catálogo de Peças",
+    image: "/images/empresa/instalacoes.jpg",
     valuesTitle: "Como trabalhamos",
     values: [
       { title: "Qualidade Garantida", text: "Trabalhamos apenas com peças originais e alternativas certificadas, testadas antes do envio." },
@@ -85,7 +87,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/aluguer.png",
         imageAlt: "Frota de máquinas disponíveis para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
         button: "Pedir Orçamento",
-        banner: "/images/hero-photos/rodagem.jpg",
+        banner: "/images/empresa/aluguer-manitou.jpg",
+        photos: ["/images/empresa/aluguer-empilhador.jpg", "/images/empresa/aluguer-armazem.jpg"],
         details: ["Empilhadores", "Mini-carregadoras", "Pás carregadoras", "Manipuladores telescópicos"],
       },
       transporte: {
@@ -96,6 +99,7 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         imageAlt: "Empilhador transportado num semirreboque de plataforma baixa",
         button: "Pedir Orçamento",
         banner: "/images/hero-photos/transporte.jpg",
+        photos: [],
         details: ["Empilhadores", "Pás carregadoras", "Outro equipamento pesado"],
       },
       manutencao: {
@@ -105,7 +109,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/manutencao.png",
         imageAlt: "Técnicos a fazer manutenção ao motor de uma pá carregadora, com ferramentas e peças no chão",
         button: "Pedir Orçamento",
-        banner: "/images/hero-photos/motor.jpg",
+        banner: "/images/empresa/reparacao.jpg",
+        photos: [],
         details: ["Diagnóstico de avarias", "Manutenção preventiva", "Sistemas hidráulicos", "Motores", "Transmissões"],
       },
     },
@@ -305,6 +310,7 @@ export function readPagesContent(raw: unknown): PagesContent {
       storyTitle: str(a.storyTitle, D.about.storyTitle, PAGE_LIMITS.short),
       story: story.length > 0 ? story : D.about.story,
       button: str(a.button, D.about.button, PAGE_LIMITS.short),
+      image: imagePath(a.image, D.about.image),
       valuesTitle: str(a.valuesTitle, D.about.valuesTitle, PAGE_LIMITS.short),
       values: D.about.values.map((d, i) => {
         const v = isObj(values[i]) ? values[i] : {};
@@ -331,6 +337,7 @@ export function readPagesContent(raw: unknown): PagesContent {
               imageAlt: str(it.imageAlt, d.imageAlt, PAGE_LIMITS.title),
               button: str(it.button, d.button, PAGE_LIMITS.short),
               banner: imagePath(it.banner, d.banner),
+              photos: d.photos.map((p, n) => imagePath(Array.isArray(it.photos) ? it.photos[n] : "", p)),
               details: details.length > 0 ? details : d.details,
             },
           ];

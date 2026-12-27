@@ -19,24 +19,39 @@ const all = (fd: FormData, name: string) => fd.getAll(name).map((v) => (typeof v
 export async function savePagesContent(_prev: PagesContentFormState, fd: FormData): Promise<PagesContentFormState> {
   await requireAdmin();
 
+  /** One picture field: a new upload, the current one, or "" to go back to the original. */
+  const picture = async (name: string, label: string) => {
+    const upload = await storeFormImages(fd, "paginas", 1, name);
+    if ("error" in upload) return { error: `${label}: ${upload.error}` };
+    if (upload.urls[0]) return { url: upload.urls[0] };
+    return { url: fd.get(`${name}Default`) === "on" ? "" : text(fd, `${name}Current`) };
+  };
+
+  const aboutImage = await picture("about_image", "Sobre Nós");
+  if ("error" in aboutImage) return { message: aboutImage.error };
+
   const services: Record<string, unknown> = {};
   for (const key of SERVICE_KEYS) {
-    let image = fd.get(`svc_${key}_imageDefault`) === "on" ? "" : text(fd, `svc_${key}_imageCurrent`);
-    const upload = await storeFormImages(fd, "paginas", 1, `svc_${key}_image`);
-    if ("error" in upload) return { message: `${DEFAULT_PAGES_CONTENT.services.items[key].title}: ${upload.error}` };
-    if (upload.urls[0]) image = upload.urls[0];
-    let banner = fd.get(`svc_${key}_bannerDefault`) === "on" ? "" : text(fd, `svc_${key}_bannerCurrent`);
-    const photo = await storeFormImages(fd, "paginas", 1, `svc_${key}_banner`);
-    if ("error" in photo) return { message: `${DEFAULT_PAGES_CONTENT.services.items[key].title}: ${photo.error}` };
-    if (photo.urls[0]) banner = photo.urls[0];
+    const label = DEFAULT_PAGES_CONTENT.services.items[key].title;
+    const image = await picture(`svc_${key}_image`, label);
+    if ("error" in image) return { message: image.error };
+    const banner = await picture(`svc_${key}_banner`, label);
+    if ("error" in banner) return { message: banner.error };
+    const photos: string[] = [];
+    for (let i = 0; i < DEFAULT_PAGES_CONTENT.services.items[key].photos.length; i++) {
+      const photo = await picture(`svc_${key}_photo${i}`, label);
+      if ("error" in photo) return { message: photo.error };
+      photos.push(photo.url);
+    }
     services[key] = {
-      banner,
+      banner: banner.url,
+      photos,
       details: text(fd, `svc_${key}_details`).split("\n"),
       title: text(fd, `svc_${key}_title`),
       description: text(fd, `svc_${key}_description`),
       imageAlt: text(fd, `svc_${key}_imageAlt`),
       button: text(fd, `svc_${key}_button`),
-      image,
+      image: image.url,
     };
   }
 
@@ -61,6 +76,7 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
       storyTitle: text(fd, "about_storyTitle"),
       story: toParagraphs(text(fd, "about_story")),
       button: text(fd, "about_button"),
+      image: aboutImage.url,
       valuesTitle: text(fd, "about_valuesTitle"),
       values: DEFAULT_PAGES_CONTENT.about.values.map((_, i) => ({
         title: text(fd, `about_value_${i}_title`),

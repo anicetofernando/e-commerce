@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -44,6 +45,15 @@ export default async function ServicePage({ params }: Props) {
               <li key={d} className="border-b border-ink-100 py-3 text-ink-700">{d}</li>
             ))}
           </ul>
+          {items[servico].photos.length > 0 && (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {items[servico].photos.map((src) => (
+                <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink-100">
+                  <Image src={src} alt={items[servico].title} fill sizes="(min-width:640px) 340px, 100vw" className="object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div>
