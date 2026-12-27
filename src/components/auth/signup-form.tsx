@@ -4,9 +4,11 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { signup } from "@/actions/auth";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function SignupForm() {
+  const tr = useT();
   const [state, action] = useActionState(signup, undefined);
 
   return (
@@ -14,43 +16,43 @@ export function SignupForm() {
       {state?.message && <FormAlert message={state.message} tone="error" />}
 
       <div>
-        <Label htmlFor="name">Nome Completo</Label>
-        <Input id="name" name="name" defaultValue={state?.values?.name} placeholder="O seu nome" required />
+        <Label htmlFor="name">{tr("Nome Completo")}</Label>
+        <Input id="name" name="name" defaultValue={state?.values?.name} placeholder={tr("O seu nome")} required />
         <FieldError messages={state?.errors?.name} />
       </div>
 
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" defaultValue={state?.values?.email} type="email" placeholder="o.seu@email.com" required />
+        <Input id="email" name="email" defaultValue={state?.values?.email} type="email" placeholder={tr("o.seu@email.com")} required />
         <FieldError messages={state?.errors?.email} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="phone">Telefone</Label>
+          <Label htmlFor="phone">{tr("Telefone")}</Label>
           <Input id="phone" name="phone" defaultValue={state?.values?.phone} placeholder="+258 8..." />
           <FieldError messages={state?.errors?.phone} />
         </div>
         <div>
-          <Label htmlFor="company">Empresa (opcional)</Label>
-          <Input id="company" name="company" defaultValue={state?.values?.company} placeholder="Nome da empresa" />
+          <Label htmlFor="company">{tr("Empresa (opcional)")}</Label>
+          <Input id="company" name="company" defaultValue={state?.values?.company} placeholder={tr("Nome da empresa")} />
         </div>
       </div>
 
       <div>
-        <Label htmlFor="password">Palavra-passe</Label>
-        <Input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres, com letras e números" required />
+        <Label htmlFor="password">{tr("Palavra-passe")}</Label>
+        <Input id="password" name="password" type="password" placeholder={tr("Mínimo 8 caracteres, com letras e números")} required />
         <FieldError messages={state?.errors?.password} />
       </div>
 
       <SubmitButton className="w-full justify-center" size="lg">
-        Criar Conta
+        {tr("Criar Conta")}
       </SubmitButton>
 
       <p className="text-center text-sm text-ink-500">
-        Já tem conta?{" "}
+        {tr("Já tem conta?")}{" "}
         <Link href="/entrar" className="font-semibold text-brand-600 hover:underline">
-          Entrar
+          {tr("Entrar")}
         </Link>
       </p>
     </form>

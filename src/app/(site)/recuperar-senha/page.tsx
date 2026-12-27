@@ -11,7 +11,7 @@ export default async function ForgotPasswordPage() {
   if (user) redirect(user.role === "ADMIN" ? "/admin" : "/conta");
 
   return (
-    <AuthShell title="Recuperar Palavra-passe" subtitle="Indique o seu email e enviaremos um link para repor a password.">
+    <AuthShell title="Recuperar Palavra-passe" subtitle="Indique o seu email e enviaremos um link para repor a palavra-passe.">
       <ForgotPasswordForm />
     </AuthShell>
   );

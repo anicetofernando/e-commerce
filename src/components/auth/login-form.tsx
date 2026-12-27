@@ -4,9 +4,11 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { login } from "@/actions/auth";
 import { Input, Label, FormAlert } from "@/components/ui/field";
+import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function LoginForm({ next }: { next?: string | null }) {
+  const tr = useT();
   const [state, action] = useActionState(login, undefined);
 
   return (
@@ -16,27 +18,27 @@ export function LoginForm({ next }: { next?: string | null }) {
 
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="o.seu@email.com" required defaultValue={state?.values?.email} />
+        <Input id="email" name="email" type="email" placeholder={tr("o.seu@email.com")} required defaultValue={state?.values?.email} />
       </div>
 
       <div>
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Palavra-passe</Label>
+          <Label htmlFor="password">{tr("Palavra-passe")}</Label>
           <Link href="/recuperar-senha" className="mb-1.5 text-xs font-medium text-brand-600 hover:underline">
-            Esqueceu-se da palavra-passe?
+            {tr("Esqueceu-se da palavra-passe?")}
           </Link>
         </div>
         <Input id="password" name="password" type="password" placeholder="••••••••" required />
       </div>
 
       <SubmitButton className="w-full justify-center" size="lg">
-        Entrar
+        {tr("Entrar")}
       </SubmitButton>
 
       <p className="text-center text-sm text-ink-500">
-        Ainda não tem conta?{" "}
+        {tr("Ainda não tem conta?")}{" "}
         <Link href="/registar" className="font-semibold text-brand-600 hover:underline">
-          Criar Conta
+          {tr("Criar Conta")}
         </Link>
       </p>
     </form>

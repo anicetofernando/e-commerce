@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (user) redirect(next ?? (user.role === "ADMIN" ? "/admin" : "/conta"));
 
   return (
-    <AuthShell title="Aceder à Conta" subtitle="Entre para consultar as suas encomendas e endereços.">
+    <AuthShell title="Aceder à Conta" subtitle="Entre para ver as suas cotações, mensagens e encomendas.">
       {googleError && (
         <div className="mb-4">
           <FormAlert message={googleError} tone="error" />

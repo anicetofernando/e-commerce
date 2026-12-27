@@ -4,9 +4,11 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { requestPasswordReset } from "@/actions/auth";
 import { Input, Label, FormAlert } from "@/components/ui/field";
+import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function ForgotPasswordForm() {
+  const tr = useT();
   const [state, action] = useActionState(requestPasswordReset, undefined);
 
   if (state?.message && !state.errors) {
@@ -19,17 +21,17 @@ export function ForgotPasswordForm() {
 
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="o.seu@email.com" required autoFocus />
+        <Input id="email" name="email" type="email" placeholder={tr("o.seu@email.com")} required autoFocus />
       </div>
 
       <SubmitButton className="w-full justify-center" size="lg">
-        Enviar Link de Recuperação
+        {tr("Enviar Link de Recuperação")}
       </SubmitButton>
 
       <p className="text-center text-sm text-ink-500">
-        Lembrou-se da password?{" "}
+        {tr("Lembrou-se da palavra-passe?")}{" "}
         <Link href="/entrar" className="font-semibold text-brand-600 hover:underline">
-          Entrar
+          {tr("Entrar")}
         </Link>
       </p>
     </form>

@@ -13,7 +13,7 @@ export default async function RegisterPage() {
   if (user) redirect(user.role === "ADMIN" ? "/admin" : "/conta");
 
   return (
-    <AuthShell title="Criar Conta" subtitle="Registe-se para acompanhar as suas encomendas e favoritos.">
+    <AuthShell title="Criar Conta" subtitle="Registe-se para acompanhar as suas cotações e mensagens.">
       {googleConfig() && <GoogleButton />}
       <SignupForm />
     </AuthShell>
