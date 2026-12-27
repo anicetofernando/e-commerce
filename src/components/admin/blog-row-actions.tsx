@@ -13,7 +13,7 @@ export function BlogRowActions({ id, title }: { id: string; title: string }) {
       disabled={isPending}
       title="Eliminar"
       onClick={() => {
-        if (confirm(`Eliminar o artigo "${title}"?`)) {
+        if (confirm(`Eliminar a notícia "${title}"?`)) {
           startTransition(() => deleteBlogPost(id));
         }
       }}

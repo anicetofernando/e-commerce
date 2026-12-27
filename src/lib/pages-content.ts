@@ -5,12 +5,14 @@
  * so questions can be removed).
  */
 
+import { isIconKey, type IconKey } from "./content-icons";
+
 export type TextItem = { title: string; text: string };
+export type ValueItem = TextItem & { icon: IconKey };
 export type FaqItem = { question: string; answer: string };
 export type ServiceKey = "aluguer" | "transporte" | "manutencao";
 export const SERVICE_KEYS: ServiceKey[] = ["aluguer", "transporte", "manutencao"];
-export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string; banner: string; photos: string[]; details: string[] };
-export const MAX_DETAILS = 12;
+export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string; banner: string };
 
 export type PagesContent = {
   about: {
@@ -20,7 +22,7 @@ export type PagesContent = {
     button: string;
     image: string;
     valuesTitle: string;
-    values: TextItem[];
+    values: ValueItem[];
   };
   services: {
     title: string;
@@ -70,10 +72,10 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
     image: "/images/empresa/instalacoes.jpg",
     valuesTitle: "Como trabalhamos",
     values: [
-      { title: "Qualidade Garantida", text: "Trabalhamos apenas com peças originais e alternativas certificadas, testadas antes do envio." },
-      { title: "Logística Nacional", text: "Rede de distribuição que cobre todas as províncias de Moçambique, com prazos claros." },
-      { title: "Conhecimento Técnico", text: "Equipa com experiência prática em manutenção de equipamento pesado, não apenas em vendas." },
-      { title: "Relação de Longo Prazo", text: "Acompanhamos as necessidades de manutenção da sua frota, não apenas uma venda pontual." },
+      { icon: "qualidade", title: "Qualidade Garantida", text: "Trabalhamos apenas com peças originais e alternativas certificadas, testadas antes do envio." },
+      { icon: "logistica", title: "Logística Nacional", text: "Rede de distribuição que cobre todas as províncias de Moçambique, com prazos claros." },
+      { icon: "tecnica", title: "Conhecimento Técnico", text: "Equipa com experiência prática em manutenção de equipamento pesado, não apenas em vendas." },
+      { icon: "parceria", title: "Relação de Longo Prazo", text: "Acompanhamos as necessidades de manutenção da sua frota, não apenas uma venda pontual." },
     ],
   },
   services: {
@@ -88,8 +90,6 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         imageAlt: "Frota de máquinas disponíveis para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
         button: "Pedir Orçamento",
         banner: "/images/empresa/aluguer-manitou.jpg",
-        photos: ["/images/empresa/aluguer-empilhador.jpg", "/images/empresa/aluguer-armazem.jpg"],
-        details: ["Empilhadores", "Mini-carregadoras", "Pás carregadoras", "Manipuladores telescópicos"],
       },
       transporte: {
         title: "Transporte de Máquinas",
@@ -99,8 +99,6 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         imageAlt: "Empilhador transportado num semirreboque de plataforma baixa",
         button: "Pedir Orçamento",
         banner: "/images/hero-photos/transporte.jpg",
-        photos: [],
-        details: ["Empilhadores", "Pás carregadoras", "Outro equipamento pesado"],
       },
       manutencao: {
         title: "Manutenção e Reparação",
@@ -110,8 +108,6 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         imageAlt: "Técnicos a fazer manutenção ao motor de uma pá carregadora, com ferramentas e peças no chão",
         button: "Pedir Orçamento",
         banner: "/images/empresa/reparacao.jpg",
-        photos: [],
-        details: ["Diagnóstico de avarias", "Manutenção preventiva", "Sistemas hidráulicos", "Motores", "Transmissões"],
       },
     },
   },
@@ -232,7 +228,7 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
       },
       {
         title: "Cookies",
-        text: "Utilizamos cookies essenciais para o funcionamento do site, nomeadamente para manter a sessão da sua conta e o conteúdo do carrinho de compras.",
+        text: "Utilizamos cookies essenciais para o funcionamento do site, nomeadamente para manter a sessão da sua conta, o idioma e a sua escolha sobre cookies. Se aceitar os cookies opcionais, contamos também de que província vêm as visitas, só em totais e sem o identificar. Pode mudar a sua escolha em \"Cookies\", no fundo de cada página.",
       },
       {
         title: "Alterações a Esta Política",
@@ -314,7 +310,7 @@ export function readPagesContent(raw: unknown): PagesContent {
       valuesTitle: str(a.valuesTitle, D.about.valuesTitle, PAGE_LIMITS.short),
       values: D.about.values.map((d, i) => {
         const v = isObj(values[i]) ? values[i] : {};
-        return { title: str(v.title, d.title, PAGE_LIMITS.title), text: str(v.text, d.text, PAGE_LIMITS.text) };
+        return { icon: isIconKey(v.icon) ? v.icon : d.icon, title: str(v.title, d.title, PAGE_LIMITS.title), text: str(v.text, d.text, PAGE_LIMITS.text) };
       }),
     },
     services: {
@@ -324,10 +320,6 @@ export function readPagesContent(raw: unknown): PagesContent {
         SERVICE_KEYS.map((k) => {
           const it = isObj(sItems[k]) ? sItems[k] : {};
           const d = D.services.items[k];
-          const details = (Array.isArray(it.details) ? it.details : [])
-            .map((x) => str(x, "", PAGE_LIMITS.title))
-            .filter(Boolean)
-            .slice(0, MAX_DETAILS);
           return [
             k,
             {
@@ -337,8 +329,6 @@ export function readPagesContent(raw: unknown): PagesContent {
               imageAlt: str(it.imageAlt, d.imageAlt, PAGE_LIMITS.title),
               button: str(it.button, d.button, PAGE_LIMITS.short),
               banner: imagePath(it.banner, d.banner),
-              photos: d.photos.map((p, n) => imagePath(Array.isArray(it.photos) ? it.photos[n] : "", p)),
-              details: details.length > 0 ? details : d.details,
             },
           ];
         }),

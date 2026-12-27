@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { almost, answerQuestion, stem, type AssistantFacts } from "./assistant-answer";
 import { CONTACT_INFO } from "./constants";
-import { DEFAULT_PAGES_CONTENT, SERVICE_KEYS } from "./pages-content";
+import { serviceFacts, siteKnowledge } from "./assistant-knowledge";
+import { DEFAULT_PAGES_CONTENT } from "./pages-content";
+import { DEFAULT_SERVICES_CONTENT } from "./services-content";
 
-const { services, faq, about } = DEFAULT_PAGES_CONTENT;
+const { faq, about } = DEFAULT_PAGES_CONTENT;
 const part = (name: string, sku: string, category: string, models: string[] = [], price: string | null = null) => ({
   name, slug: sku.toLowerCase(), sku, oem: [], category, condition: "NOVO", price, available: true, models,
 });
@@ -17,7 +19,8 @@ const facts: AssistantFacts = {
   hours: CONTACT_INFO.hours,
   about: about.story[0],
   quoteOnly: true,
-  services: SERVICE_KEYS.map((key) => ({ key, title: services.items[key].title, description: services.items[key].description, details: services.items[key].details })),
+  services: serviceFacts(DEFAULT_PAGES_CONTENT, DEFAULT_SERVICES_CONTENT),
+  knowledge: siteKnowledge(DEFAULT_PAGES_CONTENT, DEFAULT_SERVICES_CONTENT, [{ title: "Quando trocar o filtro de ar", slug: "filtro-ar", excerpt: "Sinais de desgaste.", content: "" }]),
   faq: faq.items,
   categories: [
     { name: "Filtros", slug: "filtros" },
@@ -40,6 +43,20 @@ const ask = (...questions: string[]) => answerQuestion(questions, facts, "pt");
 describe("answerQuestion", () => {
   it.each([
     ["A que horas abrem?", "08h00"],
+    ["Qual é o horário de atendimento?", "08h00"],
+    ["horario de trabalho", "08h00"],
+    ["horas", "08h00"],
+    ["estão abertos ao sábado?", "08h00"],
+    ["até que horas trabalham na sexta-feira?", "08h00"],
+    ["horario de funcionamento da loja hoje", "08h00"],
+    ["what are your working hours", "08:00"],
+    ["alugam compressores?", "Compressor de ar"],
+    ["qual é a capacidade da Manitou?", "3,5 toneladas"],
+    ["quanto suporta o camião?", "30 toneladas"],
+    ["fazem soldadura?", "Serralheiro"],
+    ["preciso de um pintor", "Pintor"],
+    ["têm mecânico?", "Mecânico"],
+    ["trocam pneus?", "Pneus"],
     ["qual é o número de telefone?", CONTACT_INFO.phonePrimary],
     ["onde ficam?", CONTACT_INFO.address],
     ["alugam empilhadores?", "Sim, alugamos empilhadores"],

@@ -373,3 +373,29 @@ export function quoteOfferResponseEmail(p: {
     `${p.number}: ${p.accepted ? "aceite" : "recusada"}`,
   );
 }
+
+/** Message in the customer area, outside any quote request. */
+export function chatMessageEmail(p: { toCompany: boolean; name: string; body: string; url: string }) {
+  return layout(
+    p.toCompany ? "Nova mensagem de um cliente" : "Tem uma nova mensagem da Albimaq",
+    `
+      <p style="margin: 0;">${p.toCompany ? `<strong>${escapeHtml(p.name)}</strong> escreveu:` : `Olá ${escapeHtml(p.name)}, escrevemos-lhe na sua área de cliente:`}</p>
+      ${panel(paragraphs(p.body))}
+      ${button(p.url, p.toCompany ? "Responder no painel" : "Ver e responder")}
+    `,
+    escapeHtml(p.body.slice(0, 90)),
+  );
+}
+
+/** Newsletter written in the admin, with the link to stop receiving it. */
+export function newsletterEmail(p: { subject: string; body: string; unsubscribeUrl: string }) {
+  return layout(
+    escapeHtml(p.subject),
+    `
+      <p style="margin: 0;">${paragraphs(p.body)}</p>
+      ${button(siteUrl(), "Visitar o site")}
+      <p style="margin: 0; font-size: 12px; color: ${MUTED};">Recebe este email porque subscreveu a newsletter da Albimaq. <a href="${p.unsubscribeUrl}" style="color: ${MUTED};">Deixar de receber</a></p>
+    `,
+    escapeHtml(p.body.slice(0, 90)),
+  );
+}

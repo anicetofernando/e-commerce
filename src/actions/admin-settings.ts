@@ -15,6 +15,8 @@ export async function updateSiteSettings(_prevState: AuthFormState, formData: Fo
     value: formData.get(`stat_value_${i}`) || 0,
     suffix: formData.get(`stat_suffix_${i}`) || "",
     label: formData.get(`stat_label_${i}`) || "",
+    source: formData.get(`stat_source_${i}`) || "",
+    auto: formData.get(`stat_auto_${i}`) === "on",
   }));
 
   const validated = adminSiteSettingsSchema.safeParse({
@@ -31,6 +33,7 @@ export async function updateSiteSettings(_prevState: AuthFormState, formData: Fo
     instagramUrl: formData.get("instagramUrl") || "",
     linkedinUrl: formData.get("linkedinUrl") || "",
     youtubeUrl: formData.get("youtubeUrl") || "",
+    foundedYear: formData.get("foundedYear") || 0,
     homeStats: statRows,
   });
   if (!validated.success) {
@@ -56,6 +59,7 @@ export async function updateSiteSettings(_prevState: AuthFormState, formData: Fo
     instagramUrl: d.instagramUrl || "",
     linkedinUrl: d.linkedinUrl || "",
     youtubeUrl: d.youtubeUrl || "",
+    foundedYear: d.foundedYear,
     // Rows left without a label are not shown.
     homeStats: d.homeStats.filter((s) => s.label),
   };

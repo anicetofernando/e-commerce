@@ -3,12 +3,12 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BlogPostForm } from "@/components/admin/blog-post-form";
 import { createBlogPost } from "@/actions/admin-blog";
 
-export const metadata: Metadata = { title: "Novo Artigo — Admin" };
+export const metadata: Metadata = { title: "Nova Notícia — Admin" };
 
 export default function NewBlogPostPage() {
   return (
     <div>
-      <AdminPageHeader title="Novo Artigo" description="Publique um novo artigo no blog técnico." />
+      <AdminPageHeader title="Nova Notícia" description="Aparece na página Notícias." />
       <BlogPostForm action={createBlogPost} />
     </div>
   );

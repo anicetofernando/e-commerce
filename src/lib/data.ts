@@ -5,6 +5,8 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
 import { DEFAULT_PAGES_CONTENT, readPagesContent } from "@/lib/pages-content";
 import { DEFAULT_FOOTER_ABOUT, DEFAULT_HOME_STATS, readHomeStats } from "@/lib/site-content";
+import { readServicesContent } from "@/lib/services-content";
+import { countCompanies, yearsSince, type SystemFigures } from "@/lib/site-content";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
 import type { Prisma, ProductCondition } from "@/generated/prisma/client";
 
@@ -55,7 +57,7 @@ const cardInclude = {
 export async function getCategories(): Promise<CategoryNavData[]> {
   const categories = await prisma.category.findMany({
     orderBy: { position: "asc" },
-    include: { _count: { select: { products: true } } },
+    include: { _count: { select: { products: { where: { isActive: true } } } } },
   });
 
   return categories.map((c) => ({
@@ -213,15 +215,44 @@ export async function getBrandsWithModels() {
   });
 }
 
+/** Brands and models with how many parts of the catalogue fit each one. */
+export async function getBrandDirectory() {
+  const [brands, products] = await Promise.all([
+    getBrandsWithModels(),
+    prisma.product.findMany({ where: { isActive: true }, select: { compatibility: { select: { machineModelId: true } } } }),
+  ]);
+  return brands.map((b) => {
+    const ids = new Set(b.machineModels.map((m) => m.id));
+    return {
+      id: b.id,
+      name: b.name,
+      slug: b.slug,
+      origin: b.origin,
+      parts: products.filter((p) => p.compatibility.some((c) => ids.has(c.machineModelId))).length,
+      models: b.machineModels.map((m) => ({
+        id: m.id,
+        name: m.name,
+        type: m.type,
+        yearFrom: m.yearFrom,
+        yearTo: m.yearTo,
+        parts: products.filter((p) => p.compatibility.some((c) => c.machineModelId === m.id)).length,
+      })),
+    };
+  });
+}
+export type BrandEntry = Awaited<ReturnType<typeof getBrandDirectory>>[number];
+
 export async function getBlogPosts(limit?: number) {
   return prisma.blogPost.findMany({
+    // A later date keeps the story for that day.
+    where: { publishedAt: { lte: new Date() } },
     orderBy: { publishedAt: "desc" },
     take: limit,
   });
 }
 
 export async function getBlogPostBySlug(slug: string) {
-  return prisma.blogPost.findUnique({ where: { slug } });
+  return prisma.blogPost.findFirst({ where: { slug, publishedAt: { lte: new Date() } } });
 }
 
 export async function getOrderByNumber(orderNumber: string) {
@@ -277,6 +308,7 @@ export const getSiteSettings = cache(async function getSiteSettings() {
       footerAbout: settings.footerAbout || DEFAULT_FOOTER_ABOUT,
       homeContent: readHomeContent(settings.homeContent),
       pagesContent: readPagesContent(settings.pagesContent),
+      servicesContent: readServicesContent(settings.servicesContent),
     };
   }
 
@@ -299,9 +331,48 @@ export const getSiteSettings = cache(async function getSiteSettings() {
     youtubeUrl: "",
     homeContent: DEFAULT_HOME_CONTENT,
     pagesContent: DEFAULT_PAGES_CONTENT,
+    servicesContent: readServicesContent({}),
+    foundedYear: 0,
     updatedAt: new Date(),
   };
 });
+
+/** What the system can count for the company figures (Sobre Nós). */
+export async function getSystemFigures(): Promise<SystemFigures> {
+  const { foundedYear } = await getSiteSettings();
+  const [pecas, logos, users, quotes, addresses, quoteProvinces, orders, visitors] = await Promise.all([
+    prisma.product.count({ where: { isActive: true } }),
+    prisma.partnerLogo.findMany({ where: { isActive: true }, select: { name: true } }),
+    prisma.user.findMany({ where: { company: { not: null } }, distinct: ["company"], select: { company: true } }),
+    prisma.quoteRequest.findMany({ where: { company: { not: null } }, distinct: ["company"], select: { company: true } }),
+    prisma.address.findMany({ distinct: ["province"], select: { province: true } }),
+    prisma.quoteRequest.findMany({ where: { province: { not: null } }, distinct: ["province"], select: { province: true } }),
+    prisma.order.findMany({ distinct: ["province"], select: { province: true } }),
+    prisma.visitorProvince.findMany({ select: { province: true } }),
+  ]);
+  return {
+    anos: yearsSince(foundedYear),
+    pecas,
+    empresas: countCompanies([...logos.map((l) => l.name), ...users.map((u) => u.company), ...quotes.map((q) => q.company)]),
+    provincias: new Set([...addresses, ...quoteProvinces, ...orders, ...visitors].map((r) => r.province)).size,
+  };
+}
+
+/** Pictures of real parts: the admin's gallery, then the products that have a photo of their own. */
+export async function getPartPhotos() {
+  const { servicesContent } = await getSiteSettings();
+  const images = await prisma.productImage.findMany({
+    // Products without a photo use the drawing (.svg) of their category.
+    where: { product: { isActive: true }, NOT: { url: { endsWith: ".svg" } } },
+    orderBy: [{ productId: "asc" }, { position: "asc" }],
+    take: 200,
+    select: { url: true, product: { select: { name: true, slug: true } } },
+  });
+  return [
+    ...servicesContent.photos.map((p) => ({ ...p, slug: null as string | null })),
+    ...images.map((i) => ({ name: i.product.name, image: i.url, slug: i.product.slug })),
+  ];
+}
 
 /** Card data with the store-wide quote mode applied to every product. */
 async function toCards(products: Parameters<typeof toCardData>[0][]): Promise<ProductCardData[]> {

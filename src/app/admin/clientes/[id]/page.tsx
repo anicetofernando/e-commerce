@@ -81,6 +81,9 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
 
         <div className="rounded-xl border border-ink-100 bg-white p-5">
           <h2 className="mb-4 text-sm font-bold text-ink-900 uppercase">Dados de Contacto</h2>
+          <Link href={`/admin/conversas/${customer.id}`} className="mb-4 inline-flex h-10 items-center rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
+            Enviar mensagem
+          </Link>
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-ink-400">Email</dt>

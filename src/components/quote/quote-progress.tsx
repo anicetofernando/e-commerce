@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/i18n";
 import { Check, X } from "lucide-react";
 import type { QuoteStatus } from "@/generated/prisma/enums";
 import { QUOTE_PROGRESS, quoteProgressIndex } from "@/lib/quote";
@@ -5,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 /** Enviado → Em análise → Cotação recebida → Aceite → Concluída. */
 export function QuoteProgress({ status }: { status: QuoteStatus }) {
+  const tr = useT();
   const current = quoteProgressIndex(status);
   const declined = status === "RECUSADA";
   return (
@@ -29,7 +33,7 @@ export function QuoteProgress({ status }: { status: QuoteStatus }) {
             >
               {done && <Check size={12} className="shrink-0" />}
               {failed && <X size={12} className="shrink-0" />}
-              <span className="truncate">{failed ? "Recusada" : s.label}</span>
+              <span className="truncate">{failed ? tr("Recusada") : tr(s.label)}</span>
             </p>
           </li>
         );

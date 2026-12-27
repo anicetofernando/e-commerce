@@ -7,7 +7,7 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { BlogRowActions } from "@/components/admin/blog-row-actions";
 
-export const metadata: Metadata = { title: "Blog — Admin" };
+export const metadata: Metadata = { title: "Notícias — Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminBlogPage() {
@@ -16,18 +16,18 @@ export default async function AdminBlogPage() {
   return (
     <div>
       <AdminPageHeader
-        title="Blog Técnico"
-        description={`${posts.length} artigo${posts.length === 1 ? "" : "s"} publicado${posts.length === 1 ? "" : "s"}.`}
+        title="Notícias"
+        description={`${posts.length} notícia${posts.length === 1 ? "" : "s"}.`}
         action={
           <Button href="/admin/blog/novo">
-            <Plus size={16} /> Novo Artigo
+            <Plus size={16} /> Nova Notícia
           </Button>
         }
       />
 
       <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
         {posts.length === 0 ? (
-          <p className="py-16 text-center text-sm text-ink-500">Nenhum artigo publicado.</p>
+          <p className="py-16 text-center text-sm text-ink-500">Nenhuma notícia publicada.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

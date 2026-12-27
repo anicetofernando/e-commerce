@@ -5,7 +5,7 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BlogPostForm } from "@/components/admin/blog-post-form";
 import { updateBlogPost } from "@/actions/admin-blog";
 
-export const metadata: Metadata = { title: "Editar Artigo — Admin" };
+export const metadata: Metadata = { title: "Editar Notícia — Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function EditBlogPostPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +17,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
 
   return (
     <div>
-      <AdminPageHeader title={post.title} description="Editar artigo do blog." />
+      <AdminPageHeader title={post.title} description="Editar notícia." />
       <BlogPostForm action={boundUpdate} post={post} />
     </div>
   );

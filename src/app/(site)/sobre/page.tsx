@@ -3,8 +3,9 @@ import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
-import { getSiteSettings } from "@/lib/data";
-import { formatStatNumber } from "@/lib/site-content";
+import { ContentIcon } from "@/components/ui/content-icon";
+import { getSiteSettings, getSystemFigures } from "@/lib/data";
+import { formatStatNumber, resolveStats } from "@/lib/site-content";
 import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +18,7 @@ export default async function AboutPage() {
   const tr = await getT();
   const { homeStats, pagesContent } = await getSiteSettings();
   const about = pagesContent.about;
+  const stats = resolveStats(homeStats, await getSystemFigures());
   return (
     <div>
       <PageHeader title={tr(about.title)} />
@@ -37,10 +39,10 @@ export default async function AboutPage() {
         </div>
 
         <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-ink-100 py-6 sm:grid-cols-4">
-          {homeStats.map((stat) => (
+          {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col-reverse justify-end">
               <dt className="text-sm text-ink-600">{tr(stat.label)}</dt>
-              <dd className="text-2xl font-bold text-ink-900">
+              <dd className="text-3xl font-bold text-brand-600 sm:text-4xl">
                 {formatStatNumber(stat.value)}
                 {stat.suffix}
               </dd>
@@ -48,12 +50,13 @@ export default async function AboutPage() {
           ))}
         </dl>
 
-        <h2 className="mt-12 text-xl font-bold text-ink-900">{tr(about.valuesTitle)}</h2>
-        <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <h2 className="mt-14 text-2xl font-bold text-ink-900">{tr(about.valuesTitle)}</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {about.values.map((v, i) => (
-            <div key={i}>
-              <h3 className="font-bold text-ink-900">{tr(v.title)}</h3>
-              <p className="mt-1 leading-relaxed text-ink-600">{tr(v.text)}</p>
+            <div key={i} className="rounded-lg border border-ink-100 bg-white p-5 sm:p-6">
+              <ContentIcon name={v.icon} />
+              <h3 className="mt-4 text-lg leading-snug font-bold text-ink-900">{tr(v.title)}</h3>
+              <p className="mt-2 leading-relaxed text-ink-600">{tr(v.text)}</p>
             </div>
           ))}
         </div>

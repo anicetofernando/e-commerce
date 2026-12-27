@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_HOME_STATS, formatStatNumber, readHomeStats } from "@/lib/site-content";
+import { DEFAULT_HOME_STATS, formatStatNumber, countCompanies, resolveStats, yearsSince, readHomeStats } from "@/lib/site-content";
 import { contactToken, fillContactTokens } from "@/lib/email-contact";
 
 describe("readHomeStats", () => {
@@ -10,8 +10,24 @@ describe("readHomeStats", () => {
 
   it("keeps saved rows and drops rows without a label", () => {
     expect(readHomeStats([{ value: 20, suffix: "+", label: "Anos" }, { value: 5, suffix: "", label: "" }])).toEqual([
-      { value: 20, suffix: "+", label: "Anos" },
+      { value: 20, suffix: "+", label: "Anos", source: "", auto: false },
     ]);
+  });
+
+  it("gives a row saved before with its original label the figure it counts", () => {
+    expect(readHomeStats([{ value: 2000, suffix: "+", label: "Peças em catálogo" }])[0]).toMatchObject({ source: "pecas", auto: true });
+  });
+
+  it("counts when automatic and falls back to the typed number when it cannot", () => {
+    const stats = readHomeStats([
+      { value: 15, suffix: "+", label: "Anos", source: "anos", auto: true },
+      { value: 300, suffix: "+", label: "Peças", source: "pecas", auto: true },
+      { value: 11, suffix: "", label: "Províncias", source: "provincias", auto: false },
+    ]);
+    expect(resolveStats(stats, { anos: null, pecas: 42, empresas: 0, provincias: 3 }).map((s) => `${s.value}${s.suffix}`)).toEqual(["15+", "42", "11"]);
+    expect(yearsSince(2009, new Date("2026-06-01"))).toBe(17);
+    expect(yearsSince(0)).toBeNull();
+    expect(countCompanies(["Cornelder, Lda", "CORNELDER", null, " ", "Yara"])).toBe(2);
   });
 });
 

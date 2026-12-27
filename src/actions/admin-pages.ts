@@ -37,16 +37,8 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
     if ("error" in image) return { message: image.error };
     const banner = await picture(`svc_${key}_banner`, label);
     if ("error" in banner) return { message: banner.error };
-    const photos: string[] = [];
-    for (let i = 0; i < DEFAULT_PAGES_CONTENT.services.items[key].photos.length; i++) {
-      const photo = await picture(`svc_${key}_photo${i}`, label);
-      if ("error" in photo) return { message: photo.error };
-      photos.push(photo.url);
-    }
     services[key] = {
       banner: banner.url,
-      photos,
-      details: text(fd, `svc_${key}_details`).split("\n"),
       title: text(fd, `svc_${key}_title`),
       description: text(fd, `svc_${key}_description`),
       imageAlt: text(fd, `svc_${key}_imageAlt`),
@@ -79,6 +71,7 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
       image: aboutImage.url,
       valuesTitle: text(fd, "about_valuesTitle"),
       values: DEFAULT_PAGES_CONTENT.about.values.map((_, i) => ({
+        icon: text(fd, `about_value_${i}_icon`),
         title: text(fd, `about_value_${i}_title`),
         text: text(fd, `about_value_${i}_text`),
       })),

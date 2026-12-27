@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { getSiteSettings } from "@/lib/data";
 import type { AssistantFacts } from "@/lib/assistant-answer";
-import { SERVICE_KEYS } from "@/lib/pages-content";
+import { serviceFacts, siteKnowledge } from "@/lib/assistant-knowledge";
 import { formatCurrency } from "@/lib/utils";
 
 const TTL_MS = 60_000;
@@ -27,7 +27,8 @@ export async function getAssistantFacts(): Promise<AssistantFacts> {
       compatibility: { select: { machineModelId: true } },
     },
   });
-  const { services, faq, about } = settings.pagesContent;
+  const posts = await prisma.blogPost.findMany({ where: { publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" }, take: 30, select: { title: true, slug: true, excerpt: true, content: true } });
+  const { faq, about } = settings.pagesContent;
 
   const facts: AssistantFacts = {
     company: settings.companyName,
@@ -38,7 +39,8 @@ export async function getAssistantFacts(): Promise<AssistantFacts> {
     hours: settings.hours,
     about: about.story[0] ?? "",
     quoteOnly: settings.quoteOnlyMode,
-    services: SERVICE_KEYS.map((key) => ({ key, title: services.items[key].title, description: services.items[key].description, details: services.items[key].details })),
+    services: serviceFacts(settings.pagesContent, settings.servicesContent),
+    knowledge: siteKnowledge(settings.pagesContent, settings.servicesContent, posts),
     faq: faq.items,
     categories,
     brands: brands.map((b) => ({ name: b.name, slug: b.slug, models: b.machineModels })),

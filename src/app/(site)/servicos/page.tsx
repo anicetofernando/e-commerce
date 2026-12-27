@@ -16,14 +16,27 @@ export const dynamic = "force-dynamic";
 
 export default async function ServicosPage() {
   const tr = await getT();
-  const { services } = (await getSiteSettings()).pagesContent;
+  const { pagesContent, servicesContent, homeContent } = await getSiteSettings();
+  const { services } = pagesContent;
+  const list = [
+    {
+      id: "pecas",
+      title: servicesContent.partsTitle,
+      description: servicesContent.partsDescription,
+      image: homeContent.activities.pecas.image,
+      imageAlt: servicesContent.partsTitle,
+      button: "Ver catálogo",
+      href: "/loja",
+    },
+    ...SERVICE_KEYS.map((id) => ({ ...services.items[id], id: id as string, href: `/cotacao?tipo=${id}` })),
+  ];
   return (
     <div>
       <PageHeader title={tr(services.title)} intro={tr(services.intro)} />
 
       <Container className="divide-y divide-ink-100">
-        {SERVICE_KEYS.map((id) => {
-          const service = services.items[id];
+        {list.map((service) => {
+          const { id } = service;
           return (
             <section key={id} id={id} className="grid scroll-mt-32 items-center gap-6 py-10 sm:py-12 md:grid-cols-2 md:gap-12">
               <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-white">
@@ -33,7 +46,7 @@ export default async function ServicosPage() {
                 <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{tr(service.title)}</h2>
                 <p className="mt-3 leading-relaxed text-ink-600">{tr(service.description)}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-5">
-                  <Button href={`/cotacao?tipo=${id}`}>{tr(service.button)}</Button>
+                  <Button href={service.href}>{tr(service.button)}</Button>
                   <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">{tr("Saber mais")}</Link>
                 </div>
               </div>

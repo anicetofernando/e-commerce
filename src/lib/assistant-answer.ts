@@ -20,6 +20,19 @@ export type AssistantProduct = {
   models: string[];
 };
 
+/** Anything written on the site that can be quoted: a machine, a workshop trade, a news story, a legal section… */
+export type AssistantEntry = {
+  kind: "maquina" | "transporte" | "oficina" | "pagina";
+  title: string;
+  /** Weight or size, for machines and vehicles. */
+  capacity?: string;
+  /** What is said back. */
+  answer: string;
+  /** Everything else written about it, only searched. */
+  more: string[];
+  href: string;
+};
+
 export type AssistantFacts = {
   company: string;
   address: string;
@@ -34,6 +47,7 @@ export type AssistantFacts = {
   categories: { name: string; slug: string }[];
   brands: { name: string; slug: string; models: { id: string; name: string }[] }[];
   products: AssistantProduct[];
+  knowledge: AssistantEntry[];
 };
 
 /** Lower case, no accents, no punctuation. */
@@ -60,7 +74,7 @@ const stems = (s: string) => words(s).map(stem);
 
 const STOP = new Set(
   stems(
-    `a o as os um uma uns umas de do da dos das no na nos nas em para por pelo pela com sem que qual quais quando como onde e ou se eu voces voce vos nos meu minha meus minhas seu sua seus suas este esta esse essa isto isso aquele ao aos la ai aqui ja so tambem mais muito pouco bem favor porfavor queria quero gostaria preciso precisava saber dizer diga me lhe ha haver existe existem tem ter tens temos tenho posso pode podem poderia poder ser sao e esta estao estou foi vao vai ir fazem faz fazer algum alguma alguns algumas todo toda todos todas qualquer outro outra outros outras tipo tipos coisa marca modelo sobre ate the an is are do does you your i my me we of for to in on at with and or have has can could would like need want it this that there any some what which how when where please tell about sir senhor senhora amigo pois entao agora hoje amanha hora encontro encontrar procuro procurando ver mostrar mostre dar da der vossa vosso favor obrigado obrigada ola bom boa dia tarde noite hello hi hey good morning quanto quantos quantas fica ficam trabalham trabalha aceitam aceita vendem vende compram fornecem fazemos consigo conseguem consegue dizem esses essas nosso nossa numero horas ainda entre difference diferenca funciona serve much many get got us their be been was will if not nao sim yes no pelos pelas num numa ali mesmo bom boas new novo nova novos novas stock disponivel available by so offer sell service people buscar levantar pick up`,
+    `a o as os um uma uns umas de do da dos das no na nos nas em para por pelo pela com sem que qual quais quando como onde e ou se eu voces voce vos nos meu minha meus minhas seu sua seus suas este esta esse essa isto isso aquele ao aos la ai aqui ja so tambem mais muito pouco bem favor porfavor queria quero gostaria preciso precisava saber dizer diga me lhe ha haver existe existem tem ter tens temos tenho posso pode podem poderia poder ser sao e esta estao estou foi vao vai ir fazem faz fazer algum alguma alguns algumas todo toda todos todas qualquer outro outra outros outras tipo tipos coisa marca modelo sobre ate the an is are do does you your i my me we of for to in on at with and or have has can could would like need want it this that there any some what which how when where please tell about sir senhor senhora amigo pois entao agora hoje amanha hora encontro encontrar procuro procurando ver mostrar mostre dar da der vossa vosso favor obrigado obrigada ola bom boa dia tarde noite hello hi hey good morning quanto quantos quantas fica ficam trabalham trabalha aceitam aceita vendem vende compram fornecem fazemos consigo conseguem consegue dizem esses essas nosso nossa numero horas ainda entre difference diferenca funciona serve much many get got us their be been was will if not nao sim yes no pelos pelas num numa ali mesmo bom boas new novo nova novos novas stock disponivel available by so offer sell service people buscar levantar pick up segunda terca quarta quinta sexta feira semana almoco escritorio monday tuesday wednesday thursday friday week voce tudo sera conta comigo`,
   ),
 );
 
@@ -131,6 +145,9 @@ const T = {
     warranty: "A garantia de cada peça está indicada na página do produto. Os detalhes estão em /termos-condicoes.",
     returns: "As condições de troca e devolução estão em /termos-condicoes.",
     payment: "As formas de pagamento são confirmadas pela equipa na cotação.",
+    entry: (title: string, text: string, href: string) => `${title}: ${text} Veja em ${href}.`,
+    entries: (list: string, href: string) => `Temos: ${list}. Veja em ${href}.`,
+    askRepair: "Marque ou peça o preço em /cotacao?tipo=manutencao.",
     and: " e ",
   },
   en: {
@@ -184,13 +201,16 @@ const T = {
     warranty: "The warranty of each part is shown on its product page. Details are at /termos-condicoes.",
     returns: "The exchange and return terms are at /termos-condicoes.",
     payment: "The payment methods are confirmed by the team in the quote.",
+    entry: (title: string, text: string, href: string) => `${title}: ${text} See ${href}.`,
+    entries: (list: string, href: string) => `We have: ${list}. See ${href}.`,
+    askRepair: "Book or ask for the price at /cotacao?tipo=manutencao.",
     and: " and ",
   },
 };
 
 /** What each subject sounds like, in both languages, over the plain text of the question. */
 const ASKS = {
-  hours: /\b(horario|abert|abre|abrem|abrir|fecha|fecham|encerra|funcionam|opening|open|close[sd]?|hours|domingo|sabado|feriado|sunday|saturday|fim de semana|weekend)/,
+  hours: /\b(horario|abert|abre|abrem|abrir|fecha|fecham|encerra|funcionam|horas?\b|expediente|atendimento|atendem|funcionamento|schedule|trabalham (a|ao|aos|as|de|ate|no|nos|em)\b|opening|open|close[sd]?|hours|domingo|sabado|feriado|sunday|saturday|fim de semana|weekend)/,
   address: /\b(morada|endereco|localiza|situad|onde (fica|ficam|estao|esta|e|sao)|como chego|visitar|(buscar|levantar|recolher) .*(peca|encomenda|loja)|pick up|address|located|location|where (are|is))\b/,
   whatsapp: /\b(whats ?app|wats ?ap|zap)\b/,
   email: /\b(e ?mail|correio)\b/,
@@ -227,8 +247,10 @@ const ASKS = {
 } satisfies Record<string, RegExp>;
 type Ask = keyof typeof ASKS;
 
+const CAPACITY = /\b(capacidad|tonelad|quanto (pesa|levanta|suporta|aguenta|carrega)|suport|aguent|peso\b|altura|caracteristic|especificac|capacity|tons?\b|tonnes?|weigh|lift|specs|specification)/;
+
 /** Subjects that also exist outside the company ("quanto custa um bilhete?"): alone, they are not enough. */
-const WEAK = new Set<Ask>(["price", "phone", "email", "address", "hours", "buy", "sell", "payment", "used", "wholesale", "compat", "returns", "warranty", "terms", "broken", "services", "delivery", "parts"]);
+const WEAK = new Set<Ask>(["price", "phone", "email", "address", "buy", "sell", "used", "compat", "terms", "broken", "parts"]);
 
 /** Machines people ask to rent, move or buy, with the words that name them. */
 const MACHINES: { pt: string; en: string; match: RegExp }[] = [
@@ -329,6 +351,31 @@ function similarFaq(tokens: string[], f: AssistantFacts, en: (s: string) => stri
   return best?.item ?? null;
 }
 
+/** The same word, or two of the same family ("soldar" and "soldadura"). */
+const akin = (a: string, b: string) => a === b || (a.length > 4 && b.length > 4 && a.slice(0, 5) === b.slice(0, 5));
+
+/**
+ * What the site has written about these words: a word of a title is enough;
+ * in the running text most of them have to be there. Best ones first.
+ */
+function lookUp(asked: string[], f: AssistantFacts, en: (s: string) => string, kinds?: AssistantEntry["kind"][]) {
+  const list = [...new Set(asked)].filter((w) => w.length > 2);
+  if (list.length === 0) return [];
+  const scored = f.knowledge
+    .filter((e) => !kinds || kinds.includes(e.kind))
+    .map((e) => {
+      const title = [...stems(e.title), ...stems(en(e.title))].filter((w) => !STOP.has(w));
+      const text = [e.answer, ...e.more].flatMap((s) => [...stems(s), ...stems(en(s))]);
+      const inTitle = list.filter((w) => title.some((x) => akin(w, x))).length;
+      const inText = list.filter((w) => !title.some((x) => akin(w, x)) && text.some((x) => akin(w, x))).length;
+      const enough = inTitle > 0 || inText / list.length >= 0.6;
+      return { e, score: enough ? inTitle * 3 + inText : 0 };
+    })
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.filter((s) => s.score === scored[0].score).map((s) => s.e);
+}
+
 /** Fixes one-letter typing mistakes in the words that matter: subjects, parts and brands. */
 function correct(list: string[], f: AssistantFacts) {
   const names = [...f.products.map((p) => p.name), ...f.brands.map((b) => b.name)].flatMap(words).filter((w) => w.length > 5 && !/\d/.test(w));
@@ -382,9 +429,19 @@ function reply(question: string, f: AssistantFacts, siteLang: Lang): string | nu
 
   const similar = similarFaq(content, f, en);
 
+  // Whatever else the site has written about the words of the question.
+  const named = (e: AssistantEntry) => (e.capacity && !plain(tr(e.title)).includes(plain(tr(e.capacity))) ? `${tr(e.title)} (${tr(e.capacity).toLowerCase()})` : tr(e.title));
+  const written = (asked: string[], only?: AssistantEntry["kind"][]) => {
+    const list = lookUp(asked, f, en, only);
+    if (list.length === 0) return null;
+    if (list.length > 1 && list.every((e) => e.kind === list[0].kind && e.kind !== "pagina")) return t.entries(join(list.slice(0, 6).map(named), t.and), list[0].href);
+    return t.entry(named(list[0]), tr(list[0].answer), list[0].href);
+  };
+  const known = () => written(strangers.length > 0 ? strangers : things.filter((w) => rest.has(w)));
+
   // An outside subject dressed in our words ("horário do comboio", "preço do iPhone").
   const strong = asks.some((k) => !WEAK.has(k) && !["hello", "thanks", "bye"].includes(k));
-  if (!strong && !domain && found.hits.size === 0 && (strangers.length > 0 || raw.some((w) => /^\d+$/.test(w)))) return similar ? tr(similar.answer) : null;
+  if (!strong && !domain && found.hits.size === 0 && (strangers.length > 0 || raw.some((w) => /^\d+$/.test(w)))) return similar ? tr(similar.answer) : known();
 
   // --- Requests about the customer's own account and other fixed pages
   if (is.who) return t.who(f);
@@ -395,11 +452,18 @@ function reply(question: string, f: AssistantFacts, siteLang: Lang): string | nu
 
   // --- Services
   const service = (key: "aluguer" | "transporte" | "manutencao") => f.services.find((s) => s.key === key);
+  // "Quanto levanta a Manitou?", "qual é a capacidade do camião?"
+  if (CAPACITY.test(text)) {
+    const about = written(things.filter((w) => !CAPACITY.test(w)), ["maquina", "transporte"]);
+    if (about) return about;
+  }
   if (is.rent) {
     const details = service("aluguer")?.details ?? [];
     const list = join(details.map((d) => lower(tr(d))), t.and);
     const listed = kinds.filter((k) => details.some((d) => k.match.test(plain(d))));
     if (listed.length > 0) return t.rentYes(join(listed.map((k) => k[lang]), t.and));
+    const one = kinds.length === 0 ? written(strangers, ["maquina"]) : null;
+    if (one) return one;
     if (kinds.length > 0) return t.rentNo(join(kinds.map((k) => k[lang]), t.and), list);
     if (strangers.length > 0 && !domain) return null;
     return is.price ? t.rentPrice(list) : t.rent(list);
@@ -409,6 +473,10 @@ function reply(question: string, f: AssistantFacts, siteLang: Lang): string | nu
   // "Correia do alternador": the alternator is in the catalogue, the belt is not.
   const otherPart = things.some((w) => PART_NAMES.test(w)) && ![...found.hits].some((w) => PART_NAMES.test(w));
   const askedPart = found.products.length > 0 && (found.exact || !otherPart) && (found.exact || !is.repair) && (found.exact || (found.named && (found.hits.has(things[0]) || strangers.length === 0)));
+  if (is.repair && !askedPart && kinds.length === 0) {
+    const trade = lookUp(things.filter((w) => !/^(repar|manut|maquin)/.test(w)), f, en, ["oficina"]);
+    if (trade.length === 1) return `${t.entry(tr(trade[0].title), tr(trade[0].answer), trade[0].href)} ${t.askRepair}`;
+  }
   if (is.repair && !askedPart && !(strangers.length > 0 && !domain && kinds.length === 0)) return t.repair(tr(service("manutencao")?.description ?? ""));
 
   // --- Conditions, answered with the FAQ
@@ -474,12 +542,16 @@ function reply(question: string, f: AssistantFacts, siteLang: Lang): string | nu
   // --- Buying
   if ((is.sell || is.buy) && !is.parts && (kinds.length > 0 || /\b(maquin|machine)/.test(text))) return t.sellMachines(f);
   if (is.quote && /\b(como|how|pedir|pec|fazer|request|get)/.test(text)) return t.howQuote;
-  if (is.price && strangers.length > 0 && !domain) return null;
+  if (is.price && strangers.length > 0 && !domain) return known();
   if (is.price || is.quote) return price();
   if (is.buy) return strangers.length > 0 ? t.noPart : f.quoteOnly ? t.howBuyQuote : t.howBuy;
   if (similar) return tr(similar.answer);
   if (is.terms) return t.terms;
   if (/\bcatalog/.test(text)) return t.parts(join(f.categories.slice(0, 6).map((c) => tr(c.name).toLowerCase()), ", "));
+  if (!is.parts && strangers.length > 0) {
+    const about = known();
+    if (about) return about;
+  }
   const wants = is.parts || is.sell || /\b(tem|tens|ha|preciso|quero|procuro|have|need|want|looking)\b/.test(text) || raw.length <= 3;
   if (wants && (PART_NAMES.test(text) || (strangers.length > 0 && (is.parts || domain || found.hits.size > 0)))) return t.noPart;
   if (is.parts || (is.sell && strangers.length === 0)) return t.parts(join(f.categories.slice(0, 6).map((c) => tr(c.name).toLowerCase()), ", "));
@@ -489,11 +561,15 @@ function reply(question: string, f: AssistantFacts, siteLang: Lang): string | nu
   if (is.thanks) return t.thanks;
   if (is.bye) return t.bye;
   if (is.hello && strangers.length === 0) return t.hello;
-  return null;
+  return known();
 }
 
 /** Answer to the last question. A short follow-up ("e o preço?") is read together with the question before it. */
 export function answerQuestion(questions: string[], f: AssistantFacts, lang: Lang): string {
+  return answerFor(questions, f, lang).replaceAll("{empresa}", f.company).replaceAll("{email}", f.email);
+}
+
+function answerFor(questions: string[], f: AssistantFacts, lang: Lang): string {
   const last = questions[questions.length - 1] ?? "";
   const before = questions[questions.length - 2];
   const followUp = before && (/^(e|and|mas|but)\b/.test(plain(last)) || words(last).length <= 3) && !ASKS.hello.test(plain(last)) && !ASKS.thanks.test(plain(last));

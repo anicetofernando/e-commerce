@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LANG_COOKIE, makeTranslate, type Dictionary, type Lang, type Translate } from "@/lib/i18n/shared";
 
@@ -20,26 +19,44 @@ export function I18nProvider({ lang, dictionary, children }: { lang: Lang; dicti
 export const useT = () => useContext(I18nContext).tr;
 export const useLang = () => useContext(I18nContext).lang;
 
-/** Header button that switches the site between Portuguese and English. */
-export function LanguageButton({ className, short = false }: { className?: string; short?: boolean }) {
+const LANGUAGES: { lang: Lang; label: string; name: string }[] = [
+  { lang: "pt", label: "PT", name: "Português" },
+  { lang: "en", label: "EN", name: "English" },
+];
+
+/** PT and EN side by side in the header, with the one in use marked. */
+export function LanguageSwitch({ dark = false, className }: { /** On the dark top bar. */ dark?: boolean; className?: string }) {
   const lang = useLang();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const next: Lang = lang === "en" ? "pt" : "en";
 
   return (
-    <button
-      type="button"
-      disabled={pending}
-      lang={next === "en" ? "en" : "pt"}
-      aria-label={next === "en" ? "View site in English" : "Ver o site em português"}
-      onClick={() => {
-        document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-        start(() => router.refresh());
-      }}
-      className={cn("flex items-center gap-1.5 font-semibold disabled:opacity-60", className)}
-    >
-      <Globe size={14} /> {short ? next.toUpperCase() : next === "en" ? "English" : "Português"}
-    </button>
+    <div role="group" aria-label="Idioma / Language" className={cn("flex items-center", pending && "opacity-60", className)}>
+      {LANGUAGES.map((l, i) => {
+        const active = l.lang === lang;
+        return (
+          <button
+            key={l.lang}
+            type="button"
+            lang={l.lang}
+            aria-label={l.name}
+            aria-pressed={active}
+            disabled={pending}
+            onClick={() => {
+              if (active) return;
+              document.cookie = `${LANG_COOKIE}=${l.lang}; path=/; max-age=31536000; samesite=lax`;
+              start(() => router.refresh());
+            }}
+            className={cn(
+              "h-full px-2",
+              i > 0 && (dark ? "border-l border-white/25" : "border-l border-ink-200"),
+              active ? (dark ? "font-bold text-white" : "font-bold text-brand-600") : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
+            )}
+          >
+            {l.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

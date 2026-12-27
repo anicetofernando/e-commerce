@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,10 +11,14 @@ import { RemoveFavoriteButton } from "@/components/account/remove-favorite-butto
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Os Meus Favoritos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getT();
+  return { title: tr("Os Meus Favoritos") };
+}
 export const dynamic = "force-dynamic";
 
 export default async function FavoritesPage() {
+  const tr = await getT();
   const user = await requireUser();
   const { quoteOnlyMode } = await getSiteSettings();
   const items = await prisma.wishlistItem.findMany({
@@ -29,20 +34,20 @@ export default async function FavoritesPage() {
   return (
     <div>
       <h1 className="mb-6 text-2xl font-bold text-ink-900">
-        Os Meus Favoritos
+        {tr("Os Meus Favoritos")}
       </h1>
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-ink-200 p-10 text-center">
           <Heart size={32} className="text-ink-300" />
           <p className="text-sm text-ink-500">
-            Ainda não guardou nenhuma peça nos favoritos.
+            {tr("Ainda não guardou nenhuma peça nos favoritos.")}
           </p>
           <Link
             href="/loja"
             className="text-sm font-semibold text-brand-600 hover:underline"
           >
-            Explorar Catálogo
+            {tr("Explorar Catálogo")}
           </Link>
         </div>
       ) : (
@@ -74,11 +79,11 @@ export default async function FavoritesPage() {
                     href={`/produto/${product.slug}`}
                     className="line-clamp-2 text-sm font-semibold text-ink-900 hover:text-brand-600"
                   >
-                    {product.name}
+                    {tr(product.name)}
                   </Link>
                   <p className="mt-1 text-sm font-bold text-ink-900">
                     {quoteOnly
-                      ? "Preço sob consulta"
+                      ? tr("Preço sob consulta")
                       : formatCurrency(Number(product.price))}
                   </p>
                   <div className="mt-auto flex items-center gap-2 pt-2">
@@ -87,7 +92,7 @@ export default async function FavoritesPage() {
                         href={`/cotacao?produto=${product.slug}`}
                         size="sm"
                       >
-                        Pedir Cotação
+                        {tr("Pedir Cotação")}
                       </Button>
                     ) : (
                       <AddToCartButton

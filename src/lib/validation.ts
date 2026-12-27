@@ -183,11 +183,14 @@ export type AdminOrderUpdateInput = z.infer<typeof adminOrderUpdateSchema>;
 
 export const adminBlogPostSchema = z.object({
   title: z.string().trim().min(2, "Introduza o título."),
-  slug: z.string().trim().min(2, "Introduza o slug."),
+  slug: z.string().trim().min(2, "Introduza o endereço."),
   excerpt: z.string().trim().min(5, "Introduza um resumo."),
-  content: z.string().trim().min(20, "Introduza o conteúdo do artigo."),
+  content: z.string().trim().min(20, "Escreva a notícia (pelo menos 20 letras)."),
   coverImageUrl: z.string().trim().min(1, "Introduza a imagem de capa."),
   author: z.string().trim().min(2, "Introduza o autor."),
+  category: z.string().trim().max(40, "Máximo 40 caracteres."),
+  // Day chosen in the form, at noon so that it is the same day everywhere.
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T10:00:00Z`)),
 });
 
 export type AdminBlogPostInput = z.infer<typeof adminBlogPostSchema>;
@@ -273,12 +276,19 @@ export const adminSiteSettingsSchema = z.object({
   instagramUrl: socialUrl,
   linkedinUrl: socialUrl,
   youtubeUrl: socialUrl,
+  foundedYear: z.coerce
+    .number()
+    .int("Use o ano completo, por exemplo 2009.")
+    .refine((y) => y === 0 || (y >= 1900 && y <= new Date().getFullYear()), "Use o ano completo, por exemplo 2009.")
+    .default(0),
   homeStats: z
     .array(
       z.object({
         value: z.coerce.number().int("Use um número inteiro.").min(0, "O número não pode ser negativo.").max(10_000_000),
         suffix: z.string().trim().max(4),
         label: z.string().trim().max(60, "Máximo 60 caracteres."),
+        source: z.enum(["", "anos", "empresas", "provincias", "pecas"]).default(""),
+        auto: z.boolean().default(false),
       }),
     )
     .max(4)

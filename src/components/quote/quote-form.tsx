@@ -74,6 +74,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function QuoteForm({
   initialType,
   product,
+  chosen,
   defaults,
   provinces,
   signedIn,
@@ -81,6 +82,8 @@ export function QuoteForm({
 }: {
   initialType: QuoteType | null;
   product: { slug: string; name: string; image: string | null } | null;
+  /** Machine, vehicle or trade clicked on in a service page. */
+  chosen: { name: string; note: string; image: string | null; equipment: boolean } | null;
   defaults: QuoteFormDefaults;
   provinces: { value: string; label: string }[];
   signedIn: boolean;
@@ -237,6 +240,21 @@ export function QuoteForm({
         })}
       </ol>
 
+      {chosen && type === initialType && (
+        <div className="mb-6 flex items-center gap-4 rounded-lg border border-ink-100 bg-ink-50/60 p-3">
+          {chosen.image && (
+            <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-md bg-white">
+              <Image src={chosen.image} alt="" fill sizes="112px" className={/\.(png|webp)$/.test(chosen.image) ? "object-contain p-1" : "object-cover"} />
+            </div>
+          )}
+          <div className="text-sm">
+            <p className="text-ink-500">{tr("Pedido de cotação para")}</p>
+            <p className="text-base font-bold text-ink-900">{tr(chosen.name)}</p>
+            {chosen.note && <p className="text-ink-600">{tr(chosen.note)}</p>}
+          </div>
+        </div>
+      )}
+
       {product && (
         <div className="mb-6 flex items-center gap-3 rounded-lg border border-ink-100 bg-ink-50/60 p-3">
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white">
@@ -331,7 +349,7 @@ export function QuoteForm({
                       type={field.kind}
                       min={field.kind === "number" ? 0 : undefined}
                       placeholder={tr(field.placeholder)}
-                      defaultValue={v(`d_${field.name}`)}
+                      defaultValue={v(`d_${field.name}`, chosen?.equipment && type === initialType && field.name === "equipamento" ? tr(chosen.name) : "")}
                     />
                   )}
                 </div>
@@ -345,7 +363,7 @@ export function QuoteForm({
               id="description"
               name="description"
               rows={4}
-              defaultValue={v("description")}
+              defaultValue={v("description", chosen && !chosen.equipment ? `${tr("Serviço pretendido")}: ${tr(chosen.name)}. ` : "")}
               placeholder={tr("A peça, a avaria, o trabalho a fazer, prazos…")}
             />
             <FieldError messages={errors.description} />

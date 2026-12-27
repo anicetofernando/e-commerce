@@ -20,6 +20,8 @@ import {
   LayoutTemplate,
   FileText,
   Megaphone,
+  MessagesSquare,
+  Truck,
   Handshake,
   ClipboardList,
   Calculator,
@@ -49,6 +51,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/cotacoes", label: "Pedidos de Cotação", icon: FileQuestion, countKey: "quotes" as const },
       { href: "/admin/encomendas", label: "Encomendas", icon: ShoppingCart },
+      { href: "/admin/conversas", label: "Conversas com Clientes", icon: MessagesSquare, countKey: "chats" as const },
       { href: "/admin/clientes", label: "Clientes", icon: Users },
       { href: "/admin/avaliacoes", label: "Avaliações", icon: Star, countKey: "reviews" as const },
       { href: "/admin/cupoes", label: "Cupões de Desconto", icon: Ticket },
@@ -60,9 +63,10 @@ const NAV_GROUPS = [
       { href: "/admin/pagina-inicial", label: "Página Inicial", icon: LayoutTemplate },
       { href: "/admin/hero", label: "Hero (Início)", icon: GalleryHorizontal },
       { href: "/admin/paginas", label: "Páginas", icon: FileText },
+      { href: "/admin/servicos", label: "Serviços e Máquinas", icon: Truck },
       { href: "/admin/promocoes", label: "Promoções", icon: Megaphone },
       { href: "/admin/parceiros", label: "Parceiros", icon: Handshake },
-      { href: "/admin/blog", label: "Blog", icon: Newspaper },
+      { href: "/admin/blog", label: "Notícias", icon: Newspaper },
       { href: "/admin/newsletter", label: "Newsletter", icon: Send },
     ],
   },
@@ -70,13 +74,13 @@ const NAV_GROUPS = [
     label: "Sistema",
     items: [
       { href: "/admin/questionario", label: "Consulta ao Cliente", icon: ClipboardList },
-      { href: "/admin/mensagens", label: "Mensagens", icon: Mail, countKey: "messages" as const },
+      { href: "/admin/mensagens", label: "Formulário de Contacto", icon: Mail, countKey: "messages" as const },
       { href: "/admin/definicoes", label: "Definições", icon: Settings },
     ],
   },
 ];
 
-export function AdminSidebar({ counts }: { counts: { messages: number; reviews: number; quotes: number } }) {
+export function AdminSidebar({ counts }: { counts: { messages: number; reviews: number; quotes: number; chats: number } }) {
   const pathname = usePathname();
 
   // Below lg the menu is a drawer, opened by the button on the top bar.

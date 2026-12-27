@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useOptimistic, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Input, Label, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import type { CategoryNavData } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n";
 
 export type CatalogSearchParams = {
@@ -16,6 +18,9 @@ export type CatalogSearchParams = {
   condicao?: string;
   ordenar?: string;
 };
+
+const row = "-mx-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-600 hover:bg-ink-50";
+const picked = "bg-brand-50 font-semibold text-brand-700";
 
 export function FiltersSidebar({
   categories,
@@ -30,42 +35,56 @@ export function FiltersSidebar({
   hidePrices?: boolean;
 }) {
   const tr = useT();
-  const formRef = useRef<HTMLFormElement>(null);
-  const submitNow = () => formRef.current?.requestSubmit();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  // The address says what is chosen; a click shows at once while the parts load.
+  const [chosen, choose] = useOptimistic(current, (now, change: Partial<CatalogSearchParams>) => ({ ...now, ...change }));
+
+  function apply(change: Partial<CatalogSearchParams>) {
+    const next = { ...chosen, ...change };
+    const params = new URLSearchParams(Object.entries(next).filter((e): e is [string, string] => Boolean(e[1])));
+    // A model belongs to its brand.
+    if ("marca" in change) params.delete("modelo");
+    params.delete("pagina");
+    start(() => {
+      choose(change);
+      router.push(params.size > 0 ? `/loja?${params}` : "/loja", { scroll: false });
+    });
+  }
 
   return (
     <form
-      ref={formRef}
-      action="/loja"
-      method="GET"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        apply({ preco_min: String(data.get("preco_min") ?? ""), preco_max: String(data.get("preco_max") ?? "") });
+      }}
+      aria-busy={pending}
       className="space-y-6 rounded-lg border border-ink-100 bg-white p-5"
     >
-      {current.q && <input type="hidden" name="q" value={current.q} />}
-      {current.modelo && <input type="hidden" name="modelo" value={current.modelo} />}
-
       <div>
         <h3 className="mb-3 text-sm font-bold text-ink-900">{tr("Categoria")}</h3>
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm text-ink-600">
+        <div className="space-y-0.5">
+          <label className={cn(row, !chosen.categoria && picked)}>
             <input
               type="radio"
               name="categoria"
               value=""
-              defaultChecked={!current.categoria}
-              onChange={submitNow}
+              checked={!chosen.categoria}
+              onChange={() => apply({ categoria: undefined })}
               className="accent-brand-600"
             />
             {tr("Todas as categorias")}
           </label>
           {categories.map((c) => (
-            <label key={c.id} className="flex items-center justify-between gap-2 text-sm text-ink-600">
+            <label key={c.id} className={cn(row, "justify-between", chosen.categoria === c.slug && picked)}>
               <span className="flex items-center gap-2">
                 <input
                   type="radio"
                   name="categoria"
                   value={c.slug}
-                  defaultChecked={current.categoria === c.slug}
-                  onChange={submitNow}
+                  checked={chosen.categoria === c.slug}
+                  onChange={() => apply({ categoria: c.slug })}
                   className="accent-brand-600"
                 />
                 {tr(c.name)}
@@ -78,7 +97,7 @@ export function FiltersSidebar({
 
       <div className="border-t border-ink-100 pt-5">
         <h3 className="mb-3 text-sm font-bold text-ink-900">{tr("Marca do Equipamento")}</h3>
-        <Select name="marca" defaultValue={current.marca ?? ""} onChange={submitNow}>
+        <Select name="marca" aria-label={tr("Marca do Equipamento")} value={chosen.marca ?? ""} onChange={(e) => apply({ marca: e.target.value })}>
           <option value="">{tr("Todas as marcas")}</option>
           {brands.map((b) => (
             <option key={b.id} value={b.slug}>
@@ -92,16 +111,16 @@ export function FiltersSidebar({
         <div className="border-t border-ink-100 pt-5">
           <h3 className="mb-3 text-sm font-bold text-ink-900">{tr("Preço (MZN)")}</h3>
           <div className="flex items-center gap-2">
-            <Input type="number" name="preco_min" placeholder={tr("Mín.")} defaultValue={current.preco_min} min={0} onBlur={submitNow} />
+            <Input type="number" name="preco_min" placeholder={tr("Mín.")} key={`min-${current.preco_min ?? ""}`} defaultValue={current.preco_min} min={0} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
             <span className="text-ink-400">—</span>
-            <Input type="number" name="preco_max" placeholder={tr("Máx.")} defaultValue={current.preco_max} min={0} onBlur={submitNow} />
+            <Input type="number" name="preco_max" placeholder={tr("Máx.")} key={`max-${current.preco_max ?? ""}`} defaultValue={current.preco_max} min={0} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
           </div>
         </div>
       )}
 
       <div className="border-t border-ink-100 pt-5">
         <h3 className="mb-3 text-sm font-bold text-ink-900">{tr("Condição")}</h3>
-        <Select name="condicao" defaultValue={current.condicao ?? ""} onChange={submitNow}>
+        <Select name="condicao" aria-label={tr("Condição")} value={chosen.condicao ?? ""} onChange={(e) => apply({ condicao: e.target.value })}>
           <option value="">{tr("Qualquer condição")}</option>
           <option value="NOVO">{tr("Novo")}</option>
           <option value="RECONDICIONADO">{tr("Recondicionado")}</option>
@@ -111,7 +130,7 @@ export function FiltersSidebar({
 
       <div className="border-t border-ink-100 pt-5">
         <Label htmlFor="ordenar">{tr("Ordenar por")}</Label>
-        <Select id="ordenar" name="ordenar" defaultValue={current.ordenar ?? "relevancia"} onChange={submitNow}>
+        <Select id="ordenar" name="ordenar" value={chosen.ordenar ?? "relevancia"} onChange={(e) => apply({ ordenar: e.target.value === "relevancia" ? undefined : e.target.value })}>
           <option value="relevancia">{tr("Relevância")}</option>
           <option value="recentes">{tr("Mais Recentes")}</option>
           {!hidePrices && (

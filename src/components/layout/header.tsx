@@ -9,7 +9,8 @@ import { Logo } from "@/components/layout/logo";
 import { HeaderShell } from "@/components/layout/header-shell";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { LanguageButton } from "@/components/i18n";
+import { LanguageSwitch } from "@/components/i18n";
+import { WhatsAppIcon } from "@/components/layout/social-icons";
 import { whatsappLink } from "@/components/layout/whatsapp";
 import { buildActivities } from "@/components/home/activities";
 import { getT } from "@/lib/i18n/server";
@@ -40,14 +41,16 @@ export async function Header() {
             href={whatsappLink(settings.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold hover:text-white"
+            aria-label="WhatsApp"
+            title={`WhatsApp ${settings.whatsapp}`}
+            className="flex h-9 items-center px-1 hover:text-white"
           >
-            {tr("WhatsApp")}
+            <WhatsAppIcon size={17} />
           </a>
           {!settings.quoteOnlyMode && (
             <Link href="/conta/pedidos" className="hover:text-white">{tr("Rastrear Encomenda")}</Link>
           )}
-          <LanguageButton className="hover:text-white" />
+          <LanguageSwitch dark className="h-4" />
         </div>
       </Container>
     </div>
@@ -60,7 +63,7 @@ export async function Header() {
         <Logo />
         <HeaderSearch variant="desktop" />
         <div className="ml-auto flex shrink-0 items-center sm:gap-1 lg:ml-0">
-          <LanguageButton short className="h-10 min-w-10 justify-center rounded-md px-1.5 text-sm text-ink-700 lg:hidden" />
+          <LanguageSwitch className="h-10 text-sm lg:hidden" />
           <Link
             href={user ? "/conta" : "/entrar"}
             className="flex h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-ink-700 hover:bg-ink-100 sm:px-3"

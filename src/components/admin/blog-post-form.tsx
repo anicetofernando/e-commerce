@@ -15,6 +15,8 @@ type BlogPostData = {
   content: string;
   coverImageUrl: string;
   author: string;
+  category: string;
+  publishedAt: Date;
 };
 
 export function BlogPostForm({
@@ -46,7 +48,7 @@ export function BlogPostForm({
           <FieldError messages={state?.errors?.title} />
         </div>
         <div>
-          <Label>Slug</Label>
+          <Label>Endereço da página</Label>
           <Input
             name="slug"
             value={slug}
@@ -64,24 +66,39 @@ export function BlogPostForm({
           <FieldError messages={state?.errors?.author} />
         </div>
         <div>
-          <Label>Imagem de Capa</Label>
+          <Label>Tema</Label>
+          <Input name="category" defaultValue={post?.category} maxLength={40} list="temas" placeholder="Ex.: Empresa, Manutenção, Novidades" />
+          <datalist id="temas">
+            {["Empresa", "Manutenção", "Novidades", "Máquinas", "Peças"].map((t) => <option key={t} value={t} />)}
+          </datalist>
+          <FieldError messages={state?.errors?.category} />
+        </div>
+        <div>
+          <Label>Data</Label>
+          <Input name="publishedAt" type="date" required defaultValue={(post?.publishedAt ?? new Date()).toISOString().slice(0, 10)} />
+          <p className="mt-1 text-xs text-ink-400">Com uma data futura, a notícia só aparece nesse dia.</p>
+          <FieldError messages={state?.errors?.publishedAt} />
+        </div>
+        <div>
+          <Label>Fotografia principal</Label>
           <ImageUploadField name="coverImageUrl" folder="blog" defaultValue={post?.coverImageUrl} required />
           <FieldError messages={state?.errors?.coverImageUrl} />
         </div>
         <div className="sm:col-span-2">
-          <Label>Resumo</Label>
+          <Label>Entrada (uma ou duas frases por baixo do título)</Label>
           <Textarea name="excerpt" defaultValue={post?.excerpt} required className="min-h-20" />
           <FieldError messages={state?.errors?.excerpt} />
         </div>
         <div className="sm:col-span-2">
-          <Label>Conteúdo</Label>
+          <Label>Texto da notícia</Label>
           <Textarea name="content" defaultValue={post?.content} required className="min-h-64" />
+          <p className="mt-1 text-xs text-ink-400">Linha em branco entre parágrafos. Comece uma linha com “## ” para um subtítulo e com “- ” para uma lista.</p>
           <FieldError messages={state?.errors?.content} />
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <SubmitButton>{post ? "Guardar Alterações" : "Publicar Artigo"}</SubmitButton>
+        <SubmitButton>{post ? "Guardar Alterações" : "Publicar Notícia"}</SubmitButton>
         <Button href="/admin/blog" variant="outline">
           Cancelar
         </Button>

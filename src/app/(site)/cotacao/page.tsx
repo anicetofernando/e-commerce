@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { QuoteForm } from "@/components/quote/quote-form";
+import { getSiteSettings } from "@/lib/data";
+import { itemSlug } from "@/lib/services-content";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { isQuoteType } from "@/lib/quote";
@@ -18,9 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-export default async function QuotePage({ searchParams }: { searchParams: Promise<{ produto?: string; tipo?: string }> }) {
+export default async function QuotePage({ searchParams }: { searchParams: Promise<{ produto?: string; tipo?: string; item?: string }> }) {
   const tr = await getT();
-  const { produto, tipo } = await searchParams;
+  const { produto, tipo, item } = await searchParams;
   const [user, product] = await Promise.all([
     getCurrentUser(),
     produto
@@ -33,6 +35,14 @@ export default async function QuotePage({ searchParams }: { searchParams: Promis
   const upper = tipo?.toUpperCase();
   // From a product the service is "parts"; otherwise the customer picks it.
   const initialType = isQuoteType(upper) ? upper : product ? "VENDA" : null;
+
+  // Machine, transport vehicle or workshop trade the customer clicked on.
+  const { servicesContent } = await getSiteSettings();
+  const pick = <T extends { name: string }>(list: T[]) => list.find((i) => itemSlug(i) === item);
+  const machine = initialType === "ALUGUER" ? pick(servicesContent.machines) : undefined;
+  const transport = initialType === "TRANSPORTE" ? pick(servicesContent.transport) : undefined;
+  const trade = initialType === "REPARACAO" ? pick(servicesContent.trades) : undefined;
+  const chosen = machine ?? transport ?? trade;
 
   // Signed in: start from the account's details and its default address
   // (or the last quote's), all editable for this request.
@@ -54,6 +64,16 @@ export default async function QuotePage({ searchParams }: { searchParams: Promis
       <Container className="max-w-3xl py-10">
         <QuoteForm
           initialType={initialType}
+          chosen={
+            chosen
+              ? {
+                  name: chosen.name,
+                  note: "capacity" in chosen ? chosen.capacity : "",
+                  image: "image" in chosen ? chosen.image || null : null,
+                  equipment: Boolean(machine),
+                }
+              : null
+          }
           signedIn={Boolean(user)}
           photosEnabled={uploadsAvailable()}
           product={product ? { slug: product.slug, name: product.name, image: product.images[0]?.url ?? null } : null}

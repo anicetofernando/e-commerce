@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { NewsCard } from "@/components/blog/news-card";
 import { getBlogPosts } from "@/lib/data";
-import { formatDate } from "@/lib/utils";
 import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,33 +13,24 @@ export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
   const tr = await getT();
-  const posts = await getBlogPosts();
+  const [lead, ...others] = await getBlogPosts();
 
   return (
     <div>
-      <PageHeader title={tr("Notícias")} intro={tr("Dicas de manutenção e guias de compatibilidade para equipamento pesado.")} />
+      <PageHeader title={tr("Notícias")} intro={tr("Novidades da empresa e conselhos da nossa oficina.")} />
 
-      <Container className="py-14">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <Link
-              key={post.id}
-              href={`/blog/${post.slug}`}
-              className="group overflow-hidden rounded-lg border border-ink-100 bg-white transition-shadow hover:shadow-lg hover:shadow-ink-900/5"
-            >
-              <div className="relative aspect-video bg-ink-50">
-                <Image src={post.coverImageUrl} alt={tr(post.title)} fill sizes="360px" className="object-contain p-8" />
-              </div>
-              <div className="p-5">
-                <p className="text-xs text-ink-400">{formatDate(post.publishedAt)} · {post.author}</p>
-                <h2 className="mt-1.5 line-clamp-2 text-base font-bold text-ink-900 group-hover:text-brand-600">
-                  {tr(post.title)}
-                </h2>
-                <p className="mt-2 line-clamp-3 text-sm text-ink-500">{post.excerpt}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+      <Container className="py-10 sm:py-12">
+        {lead ? <NewsCard post={lead} lead /> : <p className="text-ink-600">{tr("Ainda não há notícias publicadas.")}</p>}
+        {others.length > 0 && (
+          <section className="mt-12 border-t border-ink-200 pt-8">
+            <h2 className="text-xl font-bold text-ink-900">{tr("Mais notícias")}</h2>
+            <div className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((post) => (
+                <NewsCard key={post.id} post={post} />
+              ))}
+            </div>
+          </section>
+        )}
       </Container>
     </div>
   );

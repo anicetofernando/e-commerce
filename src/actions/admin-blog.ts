@@ -18,6 +18,8 @@ export async function createBlogPost(_prevState: AuthFormState, formData: FormDa
     content: formData.get("content"),
     coverImageUrl: formData.get("coverImageUrl"),
     author: formData.get("author"),
+    category: formData.get("category") ?? "",
+    publishedAt: formData.get("publishedAt"),
   });
   if (!validated.success) {
     return { errors: validated.error.flatten().fieldErrors };
@@ -25,7 +27,7 @@ export async function createBlogPost(_prevState: AuthFormState, formData: FormDa
 
   const existing = await prisma.blogPost.findUnique({ where: { slug: validated.data.slug } });
   if (existing) {
-    return { errors: { slug: ["Já existe um artigo com este slug."] } };
+    return { errors: { slug: ["Já existe uma notícia com este endereço."] } };
   }
 
   const post = await prisma.blogPost.create({ data: validated.data });
@@ -45,6 +47,8 @@ export async function updateBlogPost(id: string, _prevState: AuthFormState, form
     content: formData.get("content"),
     coverImageUrl: formData.get("coverImageUrl"),
     author: formData.get("author"),
+    category: formData.get("category") ?? "",
+    publishedAt: formData.get("publishedAt"),
   });
   if (!validated.success) {
     return { errors: validated.error.flatten().fieldErrors };
@@ -52,7 +56,7 @@ export async function updateBlogPost(id: string, _prevState: AuthFormState, form
 
   const existing = await prisma.blogPost.findFirst({ where: { slug: validated.data.slug, id: { not: id } } });
   if (existing) {
-    return { errors: { slug: ["Já existe um artigo com este slug."] } };
+    return { errors: { slug: ["Já existe uma notícia com este endereço."] } };
   }
 
   await prisma.blogPost.update({ where: { id }, data: validated.data });
@@ -61,7 +65,7 @@ export async function updateBlogPost(id: string, _prevState: AuthFormState, form
   revalidatePath(`/admin/blog/${id}`);
   revalidatePath("/blog");
   revalidatePath(`/blog/${validated.data.slug}`);
-  return { message: "Artigo atualizado com sucesso." };
+  return { message: "Notícia guardada." };
 }
 
 export async function deleteBlogPost(id: string) {

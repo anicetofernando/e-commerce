@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FocusEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Truck, ShieldCheck, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,14 +23,14 @@ const INTERVAL_MS = 6500;
 
 function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: number }) {
   return (
-    <div className="pointer-events-none relative flex h-[380px] w-[520px] shrink-0 items-center justify-center">
+    <div className="pointer-events-none relative flex h-[210px] w-full shrink-0 items-center justify-center sm:h-[300px] lg:h-[380px] lg:w-[520px]">
       {slides.map((s, i) => (
         <Image
           key={s.id}
           src={s.photoUrl}
           alt={s.photoAlt}
           fill
-          sizes="520px"
+          sizes="(min-width:1024px) 520px, 100vw"
           className={cn(
             "object-contain transition-all duration-1000 ease-out",
             s.photoCompact && "scale-90",
@@ -103,15 +103,21 @@ function HeroArrowNav({ slideCount, setActive }: { slideCount: number; setActive
 export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badges: string[] }) {
   const tr = useT();
   const [active, setActive] = useState(0);
+  // Only the controls hold the slides: the hero fills the screen, so stopping
+  // for a pointer anywhere over it meant they never moved.
   const [paused, setPaused] = useState(false);
 
+  // Starts counting again on every change, so a slide just picked stays its full time.
   useEffect(() => {
     if (paused || slides.length <= 1) return;
-    const id = setInterval(() => {
-      setActive((i) => (i + 1) % slides.length);
-    }, INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [paused, slides.length]);
+    const id = setTimeout(() => setActive((i) => (i + 1) % slides.length), INTERVAL_MS);
+    return () => clearTimeout(id);
+  }, [paused, active, slides.length]);
+
+  const hold = {
+    onFocus: (e: FocusEvent) => e.target.matches(":focus-visible") && setPaused(true),
+    onBlur: () => setPaused(false),
+  };
 
   if (slides.length === 0) return null;
 
@@ -120,12 +126,11 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
   return (
     <div
       className="relative overflow-hidden bg-gradient-to-b from-white to-ink-50 pt-8 pb-8"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      {...hold}
     >
       <HeroArrowNav slideCount={slides.length} setActive={setActive} />
 
-      <div className="container-page relative flex items-start justify-between gap-8">
+      <div className="container-page relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div key={slide.id} className="max-w-xl">
           <h1 className="hero-rise text-2xl leading-tight font-black text-ink-900 sm:text-3xl lg:text-4xl">
             {tr(slide.headlineMain)} <span className="text-brand-600">{tr(slide.headlineHighlight)}</span>
@@ -155,9 +160,9 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
           <SlideDots slides={slides} active={active} setActive={setActive} className="mt-10 lg:hidden" />
         </div>
 
-        <div className="hidden shrink-0 flex-col items-center lg:flex">
+        <div className="order-first flex shrink-0 flex-col items-center lg:order-none">
           <HeroPhotoStack slides={slides} active={active} />
-          <SlideDots slides={slides} active={active} setActive={setActive} className="mt-2" />
+          <SlideDots slides={slides} active={active} setActive={setActive} className="mt-2 hidden lg:flex" />
         </div>
       </div>
     </div>

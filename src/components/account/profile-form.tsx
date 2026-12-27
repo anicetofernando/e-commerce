@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { useActionState } from "react";
 import { updateProfile } from "@/actions/account";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
@@ -18,6 +19,7 @@ export function ProfileForm({
   company?: string | null;
   taxId?: string | null;
 }) {
+  const tr = useT();
   const [state, action] = useActionState(updateProfile, undefined);
 
   return (
@@ -29,29 +31,29 @@ export function ProfileForm({
       )}
 
       <div>
-        <Label htmlFor="name">Nome Completo</Label>
+        <Label htmlFor="name">{tr("Nome Completo")}</Label>
         <Input id="name" name="name" defaultValue={name} required />
         <FieldError messages={state?.errors?.name} />
       </div>
       <div>
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{tr("Email")}</Label>
         <Input id="email" defaultValue={email} disabled />
       </div>
       <div>
-        <Label htmlFor="phone">Telefone</Label>
+        <Label htmlFor="phone">{tr("Telefone")}</Label>
         <Input id="phone" name="phone" defaultValue={phone ?? ""} />
       </div>
       <div>
-        <Label htmlFor="company">Empresa</Label>
+        <Label htmlFor="company">{tr("Empresa")}</Label>
         <Input id="company" name="company" defaultValue={company ?? ""} />
       </div>
       <div>
-        <Label htmlFor="taxId">NUIT</Label>
+        <Label htmlFor="taxId">{tr("NUIT")}</Label>
         <Input id="taxId" name="taxId" defaultValue={taxId ?? ""} />
       </div>
 
       <div className="sm:col-span-2">
-        <SubmitButton>Guardar Alterações</SubmitButton>
+        <SubmitButton>{tr("Guardar Alterações")}</SubmitButton>
       </div>
     </form>
   );

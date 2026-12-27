@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { useActionState, useState, useTransition } from "react";
 import { Camera, Loader2, Send, X } from "lucide-react";
 import type { ThreadFormState } from "@/actions/quote-thread";
@@ -20,6 +21,7 @@ export function MessageComposer({
   placeholder: string;
   photosEnabled: boolean;
 }) {
+  const tr = useT();
   const [state, dispatch] = useActionState(action, undefined);
   const [isPending, startTransition] = useTransition();
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -78,7 +80,7 @@ export function MessageComposer({
                 type="button"
                 onClick={() => setPhotos((prev) => prev.filter((x) => x.id !== p.id))}
                 className="absolute top-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink-900/70 text-white"
-                aria-label="Remover foto"
+                aria-label={tr("Remover foto")}
               >
                 <X size={12} />
               </button>
@@ -91,7 +93,7 @@ export function MessageComposer({
         {photosEnabled && photos.length < MAX_PHOTOS ? (
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-ink-600 hover:text-brand-600">
             {preparing ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
-            Anexar foto
+            {tr("Anexar foto")}
             <input
               type="file"
               name="photoPicker"
@@ -109,7 +111,7 @@ export function MessageComposer({
         )}
         <Button type="submit" size="sm" disabled={isPending || preparing}>
           {isPending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-          Enviar mensagem
+          {tr("Enviar mensagem")}
         </Button>
       </div>
     </form>

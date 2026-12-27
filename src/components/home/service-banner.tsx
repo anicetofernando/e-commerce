@@ -48,12 +48,12 @@ export async function ServiceBanner({ id, service, hero = false }: { id: Service
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href={`/cotacao?tipo=${id}`} size="lg">{tr(service.button)}</Button>
             <Button
-              href={hero ? "/contacto" : `/servicos/${id}`}
+              href={hero ? "#lista" : `/servicos/${id}`}
               size="lg"
               variant="outline"
               className="border-white/50 bg-transparent text-white hover:border-white hover:text-white"
             >
-              {hero ? tr("Falar connosco") : tr("Saber mais")}
+              {hero ? tr("Ver a lista") : tr("Saber mais")}
             </Button>
           </div>
         </div>

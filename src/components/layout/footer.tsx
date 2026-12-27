@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/layout/logo";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/layout/social-icons";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { CookieSettingsLink } from "@/components/consent/cookie-notice";
 import { getT } from "@/lib/i18n/server";
 
 const COMPANY_LINKS = [
@@ -111,6 +112,7 @@ export async function Footer() {
         <p className="flex flex-wrap gap-x-5 gap-y-2 sm:pr-16 xl:pr-0">
           <Link href="/termos-condicoes" className="hover:text-brand-600">{tr("Termos e Condições")}</Link>
           <Link href="/politica-privacidade" className="hover:text-brand-600">{tr("Política de Privacidade")}</Link>
+          <CookieSettingsLink className="hover:text-brand-600" />
         </p>
       </Container>
     </footer>

@@ -37,7 +37,7 @@ const TEXT = {
 
 /** Turns site paths in an answer into links. Everything else stays plain text. */
 function withLinks(text: string, onOpen: () => void): ReactNode[] {
-  return text.split(/((?<![\w/.:])\/(?:cotacao|contacto|loja|marcas|servicos|sobre|faq|produto|termos-condicoes|politica-privacidade|entrar|recuperar-senha)(?:[\w/?=&-]*\w)?)/g).map((part, i) =>
+  return text.split(/((?<![\w/.:])\/(?:cotacao|contacto|loja|marcas|servicos|sobre|blog|conta|faq|produto|termos-condicoes|politica-privacidade|entrar|recuperar-senha)(?:[\w/?=&-]*\w)?)/g).map((part, i) =>
     i % 2 === 1 ? (
       <Link key={i} href={part} onClick={onOpen} className="font-semibold text-brand-700 underline">
         {part.split("?")[0]}
@@ -113,9 +113,9 @@ export function Assistant({ phone }: { phone: string }) {
           role="dialog"
           aria-label={t.title}
           onKeyDown={(e) => e.key === "Escape" && close()}
-          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex h-[min(560px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px]"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex h-[min(420px,calc(100dvh-13.5rem))] min-h-64 flex-col overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[340px]"
         >
-          <header className="flex items-center gap-3 bg-ink-950 px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-ink-950 px-4 py-2 text-white">
             <Headset size={22} />
             <h2 className="flex-1 font-bold">{t.title}</h2>
             <button type="button" onClick={close} aria-label={t.close} className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10">
@@ -158,7 +158,7 @@ export function Assistant({ phone }: { phone: string }) {
                     void ask();
                   }
                 }}
-                rows={2}
+                rows={1}
                 maxLength={MAX_QUESTION}
                 aria-label={t.placeholder}
                 placeholder={t.placeholder}
@@ -173,7 +173,7 @@ export function Assistant({ phone }: { phone: string }) {
                 <SendHorizontal size={18} />
               </button>
             </div>
-            <p className="mt-2 text-xs text-ink-500">{t.note}</p>
+            <p className="mt-1.5 text-[11px] leading-snug text-ink-500">{t.note}</p>
           </form>
         </section>
       )}

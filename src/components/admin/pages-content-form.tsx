@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { Textarea, Label, FormAlert } from "@/components/ui/field";
+import { Select, Textarea, Label, FormAlert } from "@/components/ui/field";
 import { RepeatableList } from "@/components/admin/repeatable-list";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ContentField as Field, ContentSection as Section, ImagePicker } from "@/components/admin/content-fields";
+import { ICON_LABELS } from "@/lib/content-icons";
 import { savePagesContent } from "@/actions/admin-pages";
 import {
   DEFAULT_PAGES_CONTENT,
@@ -43,6 +44,12 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
           {D.about.values.map((d, i) => (
             <fieldset key={i} className="space-y-2 rounded-lg border border-ink-100 bg-ink-50/50 p-4">
               <legend className="px-1 text-sm font-bold text-ink-700">Valor {i + 1}</legend>
+              <div>
+                <Label htmlFor={`about_value_${i}_icon`}>Ícone</Label>
+                <Select id={`about_value_${i}_icon`} name={`about_value_${i}_icon`} defaultValue={content.about.values[i].icon}>
+                  {Object.entries(ICON_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </Select>
+              </div>
               <Field label="Título" name={`about_value_${i}_title`} value={content.about.values[i].title} placeholder={d.title} max={L.title} />
               <Field label="Texto" name={`about_value_${i}_text`} value={content.about.values[i].text} placeholder={d.text} max={L.text} long />
             </fieldset>
@@ -50,7 +57,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
         </div>
       </Section>
 
-      <Section title="Serviços" hint="Troque uma foto de cada vez e guarde.">
+      <Section title="Serviços" hint="Títulos, textos e fotos do topo. As máquinas, o transporte, os serviços da oficina e as fotos das peças editam-se em Serviços e Máquinas.">
         <Field label="Título da página" name="services_title" value={content.services.title} placeholder={D.services.title} max={L.title} />
         <Field label="Texto de abertura" name="services_intro" value={content.services.intro} placeholder={D.services.intro} max={L.text} long />
         <div className="space-y-4">
@@ -65,18 +72,11 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
                 {key === "manutencao" && s.banner === d.banner && (
                   <p className="text-xs text-ink-500">Com a foto original, a faixa mostra o vídeo da reparação. Se trocar a foto, passa a mostrar a foto.</p>
                 )}
-                {d.photos.map((p, i) => (
-                  <ImagePicker key={p} name={`svc_${key}_photo${i}`} current={s.photos[i]} original={p} label={`Foto ${i + 1} da página do serviço`} />
-                ))}
                 <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
                   <Field label="Título" name={`svc_${key}_title`} value={s.title} placeholder={d.title} max={L.title} />
                   <Field label="Texto do botão" name={`svc_${key}_button`} value={s.button} placeholder={d.button} max={L.short} />
                 </div>
                 <Field label="Descrição" name={`svc_${key}_description`} value={s.description} placeholder={d.description} max={L.text} long />
-                <div>
-                  <Label>Lista na página do serviço (uma linha por item)</Label>
-                  <Textarea name={`svc_${key}_details`} defaultValue={s.details.join("\n")} placeholder={d.details.join("\n")} />
-                </div>
                 <Field label="Descrição da imagem (para quem não vê a imagem e para o Google)" name={`svc_${key}_imageAlt`} value={s.imageAlt} placeholder={d.imageAlt} max={L.title} />
               </fieldset>
             );

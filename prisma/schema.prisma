@@ -59,6 +59,7 @@ model User {
   reviews   Review[]
   wishlist  WishlistItem[]
   quotes    QuoteRequest[]
+  chat      CustomerMessage[]
 }
 
 model Address {
@@ -378,6 +379,8 @@ model BlogPost {
   content       String
   coverImageUrl String
   author        String
+  /// Label over the headline: "Manutenção", "Empresa"…
+  category      String   @default("")
   publishedAt   DateTime @default(now())
 }
 
@@ -454,6 +457,11 @@ model SiteSettings {
   // Texts of the Sobre Nós, Serviços and FAQ pages (admin/paginas); see
   // src/lib/pages-content.ts for the defaults.
   pagesContent    Json     @default("{}")
+  // Machines for rent, transport equipment, workshop trades and photos of
+  // parts (admin/servicos); see src/lib/services-content.ts.
+  servicesContent Json     @default("{}")
+  // Year the company started; 0 while unknown. Gives the years of experience.
+  foundedYear     Int      @default(0)
   updatedAt       DateTime @updatedAt
 }
 
@@ -575,4 +583,29 @@ model QuoteMessage {
   createdAt      DateTime           @default(now())
 
   @@index([quoteRequestId, createdAt])
+}
+
+/// General conversation between a customer and the company, one per account
+/// (messages about a quote stay with the quote, in QuoteMessage).
+model CustomerMessage {
+  id         String             @id @default(cuid())
+  userId     String
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  author     QuoteMessageAuthor
+  authorName String
+  body       String
+  images     String[]           @default([])
+  /// Opened by the other side.
+  isRead     Boolean            @default(false)
+  createdAt  DateTime           @default(now())
+
+  @@index([userId, createdAt])
+  @@index([author, isRead])
+}
+
+/// How many visitors who accepted optional cookies came from each province.
+/// Only the total is kept: nothing that identifies the visitor.
+model VisitorProvince {
+  province Province @id
+  visits   Int      @default(0)
 }

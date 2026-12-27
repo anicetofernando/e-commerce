@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { useActionState, useRef, useEffect } from "react";
 import { addAddress } from "@/actions/account";
 import { Input, Label, Select, FieldError, FormAlert } from "@/components/ui/field";
@@ -7,6 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { PROVINCE_OPTIONS } from "@/lib/constants";
 
 export function AddressForm() {
+  const tr = useT();
   const [state, action] = useActionState(addAddress, undefined);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -23,24 +25,24 @@ export function AddressForm() {
       )}
 
       <div>
-        <Label htmlFor="label">Nome do Endereço</Label>
-        <Input id="label" name="label" placeholder="Ex: Escritório, Armazém..." required />
+        <Label htmlFor="label">{tr("Nome do Endereço")}</Label>
+        <Input id="label" name="label" placeholder={tr("Ex: Escritório, Armazém...")} required />
         <FieldError messages={state?.errors?.label} />
       </div>
       <div>
-        <Label htmlFor="recipientName">Nome do Destinatário</Label>
+        <Label htmlFor="recipientName">{tr("Nome do Destinatário")}</Label>
         <Input id="recipientName" name="recipientName" required />
         <FieldError messages={state?.errors?.recipientName} />
       </div>
       <div>
-        <Label htmlFor="phone">Telefone</Label>
+        <Label htmlFor="phone">{tr("Telefone")}</Label>
         <Input id="phone" name="phone" required />
         <FieldError messages={state?.errors?.phone} />
       </div>
       <div>
-        <Label htmlFor="province">Província</Label>
+        <Label htmlFor="province">{tr("Província")}</Label>
         <Select id="province" name="province" required defaultValue="">
-          <option value="" disabled>Selecione</option>
+          <option value="" disabled>{tr("Selecione")}</option>
           {PROVINCE_OPTIONS.map((p) => (
             <option key={p.value} value={p.value}>{p.label}</option>
           ))}
@@ -48,31 +50,31 @@ export function AddressForm() {
         <FieldError messages={state?.errors?.province} />
       </div>
       <div>
-        <Label htmlFor="city">Cidade / Distrito</Label>
+        <Label htmlFor="city">{tr("Cidade / Distrito")}</Label>
         <Input id="city" name="city" required />
         <FieldError messages={state?.errors?.city} />
       </div>
       <div>
-        <Label htmlFor="neighborhood">Bairro</Label>
+        <Label htmlFor="neighborhood">{tr("Bairro")}</Label>
         <Input id="neighborhood" name="neighborhood" required />
         <FieldError messages={state?.errors?.neighborhood} />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor="street">Rua / Avenida e Número</Label>
+        <Label htmlFor="street">{tr("Rua / Avenida e Número")}</Label>
         <Input id="street" name="street" required />
         <FieldError messages={state?.errors?.street} />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor="reference">Ponto de Referência (opcional)</Label>
+        <Label htmlFor="reference">{tr("Ponto de Referência (opcional)")}</Label>
         <Input id="reference" name="reference" />
       </div>
       <label className="flex items-center gap-2 text-sm text-ink-600 sm:col-span-2">
         <input type="checkbox" name="isDefault" className="accent-brand-600" />
-        Definir como endereço principal
+        {tr("Definir como endereço principal")}
       </label>
 
       <div className="sm:col-span-2">
-        <SubmitButton>Guardar Endereço</SubmitButton>
+        <SubmitButton>{tr("Guardar Endereço")}</SubmitButton>
       </div>
     </form>
   );
