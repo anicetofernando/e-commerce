@@ -20,10 +20,13 @@ export function FiltersSidebar({
   categories,
   brands,
   current,
+  hidePrices = false,
 }: {
   categories: CategoryNavData[];
   brands: { id: string; name: string; slug: string }[];
   current: CatalogSearchParams;
+  /** Quote-only mode: no filtering or sorting by a price the customer cannot see. */
+  hidePrices?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const submitNow = () => formRef.current?.requestSubmit();
@@ -83,14 +86,16 @@ export function FiltersSidebar({
         </Select>
       </div>
 
-      <div className="border-t border-ink-100 pt-5">
-        <h3 className="mb-3 text-sm font-bold text-ink-900">Preço (MZN)</h3>
-        <div className="flex items-center gap-2">
-          <Input type="number" name="preco_min" placeholder="Mín." defaultValue={current.preco_min} min={0} onBlur={submitNow} />
-          <span className="text-ink-400">—</span>
-          <Input type="number" name="preco_max" placeholder="Máx." defaultValue={current.preco_max} min={0} onBlur={submitNow} />
+      {!hidePrices && (
+        <div className="border-t border-ink-100 pt-5">
+          <h3 className="mb-3 text-sm font-bold text-ink-900">Preço (MZN)</h3>
+          <div className="flex items-center gap-2">
+            <Input type="number" name="preco_min" placeholder="Mín." defaultValue={current.preco_min} min={0} onBlur={submitNow} />
+            <span className="text-ink-400">—</span>
+            <Input type="number" name="preco_max" placeholder="Máx." defaultValue={current.preco_max} min={0} onBlur={submitNow} />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="border-t border-ink-100 pt-5">
         <h3 className="mb-3 text-sm font-bold text-ink-900">Condição</h3>
@@ -107,8 +112,12 @@ export function FiltersSidebar({
         <Select id="ordenar" name="ordenar" defaultValue={current.ordenar ?? "relevancia"} onChange={submitNow}>
           <option value="relevancia">Relevância</option>
           <option value="recentes">Mais Recentes</option>
-          <option value="preco-asc">Preço: Menor para Maior</option>
-          <option value="preco-desc">Preço: Maior para Menor</option>
+          {!hidePrices && (
+            <>
+              <option value="preco-asc">Preço: Menor para Maior</option>
+              <option value="preco-desc">Preço: Maior para Menor</option>
+            </>
+          )}
           <option value="avaliacao">Melhor Avaliação</option>
         </Select>
       </div>

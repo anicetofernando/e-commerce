@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 import { Pagination } from "@/components/ui/pagination";
 import { ProductGrid } from "@/components/product/product-grid";
 import { FiltersSidebar, type CatalogSearchParams } from "@/components/catalog/filters-sidebar";
-import { searchProducts, getCategories, getBrandsWithModels, type ProductFilters } from "@/lib/data";
+import { searchProducts, getCategories, getBrandsWithModels, getSiteSettings, type ProductFilters } from "@/lib/data";
 import { EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Loja" };
@@ -26,7 +26,17 @@ export default async function LojaPage({
 }: {
   searchParams: Promise<CatalogSearchParams & { pagina?: string }>;
 }) {
-  const sp = await searchParams;
+  const { quoteOnlyMode } = await getSiteSettings();
+  let sp = await searchParams;
+  // Prices are hidden in quote-only mode, so old links must not filter or sort by them either.
+  if (quoteOnlyMode) {
+    sp = {
+      ...sp,
+      preco_min: undefined,
+      preco_max: undefined,
+      ordenar: sp.ordenar?.startsWith("preco-") ? undefined : sp.ordenar,
+    };
+  }
 
   const filters: ProductFilters = {
     q: sp.q,
@@ -108,7 +118,7 @@ export default async function LojaPage({
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block">
-          <FiltersSidebar categories={categories} brands={brands} current={sp} />
+          <FiltersSidebar categories={categories} brands={brands} current={sp} hidePrices={quoteOnlyMode} />
         </aside>
 
         <details className="mb-2 rounded-lg border border-ink-100 lg:hidden">
@@ -116,7 +126,7 @@ export default async function LojaPage({
             <SlidersHorizontal size={16} /> Filtros e Ordenação
           </summary>
           <div className="border-t border-ink-100 p-4">
-            <FiltersSidebar categories={categories} brands={brands} current={sp} />
+            <FiltersSidebar categories={categories} brands={brands} current={sp} hidePrices={quoteOnlyMode} />
           </div>
         </details>
 

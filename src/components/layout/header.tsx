@@ -41,7 +41,9 @@ export async function Header() {
           >
             <MessageCircle size={13} /> WhatsApp
           </a>
-          <Link href="/conta/pedidos" className="hover:text-brand-700">Rastrear Encomenda</Link>
+          {!settings.quoteOnlyMode && (
+            <Link href="/conta/pedidos" className="hover:text-brand-700">Rastrear Encomenda</Link>
+          )}
         </div>
       </Container>
     </div>

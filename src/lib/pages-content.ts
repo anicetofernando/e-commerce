@@ -125,9 +125,9 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
           'Cada peça no nosso catálogo indica a marca e o(s) modelo(s) de máquina compatíveis, além do número OEM e referências cruzadas. Também pode usar o localizador "Encontrar por Máquina" para filtrar peças pela marca e modelo do seu equipamento. Em caso de dúvida, contacte a nossa equipa técnica com o número de série da máquina.',
       },
       {
-        question: "Quais são os métodos de pagamento disponíveis?",
+        question: "Como sei o preço e como faço o pagamento?",
         answer:
-          "Aceitamos transferência bancária, M-Pesa, e-Mola, numerário na entrega (sujeito a confirmação e disponibilidade na sua zona) e cartão internacional de débito/crédito, processado de imediato online. Para os restantes métodos, após finalizar a encomenda, a nossa equipa entra em contacto para confirmar os detalhes do pagamento.",
+          "Peça uma cotação com a peça ou o número OEM. A nossa equipa responde com o preço, o prazo e as formas de pagamento disponíveis, e o pagamento combina-se depois de aceitar a cotação.",
       },
       {
         question: "Para onde fazem entregas e quanto tempo demora?",
