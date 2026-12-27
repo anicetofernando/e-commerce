@@ -4,6 +4,7 @@ import { CategoryGrid } from "@/components/home/category-grid";
 import { PromoBanners } from "@/components/home/promo-banners";
 import { BrandsStrip } from "@/components/home/brands-strip";
 import { ClientsMarquee } from "@/components/home/clients-marquee";
+import { ContactSection } from "@/components/home/contact-section";
 import { CtaBand } from "@/components/home/cta-band";
 import { ServiceBanner } from "@/components/home/service-banner";
 import { ProductTabs } from "@/components/home/product-tabs";
@@ -60,6 +61,7 @@ export default async function Home() {
       </section>
     ),
     manutencao: <ServiceBanner id="manutencao" service={services.manutencao} />,
+    contactos: <ContactSection />,
     promocoes: <PromoBanners />,
     clientes: <ClientsMarquee />,
     testemunhos: <TestimonialsSection content={settings.homeContent} />,

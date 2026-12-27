@@ -56,3 +56,23 @@ export async function deleteSession() {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
 }
+
+type SignInAttempt = { state: string; nonce: string; verifier: string; next: string | null };
+
+/** A Google sign-in in progress, signed so that it cannot be made up. */
+export async function signAttempt(attempt: SignInAttempt, seconds: number) {
+  return new SignJWT(attempt)
+    .setProtectedHeader({ alg: "HS256" })
+    .setAudience("google-sign-in")
+    .setExpirationTime(`${seconds}s`)
+    .sign(encodedKey);
+}
+
+export async function readAttempt(token: string | undefined): Promise<SignInAttempt | null> {
+  try {
+    const { payload } = await jwtVerify(token ?? "", encodedKey, { algorithms: ["HS256"], audience: "google-sign-in" });
+    return payload as unknown as SignInAttempt;
+  } catch {
+    return null;
+  }
+}

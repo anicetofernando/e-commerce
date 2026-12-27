@@ -26,8 +26,8 @@ export default async function ServicosPage() {
           const service = services.items[id];
           return (
             <section key={id} id={id} className="grid scroll-mt-32 items-center gap-6 py-10 sm:py-12 md:grid-cols-2 md:gap-12">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-ink-900">
-                <Image src={service.image} alt={tr(service.imageAlt)} fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover" />
+              <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-white">
+                <Image src={service.image} alt={tr(service.imageAlt)} fill sizes="(max-width: 768px) 100vw, 540px" className="object-contain" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{tr(service.title)}</h2>

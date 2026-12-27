@@ -36,6 +36,7 @@ export function MainNav({
   const tr = useT();
   const [open, setOpen] = useState<MenuKey>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoveredAt = useRef(0);
   const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
 
@@ -64,9 +65,13 @@ export function MainNav({
   const trigger = (key: Exclude<MenuKey, null>, label: string) => (
     <button
       type="button"
-      onMouseEnter={() => enter(key)}
+      onMouseEnter={(e) => {
+        hoveredAt.current = e.timeStamp;
+        enter(key);
+      }}
       onMouseLeave={leave}
-      onClick={() => setOpen((v) => (v === key ? null : key))}
+      // The pointer arriving has just opened the menu: the click that follows must not close it.
+      onClick={(e) => setOpen((v) => (v === key && e.timeStamp - hoveredAt.current > 600 ? null : key))}
       aria-expanded={open === key}
       className={cn(
         "relative flex h-full items-center gap-1 px-3.5 text-white/90 transition-colors hover:text-white",
@@ -131,8 +136,8 @@ export function MainNav({
         <div className="grid grid-cols-4 gap-4">
           {activities.map((a) => (
             <Link key={a.key} href={a.href} onClick={() => setOpen(null)} className="group">
-              <div className="relative h-28 overflow-hidden rounded-md bg-ink-900">
-                <Image src={a.image} alt="" fill sizes="280px" className="object-cover" />
+              <div className="relative h-28 overflow-hidden rounded-md bg-white">
+                <Image src={a.image} alt="" fill sizes="280px" className="object-contain" />
               </div>
               <p className="mt-2.5 font-bold text-ink-900 group-hover:text-brand-600">{tr(a.title)}</p>
               <p className="mt-0.5 text-xs leading-relaxed font-normal text-ink-500">{tr(a.description)}</p>

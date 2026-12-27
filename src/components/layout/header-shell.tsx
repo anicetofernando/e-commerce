@@ -3,33 +3,32 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Sticky header that folds away its top bar and gains a shadow once the page scrolls. */
+/**
+ * The top bar scrolls away with the page and the rest of the header sticks.
+ * Nothing here may change height on scroll: that moves the page, which fires
+ * another scroll, and the header ends up flickering open and closed.
+ */
 export function HeaderShell({ topBar, children }: { topBar: ReactNode; children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 bg-white transition-shadow duration-300",
-        scrolled ? "shadow-lg shadow-ink-900/10" : "shadow-sm",
-      )}
-    >
-      <div
+    <>
+      <div className="hidden lg:block">{topBar}</div>
+      <header
         className={cn(
-          "hidden overflow-hidden transition-[max-height,opacity] duration-300 lg:block",
-          scrolled ? "max-h-0 opacity-0" : "max-h-10 opacity-100",
+          "sticky top-0 z-40 bg-white transition-shadow duration-300",
+          scrolled ? "shadow-lg shadow-ink-900/10" : "shadow-sm",
         )}
       >
-        {topBar}
-      </div>
-      {children}
-    </header>
+        {children}
+      </header>
+    </>
   );
 }

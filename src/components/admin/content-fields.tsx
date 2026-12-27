@@ -54,7 +54,7 @@ export function ImagePicker({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-ink-900">
+      <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md border border-ink-100 bg-white">
         <Image src={current} alt="" fill sizes="96px" className="object-cover" />
       </div>
       <div className="min-w-0 flex-1 text-xs">

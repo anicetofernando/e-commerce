@@ -6,11 +6,9 @@ import { getT } from "@/lib/i18n/server";
 export async function BrandsStrip({ brands }: { brands: { id: string; name: string; slug: string }[] }) {
   const tr = await getT();
   return (
-    <section className="bg-ink-50/60 py-14 sm:py-16">
+    <section aria-label={tr("Marcas")} className="bg-ink-50/60 pt-2 pb-10 sm:pb-12">
       <Container>
-        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{tr("Marcas")}</h2>
-
-        <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-100 bg-ink-100 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-100 bg-ink-100 sm:grid-cols-3 lg:grid-cols-6">
           {brands.map((b) => {
             const logo = BRAND_LOGOS[b.slug];
             return (

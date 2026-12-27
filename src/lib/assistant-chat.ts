@@ -1,17 +1,12 @@
 import { z } from "zod";
 
-/** Limits of the public chat: each question costs money, so conversations are kept short. */
-export const MAX_QUESTION = 800;
-export const MAX_MESSAGES = 21;
+/** Limits of the public chat. */
+export const MAX_QUESTION = 500;
+export const MAX_QUESTIONS = 2;
 
+/** The question, after the one before it (a follow-up only makes sense with it). */
 export const chatSchema = z.object({
-  messages: z
-    .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(4000) }))
-    .min(1)
-    .max(MAX_MESSAGES)
-    // Always customer, assistant, customer… and the customer speaks last.
-    .refine((list) => list.length % 2 === 1 && list.every((m, i) => m.role === (i % 2 === 0 ? "user" : "assistant")))
-    .refine((list) => list.every((m) => m.role === "assistant" || m.text.length <= MAX_QUESTION)),
+  questions: z.array(z.string().trim().min(1).max(MAX_QUESTION)).min(1).max(MAX_QUESTIONS),
 });
 
 /** Counts hits per key in a time window. In memory, so it is per server instance. */

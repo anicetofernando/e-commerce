@@ -93,7 +93,7 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
   if (!user.hasPassword) {
     return {
       message:
-        "Esta conta foi criada num pedido de cotação e ainda não tem palavra-passe. Use «Esqueceu-se da palavra-passe?» para criar uma.",
+        "Esta conta ainda não tem palavra-passe. Entre com o Google, se foi assim que a criou, ou use «Esqueceu-se da palavra-passe?» para criar uma.",
       values,
     };
   }

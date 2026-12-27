@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { ContactDetails } from "@/components/contact/contact-details";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -30,36 +31,7 @@ export default async function ContactPage() {
         <div className="space-y-5">
           <div className="rounded-lg border border-ink-100 bg-white p-6">
             <h2 className="mb-4 text-lg font-bold text-ink-900">{tr(c.infoTitle)}</h2>
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-600" />
-                <span className="text-ink-600">{settings.address}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone size={18} className="shrink-0 text-brand-600" />
-                <a href={`tel:${settings.phonePrimary}`} className="text-ink-600 hover:text-brand-600">
-                  {settings.phonePrimary}
-                </a>
-                {settings.phoneSecondary && (
-                  <>
-                    <span className="text-ink-300">/</span>
-                    <a href={`tel:${settings.phoneSecondary}`} className="text-ink-600 hover:text-brand-600">
-                      {settings.phoneSecondary}
-                    </a>
-                  </>
-                )}
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail size={18} className="shrink-0 text-brand-600" />
-                <a href={`mailto:${settings.email}`} className="text-ink-600 hover:text-brand-600">
-                  {settings.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <Clock size={18} className="mt-0.5 shrink-0 text-brand-600" />
-                <span className="text-ink-600">{tr(settings.hours)}</span>
-              </li>
-            </ul>
+            <ContactDetails />
           </div>
 
           <a

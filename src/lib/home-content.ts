@@ -24,6 +24,7 @@ export const HOME_SECTIONS = {
   aluguer: "Aluguer de Máquinas",
   pecas: "Peças (novas, recondicionadas, usadas)",
   manutencao: "Manutenção e Reparação",
+  contactos: "Contacto (morada, telefone e formulário)",
   promocoes: "Promoções",
   clientes: "Clientes",
   testemunhos: "Testemunhos",
@@ -32,10 +33,15 @@ export const HOME_SECTIONS = {
 export type HomeSectionKey = keyof typeof HOME_SECTIONS;
 export const DEFAULT_SECTION_ORDER = Object.keys(HOME_SECTIONS) as HomeSectionKey[];
 
-/** Saved order without unknown or repeated blocks; a block missing from it goes to the end. */
+/** Saved order without unknown or repeated blocks; a block missing from it goes after its original neighbour. */
 export function readSectionOrder(raw: unknown): HomeSectionKey[] {
   const saved = (Array.isArray(raw) ? raw : []).filter((k): k is HomeSectionKey => DEFAULT_SECTION_ORDER.includes(k));
-  return [...new Set([...saved, ...DEFAULT_SECTION_ORDER])];
+  const order = [...new Set(saved)];
+  DEFAULT_SECTION_ORDER.forEach((key, i) => {
+    if (order.includes(key)) return;
+    order.splice(i === 0 ? 0 : order.indexOf(DEFAULT_SECTION_ORDER[i - 1]) + 1, 0, key);
+  });
+  return order;
 }
 
 export type HomeContent = {

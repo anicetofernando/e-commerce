@@ -4,14 +4,14 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import Link from "next/link";
 import { Headset, SendHorizontal, X } from "lucide-react";
 import { useLang } from "@/components/i18n";
-import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/assistant-chat";
+import { MAX_QUESTION, MAX_QUESTIONS } from "@/lib/assistant-chat";
 
 type Message = { role: "user" | "assistant"; text: string };
 
 const TEXT = {
   pt: {
     title: "Assistente Albimaq",
-    note: "Assistente automático. Pode cometer erros: confirme com a equipa antes de decidir.",
+    note: "Respostas automáticas. Confirme com a equipa antes de decidir.",
     open: "Falar com o assistente",
     close: "Fechar",
     hello: "Olá! Escreva a sua pergunta sobre a Albimaq, as nossas máquinas, peças ou serviços.",
@@ -23,7 +23,7 @@ const TEXT = {
   },
   en: {
     title: "Albimaq Assistant",
-    note: "Automated assistant. It can make mistakes: please confirm with our team before deciding.",
+    note: "Automatic answers. Please confirm with our team before deciding.",
     open: "Talk to the assistant",
     close: "Close",
     hello: "Hello! Type your question about Albimaq, our machines, parts or services.",
@@ -37,10 +37,10 @@ const TEXT = {
 
 /** Turns site paths in an answer into links. Everything else stays plain text. */
 function withLinks(text: string, onOpen: () => void): ReactNode[] {
-  return text.split(/((?<![\w/.:])\/(?:cotacao|contacto|loja|marcas|servicos|sobre|faq|produto|termos-condicoes)(?:[\w/?=&-]*[\w])?)/g).map((part, i) =>
+  return text.split(/((?<![\w/.:])\/(?:cotacao|contacto|loja|marcas|servicos|sobre|faq|produto|termos-condicoes|politica-privacidade|entrar|recuperar-senha)(?:[\w/?=&-]*\w)?)/g).map((part, i) =>
     i % 2 === 1 ? (
       <Link key={i} href={part} onClick={onOpen} className="font-semibold text-brand-700 underline">
-        {part}
+        {part.split("?")[0]}
       </Link>
     ) : (
       part
@@ -73,32 +73,24 @@ export function Assistant({ phone }: { phone: string }) {
     e?.preventDefault();
     const text = question.trim();
     if (!text || busy) return;
-    // Long conversations keep only the latest turns, always starting with the customer.
-    const history = [...messages, { role: "user" as const, text }].slice(-MAX_MESSAGES);
+    const history = [...messages, { role: "user" as const, text }];
     setMessages(history);
     setQuestion("");
     setProblem(null);
     setBusy(true);
 
     let failed: "error" | "limit" | null = null;
-    let answer = "";
     try {
       const res = await fetch("/api/assistente", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ questions: history.filter((m) => m.role === "user").slice(-MAX_QUESTIONS).map((m) => m.text) }),
       });
-      if (!res.ok || !res.body) {
-        failed = res.status === 429 ? "limit" : "error";
+      if (res.ok) {
+        const { answer } = (await res.json()) as { answer: string };
+        setMessages([...history, { role: "assistant", text: answer }]);
       } else {
-        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          answer += value;
-          setMessages([...history, { role: "assistant", text: answer }]);
-        }
-        if (!answer.trim()) failed = "error";
+        failed = res.status === 429 ? "limit" : "error";
       }
     } catch {
       failed = "error";
