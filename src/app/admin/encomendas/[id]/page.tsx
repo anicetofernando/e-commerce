@@ -36,7 +36,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         <div className="space-y-6 lg:col-span-2">
           <div className="rounded-xl border border-ink-100 bg-white p-5">
             <h2 className="mb-4 text-sm font-bold text-ink-900 uppercase">Artigos</h2>
-            <table className="w-full text-left text-sm">
+            <table className="block w-full overflow-x-auto sm:table text-left text-sm">
               <thead>
                 <tr className="border-b border-ink-100 text-xs text-ink-400 uppercase">
                   <th className="pb-2 font-semibold">Produto</th>

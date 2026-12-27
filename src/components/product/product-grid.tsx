@@ -1,11 +1,15 @@
+"use client";
+
 import { ProductCard } from "@/components/product/product-card";
 import type { ProductCardData } from "@/lib/types";
+import { useT } from "@/components/i18n";
 
 export function ProductGrid({ products, columns = 4 }: { products: ProductCardData[]; columns?: 3 | 4 }) {
+  const tr = useT();
   if (products.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-ink-200 py-16 text-center text-sm text-ink-500">
-        Nenhum produto encontrado.
+        {tr("Nenhum produto encontrado.")}
       </div>
     );
   }

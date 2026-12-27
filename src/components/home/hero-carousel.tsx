@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Truck, ShieldCheck, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n";
 
 export type HeroSlideData = {
   id: string;
@@ -62,7 +63,7 @@ function SlideDots({
           key={s.id}
           type="button"
           onClick={() => setActive(() => i)}
-          aria-label={`Ir para o slide ${i + 1}`}
+          aria-label={`Slide ${i + 1}`}
           className={cn(
             "h-2 rounded-full transition-all",
             i === active ? "w-7 bg-brand-600" : "w-2 bg-ink-200 hover:bg-ink-300",
@@ -74,6 +75,7 @@ function SlideDots({
 }
 
 function HeroArrowNav({ slideCount, setActive }: { slideCount: number; setActive: (updater: (i: number) => number) => void }) {
+  const tr = useT();
   if (slideCount <= 1) return null;
 
   return (
@@ -81,16 +83,16 @@ function HeroArrowNav({ slideCount, setActive }: { slideCount: number; setActive
       <button
         type="button"
         onClick={() => setActive((i) => (i - 1 + slideCount) % slideCount)}
-        aria-label="Slide anterior"
-        className="absolute top-1/2 left-2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-600 shadow-sm hover:border-brand-500 hover:text-brand-600 lg:flex"
+        aria-label={tr("Slide anterior")}
+        className="absolute top-1/2 left-2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-600 shadow-sm hover:border-brand-500 hover:text-brand-600 min-[1360px]:flex"
       >
         <ChevronLeft size={18} />
       </button>
       <button
         type="button"
         onClick={() => setActive((i) => (i + 1) % slideCount)}
-        aria-label="Próximo slide"
-        className="absolute top-1/2 right-2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-600 shadow-sm hover:border-brand-500 hover:text-brand-600 lg:flex"
+        aria-label={tr("Próximo slide")}
+        className="absolute top-1/2 right-2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-600 shadow-sm hover:border-brand-500 hover:text-brand-600 min-[1360px]:flex"
       >
         <ChevronRight size={18} />
       </button>
@@ -99,6 +101,7 @@ function HeroArrowNav({ slideCount, setActive }: { slideCount: number; setActive
 }
 
 export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badges: string[] }) {
+  const tr = useT();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -125,27 +128,27 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
       <div className="container-page relative flex items-start justify-between gap-8">
         <div key={slide.id} className="max-w-xl">
           <h1 className="hero-rise text-2xl leading-tight font-black text-ink-900 sm:text-3xl lg:text-4xl">
-            {slide.headlineMain} <span className="text-brand-600">{slide.headlineHighlight}</span>
+            {tr(slide.headlineMain)} <span className="text-brand-600">{tr(slide.headlineHighlight)}</span>
           </h1>
-          <p className="hero-rise mt-4 max-w-md text-base text-ink-600" style={{ ["--d" as string]: "120ms" }}>{slide.description}</p>
+          <p className="hero-rise mt-4 max-w-md text-base text-ink-600" style={{ ["--d" as string]: "120ms" }}>{tr(slide.description)}</p>
           <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ ["--d" as string]: "240ms" }}>
             <Button href={slide.ctaHref} size="lg">
-              {slide.ctaLabel}
+              {tr(slide.ctaLabel)}
             </Button>
             <Button href="/marcas" size="lg" variant="outline">
-              Encontrar por Máquina
+              {tr("Encontrar por Máquina")}
             </Button>
           </div>
 
           <div className="hero-rise mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-600" style={{ ["--d" as string]: "360ms" }}>
             <span className="flex items-center gap-2">
-              <Truck size={17} className="text-brand-600" /> {badges[0]}
+              <Truck size={17} className="text-brand-600" /> {tr(badges[0])}
             </span>
             <span className="flex items-center gap-2">
-              <ShieldCheck size={17} className="text-brand-600" /> {badges[1]}
+              <ShieldCheck size={17} className="text-brand-600" /> {tr(badges[1])}
             </span>
             <span className="flex items-center gap-2">
-              <Headset size={17} className="text-brand-600" /> {badges[2]}
+              <Headset size={17} className="text-brand-600" /> {tr(badges[2])}
             </span>
           </div>
 

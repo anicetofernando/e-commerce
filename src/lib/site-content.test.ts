@@ -53,13 +53,13 @@ describe("readHomeContent", () => {
 
   it("keeps edited texts and refills empty ones", () => {
     const c = readHomeContent({
-      whyTitle: "  Novo título  ",
-      whyText: "",
+      ctaBandTitle: "  Novo título  ",
+      ctaBandText: "",
       activities: { aluguer: { title: "Aluguer", image: "javascript:alert(1)" } },
       testimonials: [{ quote: "Muito bom", name: "Ana", role: "" }, { quote: "", name: "Sem texto" }],
     });
-    expect(c.whyTitle).toBe("Novo título");
-    expect(c.whyText).toBe(DEFAULT_HOME_CONTENT.whyText);
+    expect(c.ctaBandTitle).toBe("Novo título");
+    expect(c.ctaBandText).toBe(DEFAULT_HOME_CONTENT.ctaBandText);
     expect(c.testimonials).toEqual([{ quote: "Muito bom", name: "Ana", role: "" }]);
     expect(c.activities.aluguer.image).toBe(DEFAULT_HOME_CONTENT.activities.aluguer.image);
   });

@@ -28,6 +28,7 @@ import { MAX_QUOTE_IMAGES, QUOTE_FIELDS, QUOTE_TYPES } from "@/lib/quote";
 import type { QuoteType } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 import { resizeImage } from "./resize-image";
+import { useT } from "@/components/i18n";
 
 type Photo = { id: string; blob: Blob; preview: string; name: string };
 type Errors = Partial<Record<string, string[]>>;
@@ -85,6 +86,7 @@ export function QuoteForm({
   signedIn: boolean;
   photosEnabled: boolean;
 }) {
+  const tr = useT();
   const [state, dispatch] = useActionState(submitQuote, undefined);
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
@@ -219,7 +221,7 @@ export function QuoteForm({
                 )}
               >
                 <span className={cn("block text-xs font-semibold", current ? "text-brand-600" : "text-ink-400")}>
-                  Passo {i + 1}
+                  {tr("Passo ")}{i + 1}
                 </span>
                 <span
                   className={cn(
@@ -227,7 +229,7 @@ export function QuoteForm({
                     current ? "text-ink-900" : done ? "text-ink-700" : "text-ink-400",
                   )}
                 >
-                  {label}
+                  {tr(label)}
                 </span>
               </button>
             </li>
@@ -245,7 +247,7 @@ export function QuoteForm({
             )}
           </div>
           <div className="text-sm">
-            <p className="text-xs text-ink-500">Pedido de cotação para</p>
+            <p className="text-xs text-ink-500">{tr("Pedido de cotação para")}</p>
             <p className="font-semibold text-ink-900">{product.name}</p>
           </div>
         </div>
@@ -260,8 +262,8 @@ export function QuoteForm({
 
         {/* Step 1: service */}
         <section className={cn(step !== 0 && "hidden")}>
-          <h2 className="text-xl font-bold text-ink-900">O que precisa?</h2>
-          <p className="mb-5 text-sm text-ink-500">Escolha o serviço. A seguir pedimos só os detalhes desse serviço.</p>
+          <h2 className="text-xl font-bold text-ink-900">{tr("O que precisa?")}</h2>
+          <p className="mb-5 text-sm text-ink-500">{tr("Escolha o serviço. A seguir pedimos só os detalhes desse serviço.")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {QUOTE_TYPES.map((t) => {
               const Icon = TYPE_ICONS[t.value];
@@ -285,8 +287,8 @@ export function QuoteForm({
                     <Icon size={24} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-ink-900">{t.label}</span>
-                    <span className="block text-sm text-ink-500">{t.hint}</span>
+                    <span className="block font-bold text-ink-900">{tr(t.label)}</span>
+                    <span className="block text-sm text-ink-500">{tr(t.hint)}</span>
                   </span>
                   <ArrowRight size={18} className="shrink-0 text-ink-300 group-hover:text-brand-600" />
                 </button>
@@ -300,11 +302,11 @@ export function QuoteForm({
         <section className={cn(step !== 1 && "hidden")}>
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-ink-900">{typeInfo ? typeInfo.label : "Detalhes"}</h2>
-              <p className="text-sm text-ink-500">Tudo opcional, mas quanto mais nos disser, mais rápida e certa será a cotação.</p>
+              <h2 className="text-xl font-bold text-ink-900">{typeInfo ? tr(typeInfo.label) : tr("Detalhes")}</h2>
+              <p className="text-sm text-ink-500">{tr("Tudo opcional, mas quanto mais nos disser, mais rápida e certa será a cotação.")}</p>
             </div>
             <button type="button" onClick={() => goTo(0)} className="shrink-0 text-sm font-semibold text-brand-600 hover:underline">
-              Mudar serviço
+              {tr("Mudar serviço")}
             </button>
           </div>
 
@@ -312,13 +314,13 @@ export function QuoteForm({
             <div className="grid gap-4 sm:grid-cols-2">
               {fields.map((field) => (
                 <div key={`${type}-${field.name}`}>
-                  <Label htmlFor={`d_${field.name}`}>{field.label}</Label>
+                  <Label htmlFor={`d_${field.name}`}>{tr(field.label)}</Label>
                   {field.kind === "select" ? (
                     <Select id={`d_${field.name}`} name={`d_${field.name}`} defaultValue={v(`d_${field.name}`)}>
-                      <option value="">Escolher…</option>
+                      <option value="">{tr("Escolher…")}</option>
                       {field.options?.map((o) => (
                         <option key={o} value={o}>
-                          {o}
+                          {tr(o)}
                         </option>
                       ))}
                     </Select>
@@ -328,7 +330,7 @@ export function QuoteForm({
                       name={`d_${field.name}`}
                       type={field.kind}
                       min={field.kind === "number" ? 0 : undefined}
-                      placeholder={field.placeholder}
+                      placeholder={tr(field.placeholder)}
                       defaultValue={v(`d_${field.name}`)}
                     />
                   )}
@@ -338,21 +340,21 @@ export function QuoteForm({
           )}
 
           <div className="mt-4">
-            <Label htmlFor="description">Descreva o que precisa</Label>
+            <Label htmlFor="description">{tr("Descreva o que precisa")}</Label>
             <Textarea
               id="description"
               name="description"
               rows={4}
               defaultValue={v("description")}
-              placeholder="A peça, a avaria, o trabalho a fazer, prazos…"
+              placeholder={tr("A peça, a avaria, o trabalho a fazer, prazos…")}
             />
             <FieldError messages={errors.description} />
           </div>
 
           {photosEnabled && (
             <div className="mt-4">
-              <Label>Fotos (até {MAX_QUOTE_IMAGES})</Label>
-              <p className="mb-2 text-xs text-ink-500">Da peça, da placa de identificação da máquina ou da avaria.</p>
+              <Label>{tr("Fotos (até ")}{MAX_QUOTE_IMAGES})</Label>
+              <p className="mb-2 text-xs text-ink-500">{tr("Da peça, da placa de identificação da máquina ou da avaria.")}</p>
               <div className="flex flex-wrap gap-3">
                 {photos.map((p) => (
                   <div key={p.id} className="relative h-24 w-24 overflow-hidden rounded-lg border border-ink-200 bg-ink-50">
@@ -362,7 +364,7 @@ export function QuoteForm({
                       type="button"
                       onClick={() => removePhoto(p.id)}
                       className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-ink-900/70 text-white hover:bg-ink-900"
-                      aria-label={`Remover ${p.name}`}
+                      aria-label={`${tr("Remover")} ${p.name}`}
                     >
                       <X size={14} />
                     </button>
@@ -376,7 +378,7 @@ export function QuoteForm({
                     )}
                   >
                     {preparing ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}
-                    {preparing ? "A preparar…" : photos.length === 0 ? "Adicionar fotos ou tirar com a câmara" : "Adicionar"}
+                    {preparing ? tr("A preparar…") : photos.length === 0 ? tr("Adicionar fotos ou tirar com a câmara") : tr("Adicionar")}
                     <input
                       type="file"
                       name="photoPicker"
@@ -398,11 +400,11 @@ export function QuoteForm({
 
         {/* Step 3: contacts and address */}
         <section className={cn(step !== 2 && "hidden")}>
-          <h2 className="text-xl font-bold text-ink-900">Os seus dados</h2>
+          <h2 className="text-xl font-bold text-ink-900">{tr("Os seus dados")}</h2>
           <p className="mb-5 text-sm text-ink-500">
             {signedIn
-              ? "Preenchemos com os dados da sua conta. Pode alterar o que quiser para este pedido."
-              : "Para lhe enviarmos a cotação e falarmos consigo se for preciso."}
+              ? tr("Preenchemos com os dados da sua conta. Pode alterar o que quiser para este pedido.")
+              : tr("Para lhe enviarmos a cotação e falarmos consigo se for preciso.")}
           </p>
 
           <div className="mb-5 grid grid-cols-2 gap-3 sm:max-w-sm">
@@ -421,70 +423,70 @@ export function QuoteForm({
                 )}
               >
                 <Icon size={16} />
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
 
-          <h3 className="mb-3 text-sm font-bold text-ink-700">Contactos</h3>
+          <h3 className="mb-3 text-sm font-bold text-ink-700">{tr("Contactos")}</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="name">{isCompany ? "Pessoa de contacto *" : "Nome *"}</Label>
+              <Label htmlFor="name">{isCompany ? tr("Pessoa de contacto *") : tr("Nome *")}</Label>
               <Input id="name" name="name" autoComplete="name" defaultValue={v("name", defaults.name)} />
               <FieldError messages={errors.name} />
             </div>
             <div>
-              <Label htmlFor="phone">Telefone / WhatsApp *</Label>
+              <Label htmlFor="phone">{tr("Telefone / WhatsApp *")}</Label>
               <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+258 84 000 0000" defaultValue={v("phone", defaults.phone)} />
               <FieldError messages={errors.phone} />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">{tr("Email *")}</Label>
               <Input id="email" name="email" type="email" autoComplete="email" defaultValue={v("email", defaults.email)} />
               <FieldError messages={errors.email} />
             </div>
             {isCompany && (
               <>
                 <div>
-                  <Label htmlFor="company">Nome da empresa *</Label>
+                  <Label htmlFor="company">{tr("Nome da empresa *")}</Label>
                   <Input id="company" name="company" autoComplete="organization" defaultValue={v("company", defaults.company)} />
                   <FieldError messages={errors.company} />
                 </div>
                 <div>
-                  <Label htmlFor="taxId">NUIT</Label>
-                  <Input id="taxId" name="taxId" inputMode="numeric" maxLength={9} placeholder="9 dígitos" defaultValue={v("taxId", defaults.taxId)} />
+                  <Label htmlFor="taxId">{tr("NUIT")}</Label>
+                  <Input id="taxId" name="taxId" inputMode="numeric" maxLength={9} placeholder={tr("9 dígitos")} defaultValue={v("taxId", defaults.taxId)} />
                   <FieldError messages={errors.taxId} />
                 </div>
               </>
             )}
           </div>
 
-          <h3 className="mt-6 mb-3 text-sm font-bold text-ink-700">Endereço</h3>
+          <h3 className="mt-6 mb-3 text-sm font-bold text-ink-700">{tr("Endereço")}</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="province">Província *</Label>
+              <Label htmlFor="province">{tr("Província *")}</Label>
               <Select id="province" name="province" defaultValue={v("province", defaults.province)}>
-                <option value="">Escolher…</option>
+                <option value="">{tr("Escolher…")}</option>
                 {provinces.map((p) => (
                   <option key={p.value} value={p.value}>
-                    {p.label}
+                    {tr(p.label)}
                   </option>
                 ))}
               </Select>
               <FieldError messages={errors.province} />
             </div>
             <div>
-              <Label htmlFor="city">Cidade / distrito *</Label>
-              <Input id="city" name="city" autoComplete="address-level2" placeholder="Ex.: Beira" defaultValue={v("city", defaults.city)} />
+              <Label htmlFor="city">{tr("Cidade / distrito *")}</Label>
+              <Input id="city" name="city" autoComplete="address-level2" placeholder={tr("Ex.: Beira")} defaultValue={v("city", defaults.city)} />
               <FieldError messages={errors.city} />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="address">Bairro, rua e referência</Label>
+              <Label htmlFor="address">{tr("Bairro, rua e referência")}</Label>
               <Input
                 id="address"
                 name="address"
                 autoComplete="street-address"
-                placeholder="Ex.: Bairro da Manga, EN6, perto da bomba de combustível"
+                placeholder={tr("Ex.: Bairro da Manga, EN6, perto da bomba de combustível")}
                 defaultValue={v("address", defaults.address)}
               />
               <FieldError messages={errors.address} />
@@ -494,22 +496,22 @@ export function QuoteForm({
 
         {/* Step 4: review */}
         <section className={cn(step !== 3 && "hidden")}>
-          <h2 className="text-xl font-bold text-ink-900">Confirme o seu pedido</h2>
-          <p className="mb-5 text-sm text-ink-500">Veja se está tudo certo antes de enviar.</p>
+          <h2 className="text-xl font-bold text-ink-900">{tr("Confirme o seu pedido")}</h2>
+          <p className="mb-5 text-sm text-ink-500">{tr("Veja se está tudo certo antes de enviar.")}</p>
 
           <div className="divide-y divide-ink-100 rounded-xl border border-ink-100 bg-white">
-            <ReviewBlock title="Serviço" onEdit={() => goTo(0)}>
-              {typeInfo?.label}
+            <ReviewBlock title={tr("Serviço")} onEdit={() => goTo(0)}>
+              {tr(typeInfo?.label)}
               {product && <span className="text-ink-500"> · {product.name}</span>}
             </ReviewBlock>
-            <ReviewBlock title="Detalhes" onEdit={() => goTo(1)}>
+            <ReviewBlock title={tr("Detalhes")} onEdit={() => goTo(1)}>
               {answered.length === 0 && !review.description && photos.length === 0 ? (
-                <span className="text-ink-400">Sem detalhes. Vamos contactá-lo para saber mais.</span>
+                <span className="text-ink-400">{tr("Sem detalhes. Vamos contactá-lo para saber mais.")}</span>
               ) : (
                 <div className="space-y-1">
                   {answered.map((f) => (
                     <p key={f.name}>
-                      <span className="text-ink-500">{f.label}:</span> {review[`d_${f.name}`]}
+                      <span className="text-ink-500">{tr(f.label)}:</span> {tr(review[`d_${f.name}`])}
                     </p>
                   ))}
                   {review.description && <p className="whitespace-pre-line">{review.description}</p>}
@@ -524,7 +526,7 @@ export function QuoteForm({
                 </div>
               )}
             </ReviewBlock>
-            <ReviewBlock title="Os seus dados" onEdit={() => goTo(2)}>
+            <ReviewBlock title={tr("Os seus dados")} onEdit={() => goTo(2)}>
               <p>
                 {review.name}
                 {isCompany && review.company && (
@@ -545,8 +547,8 @@ export function QuoteForm({
           <p className="mt-4 flex gap-2 rounded-lg bg-ink-50 px-4 py-3 text-sm text-ink-600">
             <Check size={18} className="mt-0.5 shrink-0 text-brand-600" />
             {signedIn
-              ? "O pedido fica na sua área de cliente e recebe cada resposta também por email."
-              : "Depois de enviar, recebe um código de 6 dígitos no email. Ao confirmá-lo, fica com a sua área de cliente, onde vê a cotação e fala connosco. Não precisa de criar conta antes."}
+              ? tr("O pedido fica na sua área de cliente e recebe cada resposta também por email.")
+              : tr("Depois de enviar, recebe um código de 6 dígitos no email. Ao confirmá-lo, fica com a sua área de cliente, onde vê a cotação e fala connosco. Não precisa de criar conta antes.")}
           </p>
         </section>
 
@@ -555,20 +557,20 @@ export function QuoteForm({
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-ink-100 pt-6">
             <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} disabled={isPending}>
               <ArrowLeft size={16} />
-              Voltar
+              {tr("Voltar")}
             </Button>
             <Button type="submit" size="lg" disabled={isPending || preparing}>
               {step < 3 ? (
                 <>
-                  Continuar
+                  {tr("Continuar")}
                   <ArrowRight size={16} />
                 </>
               ) : isPending ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />A enviar…
+                  <Loader2 size={16} className="animate-spin" />{tr("A enviar…")}
                 </>
               ) : (
-                "Enviar pedido"
+                tr("Enviar pedido")
               )}
             </Button>
           </div>
@@ -577,11 +579,11 @@ export function QuoteForm({
 
       {!signedIn && step < 3 && (
         <p className="mt-6 text-xs text-ink-400">
-          Já tem conta?{" "}
+          {tr("Já tem conta?")}{" "}
           <Link href="/entrar?redirect=/cotacao" className="font-semibold text-brand-600 hover:underline">
-            Entre primeiro
+            {tr("Entre primeiro")}
           </Link>{" "}
-          e os seus dados ficam preenchidos.
+          {tr("e os seus dados ficam preenchidos.")}
         </p>
       )}
     </div>
@@ -589,13 +591,14 @@ export function QuoteForm({
 }
 
 function ReviewBlock({ title, onEdit, children }: { title: string; onEdit: () => void; children: React.ReactNode }) {
+  const tr = useT();
   return (
     <div className="flex gap-4 p-4 text-sm">
-      <p className="w-28 shrink-0 font-semibold text-ink-900">{title}</p>
+      <p className="w-28 shrink-0 font-semibold text-ink-900">{tr(title)}</p>
       <div className="min-w-0 flex-1 text-ink-800">{children}</div>
       <button type="button" onClick={onEdit} className="flex shrink-0 items-start gap-1 text-xs font-semibold text-brand-600 hover:underline">
         <Pencil size={12} className="mt-0.5" />
-        Editar
+        {tr("Editar")}
       </button>
     </div>
   );

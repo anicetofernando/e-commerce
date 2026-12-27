@@ -6,6 +6,7 @@ import { useCartStore } from "@/lib/cart-store";
 import { useToastStore } from "@/lib/toast-store";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n";
 
 export function AddToCartButton({
   product,
@@ -28,6 +29,7 @@ export function AddToCartButton({
   size?: "sm" | "md" | "lg";
   fullLabel?: boolean;
 }) {
+  const tr = useT();
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useToastStore((s) => s.show);
   const [added, setAdded] = useState(false);
@@ -62,7 +64,7 @@ export function AddToCartButton({
       variant={outOfStock ? "outline" : "primary"}
     >
       {added ? <Check size={17} /> : <ShoppingCart size={17} />}
-      {fullLabel && (outOfStock ? "Sem Stock" : added ? "Adicionado" : "Adicionar")}
+      {fullLabel && (outOfStock ? tr("Sem Stock") : added ? tr("Adicionado") : tr("Adicionar"))}
     </Button>
   );
 }

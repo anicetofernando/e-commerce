@@ -6,6 +6,7 @@ import { Menu, X, ChevronDown, Phone, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
+import { useT } from "@/components/i18n";
 
 export function MobileNav({
   categories,
@@ -18,6 +19,7 @@ export function MobileNav({
   phonePrimary: string;
   homeHref?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState<string | null>("servicos");
   const close = () => setOpen(false);
@@ -30,7 +32,7 @@ export function MobileNav({
         className="flex w-full items-center justify-between px-5 py-3.5 text-sm font-bold text-ink-900"
         aria-expanded={section === key}
       >
-        {label}
+        {tr(label)}
         <ChevronDown size={16} className={cn("text-ink-400 transition-transform duration-300", section === key && "rotate-180")} />
       </button>
       <div
@@ -48,7 +50,7 @@ export function MobileNav({
 
   const item = (href: string, label: string) => (
     <Link key={href} href={href} onClick={close} className="block px-5 py-2 text-sm text-ink-600 hover:text-brand-600">
-      {label}
+      {tr(label)}
     </Link>
   );
 
@@ -57,8 +59,8 @@ export function MobileNav({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100 lg:hidden"
-        aria-label="Abrir menu"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100 lg:hidden"
+        aria-label={tr("Abrir menu")}
       >
         <Menu size={22} />
       </button>
@@ -75,15 +77,15 @@ export function MobileNav({
           )}
         >
           <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
-            <span className="text-lg font-bold text-ink-900">Menu</span>
-            <button onClick={close} className="flex h-9 w-9 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100" aria-label="Fechar menu">
+            <span className="text-lg font-bold text-ink-900">{tr("Menu")}</span>
+            <button onClick={close} className="flex h-9 w-9 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100" aria-label={tr("Fechar menu")}>
               <X size={20} />
             </button>
           </div>
 
           <nav className="flex-1 overflow-y-auto">
             <Link href={homeHref} onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
-              Início
+              {tr("Início")}
             </Link>
             {group(
               "servicos",
@@ -104,16 +106,16 @@ export function MobileNav({
               item("/faq", "Perguntas Frequentes"),
             ])}
             <Link href="/marcas" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
-              Marcas
+              {tr("Marcas")}
             </Link>
             <Link href="/contacto" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
-              Contacto
+              {tr("Contacto")}
             </Link>
           </nav>
 
           <div className="space-y-2 border-t border-ink-100 p-4">
             <Link href="/cotacao" onClick={close} className="flex items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-sm font-bold text-white">
-              Pedir Cotação <ArrowRight size={16} />
+              {tr("Pedir Cotação ")}<ArrowRight size={16} />
             </Link>
             <a href={`tel:${phonePrimary}`} className="flex items-center justify-center gap-2 rounded-md border border-ink-200 px-4 py-3 text-sm font-semibold text-ink-700">
               <Phone size={16} /> {phonePrimary}

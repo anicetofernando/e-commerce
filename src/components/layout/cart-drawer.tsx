@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
@@ -8,6 +9,7 @@ import { formatCurrency, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export function CartDrawer() {
+  const tr = useT();
   const isOpen = useCartStore((s) => s.isOpen);
   const close = useCartStore((s) => s.close);
   const items = useCartStore((s) => s.items);
@@ -37,11 +39,11 @@ export function CartDrawer() {
         )}
       >
         <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
-          <h2 className="text-lg font-bold text-ink-900">O seu carrinho</h2>
+          <h2 className="text-lg font-bold text-ink-900">{tr("O seu carrinho")}</h2>
           <button
             onClick={close}
             className="flex h-9 w-9 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100"
-            aria-label="Fechar carrinho"
+            aria-label={tr("Fechar carrinho")}
           >
             <X size={20} />
           </button>
@@ -50,9 +52,9 @@ export function CartDrawer() {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
             <ShoppingBag size={40} className="text-ink-300" />
-            <p className="font-medium text-ink-700">O seu carrinho está vazio</p>
+            <p className="font-medium text-ink-700">{tr("O seu carrinho está vazio")}</p>
             <Button href="/loja" size="sm" onClick={close}>
-              Ver Catálogo
+              {tr("Ver Catálogo")}
             </Button>
           </div>
         ) : (
@@ -77,7 +79,7 @@ export function CartDrawer() {
                         <button
                           onClick={() => setQuantity(item.productId, item.quantity - 1)}
                           className="flex h-7 w-7 items-center justify-center text-ink-600 hover:text-brand-600"
-                          aria-label="Diminuir quantidade"
+                          aria-label={tr("Diminuir quantidade")}
                         >
                           <Minus size={13} />
                         </button>
@@ -85,7 +87,7 @@ export function CartDrawer() {
                         <button
                           onClick={() => setQuantity(item.productId, item.quantity + 1)}
                           className="flex h-7 w-7 items-center justify-center text-ink-600 hover:text-brand-600"
-                          aria-label="Aumentar quantidade"
+                          aria-label={tr("Aumentar quantidade")}
                         >
                           <Plus size={13} />
                         </button>
@@ -98,7 +100,7 @@ export function CartDrawer() {
                   <button
                     onClick={() => removeItem(item.productId)}
                     className="h-fit text-ink-300 hover:text-red-600"
-                    aria-label="Remover item"
+                    aria-label={tr("Remover item")}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -108,15 +110,15 @@ export function CartDrawer() {
 
             <div className="border-t border-ink-100 px-5 py-4">
               <div className="mb-4 flex items-center justify-between text-base font-bold text-ink-900">
-                <span>Subtotal</span>
+                <span>{tr("Subtotal")}</span>
                 <span>{formatCurrency(subtotal)}</span>
               </div>
               <div className="grid gap-2">
                 <Button href="/checkout" onClick={close} size="lg">
-                  Finalizar Compra
+                  {tr("Finalizar Compra")}
                 </Button>
                 <Button href="/carrinho" onClick={close} variant="outline" size="md">
-                  Ver Carrinho
+                  {tr("Ver Carrinho")}
                 </Button>
               </div>
             </div>

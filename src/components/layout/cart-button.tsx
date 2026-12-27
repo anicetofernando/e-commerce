@@ -2,8 +2,10 @@
 
 import { ShoppingCart } from "lucide-react";
 import { useCartStore, useCartTotals } from "@/lib/cart-store";
+import { useT } from "@/components/i18n";
 
 export function CartButton() {
+  const tr = useT();
   const open = useCartStore((s) => s.open);
   const { totalQuantity } = useCartTotals();
 
@@ -12,7 +14,7 @@ export function CartButton() {
       type="button"
       onClick={open}
       className="relative flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100"
-      aria-label="Abrir carrinho"
+      aria-label={tr("Abrir carrinho")}
     >
       <ShoppingCart size={22} />
       {totalQuantity > 0 && (

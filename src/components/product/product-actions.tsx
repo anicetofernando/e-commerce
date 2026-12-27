@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { WishlistButton } from "@/components/product/wishlist-button";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/components/i18n";
 
 export function ProductActions({
   product,
@@ -23,6 +24,7 @@ export function ProductActions({
   };
   initialWishlisted: boolean;
 }) {
+  const tr = useT();
   const [quantity, setQuantity] = useState(1);
   const outOfStock = product.stockQuantity <= 0;
 
@@ -30,7 +32,7 @@ export function ProductActions({
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button href={`/cotacao?produto=${product.slug}`} size="lg">
-          Pedir Cotação
+          {tr("Pedir Cotação")}
         </Button>
         <WishlistButton productId={product.id} initialWishlisted={initialWishlisted} variant="full" />
       </div>
@@ -45,7 +47,7 @@ export function ProductActions({
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             className="flex h-11 w-10 items-center justify-center text-ink-600 hover:text-brand-600"
-            aria-label="Diminuir quantidade"
+            aria-label={tr("Diminuir quantidade")}
           >
             <Minus size={15} />
           </button>
@@ -54,7 +56,7 @@ export function ProductActions({
             type="button"
             onClick={() => setQuantity((q) => Math.min(product.stockQuantity, q + 1))}
             className="flex h-11 w-10 items-center justify-center text-ink-600 hover:text-brand-600"
-            aria-label="Aumentar quantidade"
+            aria-label={tr("Aumentar quantidade")}
           >
             <Plus size={15} />
           </button>

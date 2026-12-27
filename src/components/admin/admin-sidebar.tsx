@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -24,6 +25,8 @@ import {
   Calculator,
   Ticket,
   Send,
+  Menu,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -76,12 +79,41 @@ const NAV_GROUPS = [
 export function AdminSidebar({ counts }: { counts: { messages: number; reviews: number; quotes: number } }) {
   const pathname = usePathname();
 
+  // Below lg the menu is a drawer, opened by the button on the top bar.
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-ink-100 bg-white">
-      <div className="flex h-16 items-center border-b border-ink-100 px-5">
+    <>
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-label="Abrir menu"
+      aria-expanded={open}
+      className="fixed top-3 left-3 z-30 flex h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100 lg:hidden"
+    >
+      <Menu size={22} />
+    </button>
+    {open && <div onClick={close} aria-hidden="true" className="fixed inset-0 z-40 bg-ink-950/50 lg:hidden" />}
+    <aside
+      className={cn(
+        "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-ink-100 bg-white transition-[translate,visibility] duration-200 lg:static lg:visible lg:h-full lg:w-64 lg:translate-x-0",
+        open ? "translate-x-0" : "invisible -translate-x-full",
+      )}
+    >
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-ink-100 px-5">
         <Link href="/admin" className="text-lg font-black tracking-tight text-ink-900">
           Albimaq <span className="text-brand-600">Admin</span>
         </Link>
+        <button type="button" onClick={close} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-md text-ink-600 hover:bg-ink-100 lg:hidden">
+          <X size={20} />
+        </button>
       </div>
 
       <nav className="flex-1 space-y-4 overflow-y-auto p-3">
@@ -99,6 +131,7 @@ export function AdminSidebar({ counts }: { counts: { messages: number; reviews: 
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={close}
                     className={cn(
                       "flex items-center justify-between gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
                       active ? "bg-brand-50 text-brand-700" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
@@ -131,5 +164,6 @@ export function AdminSidebar({ counts }: { counts: { messages: number; reviews: 
         </Link>
       </div>
     </aside>
+    </>
   );
 }

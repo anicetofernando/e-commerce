@@ -17,17 +17,35 @@ export type ActivityContent = {
 export type Testimonial = { quote: string; name: string; role: string };
 export const MAX_TESTIMONIALS = 6;
 
+/** Home page blocks under the hero, in their original order; the admin can move them. */
+export const HOME_SECTIONS = {
+  marcas: "Marcas",
+  categorias: "Peças por Categoria",
+  aluguer: "Aluguer de Máquinas",
+  pecas: "Peças (novas, recondicionadas, usadas)",
+  manutencao: "Manutenção e Reparação",
+  promocoes: "Promoções",
+  clientes: "Clientes",
+  testemunhos: "Testemunhos",
+  contacto: "Faixa “Não encontrou a peça?”",
+} as const;
+export type HomeSectionKey = keyof typeof HOME_SECTIONS;
+export const DEFAULT_SECTION_ORDER = Object.keys(HOME_SECTIONS) as HomeSectionKey[];
+
+/** Saved order without unknown or repeated blocks; a block missing from it goes to the end. */
+export function readSectionOrder(raw: unknown): HomeSectionKey[] {
+  const saved = (Array.isArray(raw) ? raw : []).filter((k): k is HomeSectionKey => DEFAULT_SECTION_ORDER.includes(k));
+  return [...new Set([...saved, ...DEFAULT_SECTION_ORDER])];
+}
+
 export type HomeContent = {
+  sectionOrder: HomeSectionKey[];
   heroBadges: string[];
   activities: Record<ActivityKey, ActivityContent>;
   ctaBandTitle: string;
   ctaBandText: string;
-  whyTitle: string;
-  whyText: string;
-  aboutCta: string;
   testimonialsTitle: string;
   testimonials: Testimonial[];
-  newsTitle: string;
 };
 
 export const ACTIVITY_LINKS: Record<ActivityKey, string> = {
@@ -38,6 +56,7 @@ export const ACTIVITY_LINKS: Record<ActivityKey, string> = {
 };
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
+  sectionOrder: DEFAULT_SECTION_ORDER,
   heroBadges: ["Entrega nacional", "Peças garantidas", "Suporte técnico"],
   activities: {
     pecas: {
@@ -68,13 +87,8 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   ctaBandTitle: "Não encontrou a peça que procura?",
   ctaBandText:
     "A nossa equipa técnica ajuda-o a identificar a referência correta a partir do número de série da sua máquina ou de uma peça danificada.",
-  whyTitle: "Sobre a Albimaq",
-  whyText:
-    "A Albimaq começou no aluguer e manutenção de máquinas de construção e transporte. Hoje também fornece peças originais e alternativas para equipamento pesado, a partir da Beira.",
-  aboutCta: "Conhecer a empresa",
   testimonialsTitle: "O que dizem os clientes",
   testimonials: [],
-  newsTitle: "Notícias",
 };
 
 /** Field limits, also used by the admin form. */
@@ -121,13 +135,11 @@ export function readHomeContent(raw: unknown): HomeContent {
   ) as Record<ActivityKey, ActivityContent>;
 
   return {
+    sectionOrder: readSectionOrder(r.sectionOrder),
     heroBadges: D.heroBadges.map((d, i) => str(badges[i], d, LIMITS.short)),
     activities,
     ctaBandTitle: str(r.ctaBandTitle, D.ctaBandTitle, LIMITS.title),
     ctaBandText: str(r.ctaBandText, D.ctaBandText, LIMITS.text),
-    whyTitle: str(r.whyTitle, D.whyTitle, LIMITS.title),
-    whyText: str(r.whyText, D.whyText, LIMITS.text),
-    aboutCta: str(r.aboutCta, D.aboutCta, LIMITS.short),
     testimonialsTitle: str(r.testimonialsTitle, D.testimonialsTitle, LIMITS.title),
     testimonials: (Array.isArray(r.testimonials) ? r.testimonials : [])
       .filter(isObj)
@@ -138,6 +150,5 @@ export function readHomeContent(raw: unknown): HomeContent {
       }))
       .filter((t) => t.quote && t.name)
       .slice(0, MAX_TESTIMONIALS),
-    newsTitle: str(r.newsTitle, D.newsTitle, LIMITS.title),
   };
 }

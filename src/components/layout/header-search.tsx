@@ -3,8 +3,10 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { useT } from "@/components/i18n";
 
 function SearchFormShell({ variant, q }: { variant: "desktop" | "mobile"; q: string }) {
+  const tr = useT();
   if (variant === "mobile") {
     return (
       <form action="/loja" method="GET" className="border-t border-ink-100 px-4 py-3 lg:hidden">
@@ -14,7 +16,7 @@ function SearchFormShell({ variant, q }: { variant: "desktop" | "mobile"; q: str
             name="q"
             defaultValue={q}
             key={q}
-            placeholder="Pesquisar peça ou referência..."
+            placeholder={tr("Pesquisar peça ou referência...")}
             className="w-full rounded-md border border-ink-200 bg-ink-50 py-2.5 pr-4 pl-11 text-sm outline-none focus:border-brand-500 focus:bg-white"
           />
           <Search size={18} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-400" />
@@ -31,7 +33,7 @@ function SearchFormShell({ variant, q }: { variant: "desktop" | "mobile"; q: str
           name="q"
           defaultValue={q}
           key={q}
-          placeholder="Pesquisar por peça, referência OEM ou nº de série..."
+          placeholder={tr("Pesquisar por peça, referência OEM ou nº de série...")}
           className="h-11 w-full rounded-l-md border border-r-0 border-ink-200 bg-white py-2.5 pr-4 pl-11 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
         />
         <Search size={18} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-400" />
@@ -40,7 +42,7 @@ function SearchFormShell({ variant, q }: { variant: "desktop" | "mobile"; q: str
         type="submit"
         className="h-11 shrink-0 rounded-r-md bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
       >
-        Pesquisar
+        {tr("Pesquisar")}
       </button>
     </form>
   );

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 
-export function SectionHeading({
+export async function SectionHeading({
   eyebrow,
   title,
   description,
@@ -16,20 +17,21 @@ export function SectionHeading({
   hrefLabel?: string;
   centered?: boolean;
 }) {
+  const tr = await getT();
   if (centered) {
     return (
       <div className="text-center">
         {eyebrow && (
           <p className="mb-1.5 text-xs font-bold tracking-widest text-brand-600 uppercase">{eyebrow}</p>
         )}
-        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{title}</h2>
-        {description && <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-600">{description}</p>}
+        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{tr(title)}</h2>
+        {description && <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-600">{tr(description)}</p>}
         {href && (
           <Link
             href={href}
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            {hrefLabel}
+            {tr(hrefLabel)}
             <ArrowRight size={16} />
           </Link>
         )}
@@ -43,15 +45,15 @@ export function SectionHeading({
         {eyebrow && (
           <p className="mb-1.5 text-xs font-bold tracking-widest text-brand-600 uppercase">{eyebrow}</p>
         )}
-        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{title}</h2>
-        {description && <p className="mt-2 max-w-2xl text-sm text-ink-600">{description}</p>}
+        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{tr(title)}</h2>
+        {description && <p className="mt-2 max-w-2xl text-sm text-ink-600">{tr(description)}</p>}
       </div>
       {href && (
         <Link
           href={href}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
-          {hrefLabel}
+          {tr(hrefLabel)}
           <ArrowRight size={16} />
         </Link>
       )}

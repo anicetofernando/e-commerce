@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
@@ -20,20 +23,22 @@ export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLab
 }
 
 export function FieldError({ messages }: { messages?: string[] }) {
+  const tr = useT();
   if (!messages?.length) return null;
   return (
     <p className="mt-1.5 text-sm text-red-600">
-      {messages[0]}
+      {tr(messages[0])}
     </p>
   );
 }
 
 export function FormAlert({ message, tone = "info" }: { message?: string; tone?: "info" | "error" | "success" }) {
+  const tr = useT();
   if (!message) return null;
   const styles = {
     info: "bg-blue-50 text-blue-700 border-blue-200",
     error: "bg-red-50 text-red-700 border-red-200",
     success: "bg-green-50 text-green-700 border-green-200",
   } as const;
-  return <div className={cn("rounded-md border px-4 py-3 text-sm", styles[tone])}>{message}</div>;
+  return <div className={cn("rounded-md border px-4 py-3 text-sm", styles[tone])}>{tr(message)}</div>;
 }

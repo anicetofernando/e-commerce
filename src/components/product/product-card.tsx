@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Rating } from "@/components/ui/rating";
@@ -7,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { formatCurrency, cn } from "@/lib/utils";
 import { BRAND_LOGOS } from "@/lib/brand-logos";
 import type { ProductCardData } from "@/lib/types";
+import { useT } from "@/components/i18n";
 
 export function ProductCard({ product, className }: { product: ProductCardData; className?: string }) {
+  const tr = useT();
   // Already includes the store-wide quote mode (applied in lib/data).
   const quoteOnly = product.quoteOnly;
   const discount = !quoteOnly && product.compareAtPrice
@@ -41,7 +45,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
           {discount && <Badge tone="brand">-{discount}%</Badge>}
           {product.condition !== "NOVO" && (
-            <Badge tone="ink">{product.condition === "RECONDICIONADO" ? "Recondicionado" : "Usado"}</Badge>
+            <Badge tone="ink">{product.condition === "RECONDICIONADO" ? tr("Recondicionado") : tr("Usado")}</Badge>
           )}
         </div>
         {brandLogos.length > 0 && (
@@ -59,20 +63,20 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
         )}
         {outOfStock && !quoteOnly && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/70">
-            <Badge tone="red">Sem Stock</Badge>
+            <Badge tone="red">{tr("Sem Stock")}</Badge>
           </div>
         )}
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
         <Link href={`/loja?categoria=${product.categorySlug}`} className="text-[11px] font-bold tracking-wide text-brand-600 uppercase">
-          {product.categoryName}
+          {tr(product.categoryName)}
         </Link>
         <Link href={`/produto/${product.slug}`} className="mt-1 line-clamp-2 text-sm font-semibold text-ink-900 hover:text-brand-600">
-          {product.name}
+          {tr(product.name)}
         </Link>
 
-        <p className="mt-1 text-xs text-ink-400">SKU: {product.sku}</p>
+        <p className="mt-1 text-xs text-ink-400">{tr("SKU: ")}{product.sku}</p>
 
         {product.reviewCount > 0 ? (
           <Rating value={product.averageRating} count={product.reviewCount} size={13} className="mt-1.5" />
@@ -82,9 +86,9 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
 
         {quoteOnly ? (
           <div className="mt-2.5">
-            <p className="text-sm font-semibold text-ink-700">Preço sob consulta</p>
+            <p className="text-sm font-semibold text-ink-700">{tr("Preço sob consulta")}</p>
             <p className={cn("mt-0.5 text-xs font-medium", outOfStock ? "text-amber-600" : "text-green-700")}>
-              {outOfStock ? "Sob consulta" : "Disponível"}
+              {outOfStock ? tr("Sob consulta") : tr("Disponível")}
             </p>
           </div>
         ) : (
@@ -95,14 +99,14 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
                 <span className="text-sm text-ink-400 line-through">{formatCurrency(product.compareAtPrice)}</span>
               )}
             </div>
-            {lowStock && <p className="mt-1 text-xs font-medium text-amber-600">Últimas {product.stockQuantity} unidades</p>}
+            {lowStock && <p className="mt-1 text-xs font-medium text-amber-600">{tr("Últimas ")}{product.stockQuantity}{tr(" unidades")}</p>}
           </>
         )}
 
         <div className="mt-auto pt-3">
           {quoteOnly ? (
             <Button href={`/cotacao?produto=${product.slug}`} size="sm" className="w-full">
-              Pedir Cotação
+              {tr("Pedir Cotação")}
             </Button>
           ) : (
             <AddToCartButton

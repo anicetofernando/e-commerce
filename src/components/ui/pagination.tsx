@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
-export function Pagination({
+export async function Pagination({
   page,
   totalPages,
   buildHref,
@@ -11,6 +12,7 @@ export function Pagination({
   totalPages: number;
   buildHref: (page: number) => string;
 }) {
+  const tr = await getT();
   if (totalPages <= 1) return null;
 
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
@@ -26,7 +28,7 @@ export function Pagination({
   }
 
   return (
-    <nav className="flex items-center justify-center gap-1.5" aria-label="Paginação">
+    <nav className="flex items-center justify-center gap-1.5" aria-label={tr("Paginação")}>
       <Link
         href={buildHref(Math.max(1, page - 1))}
         aria-disabled={page === 1}

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { ProductGrid } from "@/components/product/product-grid";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/lib/types";
+import { useT } from "@/components/i18n";
 
 type Tab = { key: string; label: string; href: string; products: ProductCardData[] };
 
 export function ProductTabs({ tabs }: { tabs: Tab[] }) {
+  const tr = useT();
   const [active, setActive] = useState(tabs[0]?.key);
   const activeTab = tabs.find((t) => t.key === active) ?? tabs[0];
   if (!activeTab) return null;
@@ -27,7 +29,7 @@ export function ProductTabs({ tabs }: { tabs: Tab[] }) {
               tab.key === activeTab.key ? "border-brand-600 text-brand-600" : "border-transparent text-ink-600 hover:text-ink-900",
             )}
           >
-            {tab.label}
+            {tr(tab.label)}
           </button>
         ))}
       </div>
@@ -36,15 +38,15 @@ export function ProductTabs({ tabs }: { tabs: Tab[] }) {
           <ProductGrid products={activeTab.products} />
           <p className="mt-8">
             <Link href={activeTab.href} className="text-sm font-semibold text-brand-600 hover:underline">
-              Ver todas: {activeTab.label.toLowerCase()}
+              {tr("Ver todas: ")}{tr(activeTab.label).toLowerCase()}
             </Link>
           </p>
         </>
       ) : (
         <p className="py-8 text-ink-600">
-          De momento não temos {activeTab.label.toLowerCase().replace(/^(?!peças)/, "peças ")} no catálogo.{" "}
+          {tr(`De momento não temos ${activeTab.label.toLowerCase().replace(/^(?!peças)/, "peças ")} no catálogo.`)}{" "}
           <Link href="/cotacao?tipo=venda" className="font-semibold text-brand-600 hover:underline">
-            Diga-nos a peça que procura
+            {tr("Diga-nos a peça que procura")}
           </Link>
           .
         </p>

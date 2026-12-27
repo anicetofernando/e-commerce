@@ -6,9 +6,13 @@ import { Pagination } from "@/components/ui/pagination";
 import { ProductGrid } from "@/components/product/product-grid";
 import { FiltersSidebar, type CatalogSearchParams } from "@/components/catalog/filters-sidebar";
 import { searchProducts, getCategories, getBrandsWithModels, getSiteSettings, type ProductFilters } from "@/lib/data";
-import { EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
+import { EQUIPMENT_TYPE_LABELS, PRODUCT_CONDITION_LABELS } from "@/lib/constants";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Loja" };
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getT();
+  return { title: tr("Loja") };
+}
 export const dynamic = "force-dynamic";
 
 function buildHref(current: Record<string, string | undefined>, overrides: Record<string, string | undefined>) {
@@ -26,6 +30,7 @@ export default async function LojaPage({
 }: {
   searchParams: Promise<CatalogSearchParams & { pagina?: string }>;
 }) {
+  const tr = await getT();
   const { quoteOnlyMode } = await getSiteSettings();
   let sp = await searchParams;
   // Prices are hidden in quote-only mode, so old links must not filter or sort by them either.
@@ -72,32 +77,32 @@ export default async function LojaPage({
   };
 
   const chips: { label: string; href: string }[] = [];
-  if (sp.q) chips.push({ label: `Pesquisa: "${sp.q}"`, href: buildHref(currentParams, { q: undefined }) });
+  if (sp.q) chips.push({ label: `${tr("Pesquisa")}: "${sp.q}"`, href: buildHref(currentParams, { q: undefined }) });
   if (activeCategory) chips.push({ label: activeCategory.name, href: buildHref(currentParams, { categoria: undefined }) });
   if (activeBrand) chips.push({ label: activeBrand.name, href: buildHref(currentParams, { marca: undefined, modelo: undefined }) });
   if (activeModel)
     chips.push({
-      label: `${activeModel.name} (${EQUIPMENT_TYPE_LABELS[activeModel.type as keyof typeof EQUIPMENT_TYPE_LABELS]})`,
+      label: `${activeModel.name} (${tr(EQUIPMENT_TYPE_LABELS[activeModel.type as keyof typeof EQUIPMENT_TYPE_LABELS])})`,
       href: buildHref(currentParams, { modelo: undefined }),
     });
-  if (sp.condicao) chips.push({ label: sp.condicao, href: buildHref(currentParams, { condicao: undefined }) });
+  if (sp.condicao) chips.push({ label: PRODUCT_CONDITION_LABELS[sp.condicao as keyof typeof PRODUCT_CONDITION_LABELS] ?? sp.condicao, href: buildHref(currentParams, { condicao: undefined }) });
 
   const title = activeCategory
     ? activeCategory.name
     : sp.q
-      ? `Resultados para "${sp.q}"`
+      ? `${tr("Resultados para")} "${sp.q}"`
       : "Catálogo de Peças";
 
   return (
     <Container className="py-8">
       <nav className="mb-4 text-xs text-ink-400">
-        <Link href="/" className="hover:text-brand-600">Início</Link> / <span className="text-ink-600">Loja</span>
+        <Link href="/" className="hover:text-brand-600">{tr("Início")}</Link> / <span className="text-ink-600">{tr("Loja")}</span>
       </nav>
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900">{title}</h1>
-          <p className="mt-1 text-sm text-ink-500">{result.total} peça(s) encontrada(s)</p>
+          <h1 className="text-2xl font-bold text-ink-900">{tr(title)}</h1>
+          <p className="mt-1 text-sm text-ink-500">{result.total}{tr(" peça(s) encontrada(s)")}</p>
         </div>
       </div>
 
@@ -109,7 +114,7 @@ export default async function LojaPage({
               href={chip.href}
               className="inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-200"
             >
-              {chip.label}
+              {tr(chip.label)}
               <X size={12} />
             </Link>
           ))}
@@ -123,7 +128,7 @@ export default async function LojaPage({
 
         <details className="mb-2 rounded-lg border border-ink-100 lg:hidden">
           <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold text-ink-800">
-            <SlidersHorizontal size={16} /> Filtros e Ordenação
+            <SlidersHorizontal size={16} />{tr(" Filtros e Ordenação")}
           </summary>
           <div className="border-t border-ink-100 p-4">
             <FiltersSidebar categories={categories} brands={brands} current={sp} hidePrices={quoteOnlyMode} />

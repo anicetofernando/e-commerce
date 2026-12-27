@@ -7,14 +7,19 @@ import { prisma } from "@/lib/db";
 import { isQuoteType } from "@/lib/quote";
 import { uploadsAvailable } from "@/lib/uploads";
 import { PROVINCE_OPTIONS } from "@/lib/constants";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Pedir Cotação",
-  description: "Peça o preço de peças, aluguer, reparação, manutenção ou transporte de equipamento pesado.",
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getT();
+  return {
+  title: tr("Pedir Cotação"),
+  description: tr("Peça o preço de peças, aluguer, reparação, manutenção ou transporte de equipamento pesado."),
 };
+}
 export const dynamic = "force-dynamic";
 
 export default async function QuotePage({ searchParams }: { searchParams: Promise<{ produto?: string; tipo?: string }> }) {
+  const tr = await getT();
   const { produto, tipo } = await searchParams;
   const [user, product] = await Promise.all([
     getCurrentUser(),
@@ -45,7 +50,7 @@ export default async function QuotePage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <PageHeader title="Pedir Cotação" intro="Diga-nos o que precisa e enviamos-lhe o preço por email." />
+      <PageHeader title={tr("Pedir Cotação")} intro={tr("Diga-nos o que precisa e enviamos-lhe o preço por email.")} />
       <Container className="max-w-3xl py-10">
         <QuoteForm
           initialType={initialType}

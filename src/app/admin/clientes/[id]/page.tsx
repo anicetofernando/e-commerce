@@ -25,7 +25,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
             {customer.orders.length === 0 ? (
               <p className="text-sm text-ink-500">Este cliente ainda não fez nenhuma encomenda.</p>
             ) : (
-              <table className="w-full text-left text-sm">
+              <table className="block w-full overflow-x-auto sm:table text-left text-sm">
                 <thead>
                   <tr className="border-b border-ink-100 text-xs text-ink-400 uppercase">
                     <th className="pb-2 font-semibold">Nº</th>

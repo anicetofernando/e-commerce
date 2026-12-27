@@ -12,11 +12,7 @@ export type HomeContentFormState = { ok?: boolean; message?: string } | undefine
 const SIMPLE_FIELDS = [
   "ctaBandTitle",
   "ctaBandText",
-  "whyTitle",
-  "whyText",
-  "aboutCta",
   "testimonialsTitle",
-  "newsTitle",
 ] as const;
 
 const text = (fd: FormData, name: string) => {
@@ -30,6 +26,7 @@ export async function saveHomeContent(_prev: HomeContentFormState, fd: FormData)
 
   const raw: Record<string, unknown> = {};
   for (const f of SIMPLE_FIELDS) raw[f] = text(fd, f);
+  raw.sectionOrder = fd.getAll("sectionOrder").map(String);
   raw.heroBadges = DEFAULT_HOME_CONTENT.heroBadges.map((_, i) => text(fd, `heroBadge_${i}`));
 
   /** The picture of one field: a new upload, the current one, or "" to go back to the original. */

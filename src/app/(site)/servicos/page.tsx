@@ -6,15 +6,20 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/data";
 import { SERVICE_KEYS } from "@/lib/pages-content";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Serviços" };
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getT();
+  return { title: tr("Serviços") };
+}
 export const dynamic = "force-dynamic";
 
 export default async function ServicosPage() {
+  const tr = await getT();
   const { services } = (await getSiteSettings()).pagesContent;
   return (
     <div>
-      <PageHeader title={services.title} intro={services.intro} />
+      <PageHeader title={tr(services.title)} intro={tr(services.intro)} />
 
       <Container className="divide-y divide-ink-100">
         {SERVICE_KEYS.map((id) => {
@@ -22,14 +27,14 @@ export default async function ServicosPage() {
           return (
             <section key={id} id={id} className="grid scroll-mt-32 items-center gap-6 py-10 sm:py-12 md:grid-cols-2 md:gap-12">
               <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-ink-900">
-                <Image src={service.image} alt={service.imageAlt} fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover" />
+                <Image src={service.image} alt={tr(service.imageAlt)} fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{service.title}</h2>
-                <p className="mt-3 leading-relaxed text-ink-600">{service.description}</p>
+                <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{tr(service.title)}</h2>
+                <p className="mt-3 leading-relaxed text-ink-600">{tr(service.description)}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-5">
-                  <Button href={`/cotacao?tipo=${id}`}>{service.button}</Button>
-                  <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">Saber mais</Link>
+                  <Button href={`/cotacao?tipo=${id}`}>{tr(service.button)}</Button>
+                  <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">{tr("Saber mais")}</Link>
                 </div>
               </div>
             </section>

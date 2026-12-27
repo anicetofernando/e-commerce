@@ -6,8 +6,10 @@ import { submitReview } from "@/actions/reviews";
 import { Input, Label, Textarea, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n";
 
 export function ReviewForm({ productId }: { productId: string }) {
+  const tr = useT();
   const [state, action] = useActionState(submitReview, undefined);
   const [rating, setRating] = useState(5);
 
@@ -17,7 +19,7 @@ export function ReviewForm({ productId }: { productId: string }) {
       <input type="hidden" name="rating" value={rating} />
 
       <div>
-        <Label>A sua avaliação</Label>
+        <Label>{tr("A sua avaliação")}</Label>
         <div className="flex gap-1">
           {Array.from({ length: 5 }).map((_, i) => {
             const value = i + 1;
@@ -31,20 +33,20 @@ export function ReviewForm({ productId }: { productId: string }) {
       </div>
 
       <div>
-        <Label htmlFor="title">Título</Label>
-        <Input id="title" name="title" placeholder="Resuma a sua experiência" required />
+        <Label htmlFor="title">{tr("Título")}</Label>
+        <Input id="title" name="title" placeholder={tr("Resuma a sua experiência")} required />
         <FieldError messages={state?.errors?.title} />
       </div>
 
       <div>
-        <Label htmlFor="comment">Comentário</Label>
-        <Textarea id="comment" name="comment" placeholder="Conte-nos mais sobre a peça e a sua compatibilidade" required />
+        <Label htmlFor="comment">{tr("Comentário")}</Label>
+        <Textarea id="comment" name="comment" placeholder={tr("Conte-nos mais sobre a peça e a sua compatibilidade")} required />
         <FieldError messages={state?.errors?.comment} />
       </div>
 
       {state?.message && <FormAlert message={state.message} tone="success" />}
 
-      <SubmitButton>Publicar Avaliação</SubmitButton>
+      <SubmitButton>{tr("Publicar Avaliação")}</SubmitButton>
     </form>
   );
 }

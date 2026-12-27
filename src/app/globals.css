@@ -149,3 +149,23 @@ body {
   .reveal, .reveal[data-reveal] { opacity: 1; transform: none; transition: none; }
   .hero-rise { opacity: 1; animation: none; }
 }
+
+/* Photo or video of a service band: dissolves into the dark background, with no visible edge. */
+.band-fade {
+  mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.35) 12%, rgb(0 0 0 / 0.8) 26%, #000 40%);
+}
+@media (min-width: 64rem) {
+  .band-fade {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.03) 10%,
+      rgb(0 0 0 / 0.12) 20%,
+      rgb(0 0 0 / 0.3) 32%,
+      rgb(0 0 0 / 0.55) 44%,
+      rgb(0 0 0 / 0.8) 56%,
+      rgb(0 0 0 / 0.95) 66%,
+      #000 74%
+    );
+  }
+}

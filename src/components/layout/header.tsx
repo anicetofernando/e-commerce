@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { User, Heart, Phone, Mail, Clock, MessageCircle } from "lucide-react";
+import { User, Heart, Phone, Mail, Clock } from "lucide-react";
 import { getCategories, getSiteSettings } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { Container } from "@/components/ui/container";
@@ -9,27 +9,30 @@ import { Logo } from "@/components/layout/logo";
 import { HeaderShell } from "@/components/layout/header-shell";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { LanguageButton } from "@/components/i18n";
 import { whatsappLink } from "@/components/layout/whatsapp";
 import { buildActivities } from "@/components/home/activities";
+import { getT } from "@/lib/i18n/server";
 
 export async function Header() {
+  const tr = await getT();
   const [categories, user, settings] = await Promise.all([getCategories(), getCurrentUser(), getSiteSettings()]);
 
   const activities = buildActivities(settings.homeContent);
 
-  // Same light grey as the footer, so the page is framed top and bottom.
+  // Same dark blue as the service bands.
   const topBar = (
-    <div className="border-b border-ink-100 bg-ink-50 text-ink-600">
+    <div className="bg-ink-950 text-white/80">
       <Container className="flex h-9 items-center justify-between text-xs">
         <div className="flex items-center gap-5">
-          <a href={`tel:${settings.phonePrimary}`} className="flex items-center gap-1.5 hover:text-brand-700">
-            <Phone size={13} className="text-brand-600" /> {settings.phonePrimary}
+          <a href={`tel:${settings.phonePrimary}`} className="flex items-center gap-1.5 hover:text-white">
+            <Phone size={13} className="text-brand-500" /> {settings.phonePrimary}
           </a>
-          <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 hover:text-brand-700">
-            <Mail size={13} className="text-brand-600" /> {settings.email}
+          <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 hover:text-white">
+            <Mail size={13} className="text-brand-500" /> {settings.email}
           </a>
           <span className="hidden items-center gap-1.5 xl:flex">
-            <Clock size={13} className="text-brand-600" /> {settings.hours}
+            <Clock size={13} className="text-brand-500" /> {tr(settings.hours)}
           </span>
         </div>
         <div className="flex items-center gap-5">
@@ -37,13 +40,14 @@ export async function Header() {
             href={whatsappLink(settings.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 font-semibold text-[#128c4a] hover:text-[#0b6b37]"
+            className="font-semibold hover:text-white"
           >
-            <MessageCircle size={13} /> WhatsApp
+            {tr("WhatsApp")}
           </a>
           {!settings.quoteOnlyMode && (
-            <Link href="/conta/pedidos" className="hover:text-brand-700">Rastrear Encomenda</Link>
+            <Link href="/conta/pedidos" className="hover:text-white">{tr("Rastrear Encomenda")}</Link>
           )}
+          <LanguageButton className="hover:text-white" />
         </div>
       </Container>
     </div>
@@ -51,23 +55,24 @@ export async function Header() {
 
   return (
     <HeaderShell topBar={topBar}>
-      <Container className="flex h-20 items-center gap-4 lg:gap-8">
+      <Container className="flex h-20 items-center gap-2 sm:gap-4 lg:gap-8">
         <MobileNav categories={categories} activities={activities} phonePrimary={settings.phonePrimary} />
         <Logo />
         <HeaderSearch variant="desktop" />
-        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center sm:gap-1 lg:ml-0">
+          <LanguageButton short className="h-10 min-w-10 justify-center rounded-md px-1.5 text-sm text-ink-700 lg:hidden" />
           <Link
             href={user ? "/conta" : "/entrar"}
             className="flex h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-ink-700 hover:bg-ink-100 sm:px-3"
-            aria-label="Conta"
+            aria-label={tr("Conta")}
           >
             <User size={20} />
-            <span className="hidden sm:inline">{user ? `Olá, ${user.name.split(" ")[0]}` : "Entrar"}</span>
+            <span className="hidden sm:inline">{user ? `${tr("Olá")}, ${user.name.split(" ")[0]}` : tr("Entrar")}</span>
           </Link>
           <Link
             href="/conta/favoritos"
             className="hidden h-10 w-10 items-center justify-center rounded-md text-ink-700 hover:bg-ink-100 sm:flex"
-            aria-label="Favoritos"
+            aria-label={tr("Favoritos")}
           >
             <Heart size={22} />
           </Link>

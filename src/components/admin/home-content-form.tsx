@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormAlert } from "@/components/ui/field";
 import { ContentField as Field, ContentSection as Section, ImagePicker } from "@/components/admin/content-fields";
 import { RepeatableList } from "@/components/admin/repeatable-list";
+import { SectionOrder } from "@/components/admin/section-order";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { saveHomeContent } from "@/actions/admin-home";
 import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, LIMITS, MAX_TESTIMONIALS, type HomeContent } from "@/lib/home-content";
@@ -16,6 +17,10 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
   return (
     <form action={formAction} className="max-w-4xl space-y-6">
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
+
+      <Section title="Ordem das secções" hint="Use as setas para mover cada secção para cima ou para baixo e guarde. O topo (hero) fica sempre em primeiro.">
+        <SectionOrder order={content.sectionOrder} />
+      </Section>
 
       <Section title="Topo da página (hero)" hint="Os slides do hero editam-se em Hero (Início). Aqui ficam as 3 garantias por baixo dos botões.">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -48,12 +53,6 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
         <Field label="Texto" name="ctaBandText" value={content.ctaBandText} placeholder={D.ctaBandText} max={LIMITS.text} long />
       </Section>
 
-      <Section title="Quem somos">
-        <Field label="Título" name="whyTitle" value={content.whyTitle} placeholder={D.whyTitle} max={LIMITS.title} />
-        <Field label="Texto" name="whyText" value={content.whyText} placeholder={D.whyText} max={LIMITS.text} long />
-        <Field label="Texto do botão" name="aboutCta" value={content.aboutCta} placeholder={D.aboutCta} max={LIMITS.short} />
-      </Section>
-
       <Section title="Testemunhos de clientes" hint="O bloco só aparece no site quando houver pelo menos um testemunho. Use frases reais, com autorização do cliente.">
         <Field label="Título" name="testimonialsTitle" value={content.testimonialsTitle} placeholder={D.testimonialsTitle} max={LIMITS.title} />
         <RepeatableList
@@ -69,13 +68,9 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
         />
       </Section>
 
-      <Section title="Notícias" hint="Os artigos editam-se em Blog. Aqui fica o título do bloco.">
-        <Field label="Título" name="newsTitle" value={content.newsTitle} placeholder={D.newsTitle} max={LIMITS.title} />
-      </Section>
-
       <div className="sticky bottom-0 -mx-1 flex items-center justify-between gap-4 rounded-xl border border-ink-100 bg-white/95 p-4 shadow-lg backdrop-blur">
         <p className="text-xs text-ink-500">Um campo deixado vazio volta ao texto original (os testemunhos ficam como os deixar).</p>
-        <SubmitButton>Guardar textos</SubmitButton>
+        <SubmitButton>Guardar</SubmitButton>
       </div>
     </form>
   );

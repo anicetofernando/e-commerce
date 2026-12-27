@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { CategoryNavData } from "@/lib/types";
+import { getT } from "@/lib/i18n/server";
 
-export function CategoryGrid({ categories }: { categories: CategoryNavData[] }) {
+export async function CategoryGrid({ categories }: { categories: CategoryNavData[] }) {
+  const tr = await getT();
   return (
     <section className="py-14 sm:py-16">
       <Container>
-        <SectionHeading title="Peças por Categoria" href="/loja" />
+        <SectionHeading title={tr("Peças por Categoria")} href="/loja" />
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {categories.map((c) => (
             <Link
@@ -18,11 +20,11 @@ export function CategoryGrid({ categories }: { categories: CategoryNavData[] }) 
             >
               <div className="relative mb-3 h-16 w-16 overflow-hidden rounded-full bg-ink-50">
                 {c.imageUrl && (
-                  <Image src={c.imageUrl} alt={c.name} fill sizes="64px" className="object-cover" />
+                  <Image src={c.imageUrl} alt={tr(c.name)} fill sizes="64px" className="object-cover" />
                 )}
               </div>
-              <span className="text-sm font-semibold text-ink-900 group-hover:text-brand-600">{c.name}</span>
-              <span className="mt-0.5 text-xs text-ink-400">{c.productCount} peças</span>
+              <span className="text-sm font-semibold text-ink-900 group-hover:text-brand-600">{tr(c.name)}</span>
+              <span className="mt-0.5 text-xs text-ink-400">{c.productCount}{tr(" peças")}</span>
             </Link>
           ))}
         </div>

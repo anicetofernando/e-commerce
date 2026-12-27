@@ -8,6 +8,7 @@ import { ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
+import { useT } from "@/components/i18n";
 
 type MenuKey = "empresa" | "servicos" | "pecas" | null;
 
@@ -32,6 +33,7 @@ export function MainNav({
   activities: Activity[];
   homeHref?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState<MenuKey>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -71,7 +73,7 @@ export function MainNav({
         open === key && "text-white",
       )}
     >
-      {label}
+      {tr(label)}
       <ChevronDown size={14} className={cn("transition-transform duration-300", open === key && "rotate-180")} />
       <span
         className={cn(
@@ -89,7 +91,7 @@ export function MainNav({
         href={href}
         className="group relative flex h-full items-center px-3.5 text-white/90 transition-colors hover:text-white"
       >
-        {label}
+        {tr(label)}
         <span
           className={cn(
             "absolute inset-x-3 bottom-0 h-[3px] origin-left rounded-t bg-white transition-transform duration-300 group-hover:scale-x-100",
@@ -114,13 +116,13 @@ export function MainNav({
         href="/cotacao"
         className="my-1.5 ml-auto flex items-center rounded-md bg-white px-4 font-bold text-brand-700 hover:bg-brand-50"
       >
-        Pedir Cotação
+        {tr("Pedir Cotação")}
       </Link>
 
       <Panel open={open === "empresa"} onEnter={() => enter("empresa")} onLeave={leave} className="left-0 w-64">
         {COMPANY_LINKS.map((l) => (
           <Link key={l.href} href={l.href} onClick={() => setOpen(null)} className="block rounded-md px-3 py-2 font-medium text-ink-700 hover:bg-ink-50 hover:text-brand-700">
-            {l.label}
+            {tr(l.label)}
           </Link>
         ))}
       </Panel>
@@ -132,8 +134,8 @@ export function MainNav({
               <div className="relative h-28 overflow-hidden rounded-md bg-ink-900">
                 <Image src={a.image} alt="" fill sizes="280px" className="object-cover" />
               </div>
-              <p className="mt-2.5 font-bold text-ink-900 group-hover:text-brand-600">{a.title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed font-normal text-ink-500">{a.description}</p>
+              <p className="mt-2.5 font-bold text-ink-900 group-hover:text-brand-600">{tr(a.title)}</p>
+              <p className="mt-0.5 text-xs leading-relaxed font-normal text-ink-500">{tr(a.description)}</p>
             </Link>
           ))}
         </div>
@@ -143,7 +145,7 @@ export function MainNav({
         <div className="grid grid-cols-[1fr_260px] gap-6">
           <div>
           <div className="mb-3 flex items-center gap-2 border-b border-ink-100 pb-3">
-            <span className="mr-1 text-xs font-medium text-ink-500">Estado:</span>
+            <span className="mr-1 text-xs font-medium text-ink-500">{tr("Estado:")}</span>
             {CONDITION_LINKS.map((l) => (
               <Link
                 key={l.href}
@@ -151,7 +153,7 @@ export function MainNav({
                 onClick={() => setOpen(null)}
                 className="rounded border border-ink-200 px-2.5 py-1 text-xs font-medium text-ink-700 hover:border-brand-500 hover:text-brand-700"
               >
-                {l.label}
+                {tr(l.label)}
               </Link>
             ))}
           </div>
@@ -167,8 +169,8 @@ export function MainNav({
                   {c.imageUrl && <Image src={c.imageUrl} alt="" fill sizes="32px" className="object-cover" />}
                 </span>
                 <span className="leading-tight">
-                  {c.name}
-                  <span className="block text-xs font-normal text-ink-400">{c.productCount} peças</span>
+                  {tr(c.name)}
+                  <span className="block text-xs font-normal text-ink-400">{c.productCount}{tr(" peças")}</span>
                 </span>
               </Link>
             ))}
@@ -176,17 +178,17 @@ export function MainNav({
           </div>
           <div className="flex flex-col justify-between border-l border-ink-100 pl-6">
             <div>
-              <p className="text-base font-bold text-ink-900">Não sabe a referência?</p>
+              <p className="text-base font-bold text-ink-900">{tr("Não sabe a referência?")}</p>
               <p className="mt-1.5 text-xs leading-relaxed font-normal text-ink-600">
-                Escolha a marca e o modelo da sua máquina, ou envie-nos o número de série e uma foto da peça.
+                {tr("Escolha a marca e o modelo da sua máquina, ou envie-nos o número de série e uma foto da peça.")}
               </p>
             </div>
             <div className="mt-4 flex flex-col gap-2">
               <Link href="/marcas" onClick={() => setOpen(null)} className="flex items-center justify-center gap-2 rounded-md bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                <Search size={15} /> Encontrar por máquina
+                <Search size={15} />{tr(" Encontrar por máquina")}
               </Link>
               <Link href="/loja" onClick={() => setOpen(null)} className="flex items-center justify-center gap-2 rounded-md border border-ink-200 px-3 py-2 text-sm font-semibold text-ink-900 hover:border-brand-500 hover:text-brand-600">
-                Ver todas as peças
+                {tr("Ver todas as peças")}
               </Link>
             </div>
           </div>

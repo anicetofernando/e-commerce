@@ -3,8 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { getPromoBanners } from "@/lib/data";
 import { PROMO_ICONS, PROMO_GRADIENTS } from "@/lib/promo-presets";
+import { getT } from "@/lib/i18n/server";
 
 export async function PromoBanners() {
+  const tr = await getT();
   const banners = await getPromoBanners();
   if (banners.length === 0) return null;
 
@@ -30,12 +32,12 @@ export async function PromoBanners() {
 
                 <div className="relative">
                   <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide text-white uppercase backdrop-blur-sm">
-                    {promo.badge}
+                    {tr(promo.badge)}
                   </span>
-                  <h3 className="mt-3 text-2xl font-black text-white">{promo.title}</h3>
-                  <p className="mt-1.5 max-w-xs text-sm text-white/80">{promo.description}</p>
+                  <h3 className="mt-3 text-2xl font-black text-white">{tr(promo.title)}</h3>
+                  <p className="mt-1.5 max-w-xs text-sm text-white/80">{tr(promo.description)}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink-900 shadow-lg transition-transform group-hover:translate-x-1">
-                    Ver produtos <ArrowRight size={15} />
+                    {tr("Ver produtos ")}<ArrowRight size={15} />
                   </span>
                 </div>
               </Link>
