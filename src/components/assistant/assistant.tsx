@@ -184,7 +184,7 @@ export function Assistant({ phone }: { phone: string }) {
           onClick={() => setOpen(true)}
           aria-label={t.open}
           title={t.open}
-          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 sm:right-5 sm:bottom-5 flex h-14 w-14 items-center justify-center rounded-full bg-ink-950 text-white shadow-lg ring-2 ring-white hover:bg-ink-800"
+          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 sm:right-5 sm:bottom-5 in-[body:has(#aviso-cookies)]:hidden flex h-14 w-14 items-center justify-center rounded-full bg-ink-950 text-white shadow-lg ring-2 ring-white hover:bg-ink-800"
         >
           <Headset size={26} />
         </button>

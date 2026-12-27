@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { saveConsent } from "@/actions/consent";
 import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
 import { useT } from "@/components/i18n";
 import { OPEN_CONSENT, type Consent } from "@/lib/consent";
 
@@ -28,18 +29,20 @@ export function CookieNotice({ answered }: { answered: boolean }) {
 
   return (
     <section
+      id="aviso-cookies"
       aria-label="Cookies"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-lg border border-ink-200 bg-white p-4 shadow-xl sm:right-auto sm:left-5 sm:bottom-5 sm:max-w-sm sm:p-5"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
     >
-      <h2 className="font-bold text-ink-900">{tr("Cookies neste site")}</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
-        {tr("Usamos cookies essenciais para o site funcionar. Com a sua autorização, contamos também de que província vêm as visitas, sem o identificar.")}{" "}
-        <Link href="/politica-privacidade" className="font-semibold text-brand-600 hover:underline">{tr("Saber mais")}</Link>
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <Button size="sm" variant="outline" className="h-10 justify-center" disabled={pending} onClick={() => choose("essenciais")}>{tr("Rejeitar")}</Button>
-        <Button size="sm" className="h-10 justify-center" disabled={pending} onClick={() => choose("todos")}>{tr("Aceitar")}</Button>
-      </div>
+      <Container className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-8">
+        <p className="flex-1 text-sm leading-relaxed text-ink-700">
+          {tr("Este site usa cookies essenciais para funcionar. Se aceitar, usamos também cookies opcionais para saber de que província vêm as visitas.")}{" "}
+          <Link href="/politica-privacidade" className="font-semibold text-brand-600 hover:underline">{tr("Política de Privacidade")}</Link>
+        </p>
+        <div className="grid shrink-0 grid-cols-2 gap-3 md:w-64">
+          <Button size="sm" variant="outline" className="h-11 justify-center" disabled={pending} onClick={() => choose("essenciais")}>{tr("Rejeitar")}</Button>
+          <Button size="sm" className="h-11 justify-center" disabled={pending} onClick={() => choose("todos")}>{tr("Aceitar")}</Button>
+        </div>
+      </Container>
     </section>
   );
 }
