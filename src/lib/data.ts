@@ -6,7 +6,7 @@ import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
 import { DEFAULT_PAGES_CONTENT, readPagesContent } from "@/lib/pages-content";
 import { DEFAULT_FOOTER_ABOUT, DEFAULT_HOME_STATS, readHomeStats } from "@/lib/site-content";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, ProductCondition } from "@/generated/prisma/client";
 
 const PAGE_SIZE = 12;
 
@@ -72,32 +72,13 @@ export async function getCategoryBySlug(slug: string) {
   return prisma.category.findUnique({ where: { slug } });
 }
 
-export async function getFeaturedProducts(limit = 8): Promise<ProductCardData[]> {
+/** Parts in one condition (new, reconditioned, used), featured ones first. */
+export async function getProductsByCondition(condition: ProductCondition, limit = 8): Promise<ProductCardData[]> {
   const products = await prisma.product.findMany({
-    where: { isFeatured: true, isActive: true },
+    where: { condition, isActive: true },
     include: cardInclude,
     take: limit,
-    orderBy: { createdAt: "desc" },
-  });
-  return await toCards(products);
-}
-
-export async function getNewProducts(limit = 8): Promise<ProductCardData[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    include: cardInclude,
-    take: limit,
-    orderBy: { createdAt: "desc" },
-  });
-  return await toCards(products);
-}
-
-export async function getPopularProducts(limit = 8): Promise<ProductCardData[]> {
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    include: cardInclude,
-    take: limit,
-    orderBy: [{ reviewCount: "desc" }, { averageRating: "desc" }],
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
   return await toCards(products);
 }

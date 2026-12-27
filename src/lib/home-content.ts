@@ -19,7 +19,6 @@ export const MAX_TESTIMONIALS = 6;
 
 export type HomeContent = {
   heroBadges: string[];
-  activitiesTitle: string;
   activities: Record<ActivityKey, ActivityContent>;
   ctaBandTitle: string;
   ctaBandText: string;
@@ -33,14 +32,13 @@ export type HomeContent = {
 
 export const ACTIVITY_LINKS: Record<ActivityKey, string> = {
   pecas: "/loja",
-  aluguer: "/servicos#aluguer",
-  transporte: "/servicos#transporte",
-  manutencao: "/servicos#manutencao",
+  aluguer: "/servicos/aluguer",
+  transporte: "/servicos/transporte",
+  manutencao: "/servicos/manutencao",
 };
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
   heroBadges: ["Entrega nacional", "Peças garantidas", "Suporte técnico"],
-  activitiesTitle: "O que fazemos",
   activities: {
     pecas: {
       title: "Venda de Peças",
@@ -124,7 +122,6 @@ export function readHomeContent(raw: unknown): HomeContent {
 
   return {
     heroBadges: D.heroBadges.map((d, i) => str(badges[i], d, LIMITS.short)),
-    activitiesTitle: str(r.activitiesTitle, D.activitiesTitle, LIMITS.title),
     activities,
     ctaBandTitle: str(r.ctaBandTitle, D.ctaBandTitle, LIMITS.title),
     ctaBandText: str(r.ctaBandText, D.ctaBandText, LIMITS.text),

@@ -9,7 +9,8 @@ export type TextItem = { title: string; text: string };
 export type FaqItem = { question: string; answer: string };
 export type ServiceKey = "aluguer" | "transporte" | "manutencao";
 export const SERVICE_KEYS: ServiceKey[] = ["aluguer", "transporte", "manutencao"];
-export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string };
+export type ServiceContent = { title: string; description: string; image: string; imageAlt: string; button: string; banner: string; details: string[] };
+export const MAX_DETAILS = 12;
 
 export type PagesContent = {
   about: {
@@ -84,6 +85,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/aluguer.png",
         imageAlt: "Frota de máquinas disponíveis para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
         button: "Pedir Orçamento",
+        banner: "/images/hero-photos/rodagem.jpg",
+        details: ["Empilhadores", "Mini-carregadoras", "Pás carregadoras", "Manipuladores telescópicos"],
       },
       transporte: {
         title: "Transporte de Máquinas",
@@ -92,6 +95,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/transporte.png",
         imageAlt: "Empilhador transportado num semirreboque de plataforma baixa",
         button: "Pedir Orçamento",
+        banner: "/images/hero-photos/transporte.jpg",
+        details: ["Empilhadores", "Pás carregadoras", "Outro equipamento pesado"],
       },
       manutencao: {
         title: "Manutenção e Reparação",
@@ -100,6 +105,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/manutencao.png",
         imageAlt: "Técnicos a fazer manutenção ao motor de uma pá carregadora, com ferramentas e peças no chão",
         button: "Pedir Orçamento",
+        banner: "/images/hero-photos/motor.jpg",
+        details: ["Diagnóstico de avarias", "Manutenção preventiva", "Sistemas hidráulicos", "Motores", "Transmissões"],
       },
     },
   },
@@ -311,6 +318,10 @@ export function readPagesContent(raw: unknown): PagesContent {
         SERVICE_KEYS.map((k) => {
           const it = isObj(sItems[k]) ? sItems[k] : {};
           const d = D.services.items[k];
+          const details = (Array.isArray(it.details) ? it.details : [])
+            .map((x) => str(x, "", PAGE_LIMITS.title))
+            .filter(Boolean)
+            .slice(0, MAX_DETAILS);
           return [
             k,
             {
@@ -319,6 +330,8 @@ export function readPagesContent(raw: unknown): PagesContent {
               image: imagePath(it.image, d.image),
               imageAlt: str(it.imageAlt, d.imageAlt, PAGE_LIMITS.title),
               button: str(it.button, d.button, PAGE_LIMITS.short),
+              banner: imagePath(it.banner, d.banner),
+              details: details.length > 0 ? details : d.details,
             },
           ];
         }),

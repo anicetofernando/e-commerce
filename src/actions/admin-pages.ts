@@ -25,7 +25,13 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
     const upload = await storeFormImages(fd, "paginas", 1, `svc_${key}_image`);
     if ("error" in upload) return { message: `${DEFAULT_PAGES_CONTENT.services.items[key].title}: ${upload.error}` };
     if (upload.urls[0]) image = upload.urls[0];
+    let banner = fd.get(`svc_${key}_bannerDefault`) === "on" ? "" : text(fd, `svc_${key}_bannerCurrent`);
+    const photo = await storeFormImages(fd, "paginas", 1, `svc_${key}_banner`);
+    if ("error" in photo) return { message: `${DEFAULT_PAGES_CONTENT.services.items[key].title}: ${photo.error}` };
+    if (photo.urls[0]) banner = photo.urls[0];
     services[key] = {
+      banner,
+      details: text(fd, `svc_${key}_details`).split("\n"),
       title: text(fd, `svc_${key}_title`),
       description: text(fd, `svc_${key}_description`),
       imageAlt: text(fd, `svc_${key}_imageAlt`),

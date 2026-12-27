@@ -75,11 +75,30 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
                     )}
                   </div>
                 </div>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-ink-900">
+                    <Image src={s.banner} alt="" fill sizes="96px" className="object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1 text-xs">
+                    <input type="hidden" name={`svc_${key}_bannerCurrent`} value={s.banner} />
+                    <Label>Foto da faixa e do topo da página (larga, até 3 MB; troque uma foto de cada vez)</Label>
+                    <input name={`svc_${key}_banner`} type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs" />
+                    {s.banner !== d.banner && (
+                      <label className="mt-1 flex items-center gap-1.5 text-ink-500">
+                        <input type="checkbox" name={`svc_${key}_bannerDefault`} /> Repor a foto original
+                      </label>
+                    )}
+                  </div>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
                   <Field label="Título" name={`svc_${key}_title`} value={s.title} placeholder={d.title} max={L.title} />
                   <Field label="Texto do botão" name={`svc_${key}_button`} value={s.button} placeholder={d.button} max={L.short} />
                 </div>
                 <Field label="Descrição" name={`svc_${key}_description`} value={s.description} placeholder={d.description} max={L.text} long />
+                <div>
+                  <Label>Lista na página do serviço (uma linha por item)</Label>
+                  <Textarea name={`svc_${key}_details`} defaultValue={s.details.join("\n")} placeholder={d.details.join("\n")} />
+                </div>
                 <Field label="Descrição da imagem (para quem não vê a imagem e para o Google)" name={`svc_${key}_imageAlt`} value={s.imageAlt} placeholder={d.imageAlt} max={L.title} />
               </fieldset>
             );

@@ -1,38 +1,54 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ProductGrid } from "@/components/product/product-grid";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/lib/types";
 
-export function ProductTabs({
-  tabs,
-}: {
-  tabs: { key: string; label: string; products: ProductCardData[] }[];
-}) {
+type Tab = { key: string; label: string; href: string; products: ProductCardData[] };
+
+export function ProductTabs({ tabs }: { tabs: Tab[] }) {
   const [active, setActive] = useState(tabs[0]?.key);
   const activeTab = tabs.find((t) => t.key === active) ?? tabs[0];
+  if (!activeTab) return null;
 
   return (
     <div>
-      <div className="mb-6 flex gap-2 border-b border-ink-100">
+      <div className="mb-6 flex border-b border-ink-200">
         {tabs.map((tab) => (
           <button
             key={tab.key}
+            type="button"
+            aria-pressed={tab.key === activeTab.key}
             onClick={() => setActive(tab.key)}
             className={cn(
-              "relative px-4 py-2.5 text-sm font-semibold transition-colors",
-              tab.key === activeTab?.key ? "text-brand-600" : "text-ink-500 hover:text-ink-800",
+              "-mb-px border-b-2 px-3 py-3 text-sm font-semibold sm:px-5",
+              tab.key === activeTab.key ? "border-brand-600 text-brand-600" : "border-transparent text-ink-600 hover:text-ink-900",
             )}
           >
             {tab.label}
-            {tab.key === activeTab?.key && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand-600" />
-            )}
           </button>
         ))}
       </div>
-      {activeTab && <ProductGrid products={activeTab.products} />}
+      {activeTab.products.length > 0 ? (
+        <>
+          <ProductGrid products={activeTab.products} />
+          <p className="mt-8">
+            <Link href={activeTab.href} className="text-sm font-semibold text-brand-600 hover:underline">
+              Ver todas: {activeTab.label.toLowerCase()}
+            </Link>
+          </p>
+        </>
+      ) : (
+        <p className="py-8 text-ink-600">
+          De momento não temos {activeTab.label.toLowerCase().replace(/^(?!peças)/, "peças ")} no catálogo.{" "}
+          <Link href="/cotacao?tipo=venda" className="font-semibold text-brand-600 hover:underline">
+            Diga-nos a peça que procura
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }

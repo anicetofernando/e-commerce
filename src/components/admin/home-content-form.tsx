@@ -47,9 +47,7 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
         </div>
       </Section>
 
-      <Section title="O que fazemos" hint="Os 4 blocos com foto. Também aparecem no menu Serviços.">
-        <Field label="Título" name="activitiesTitle" value={content.activitiesTitle} placeholder={D.activitiesTitle} max={LIMITS.title} />
-
+      <Section title="Menu Serviços" hint="Os 4 blocos com foto do menu. As faixas de Aluguer e Reparação editam-se em Páginas → Serviços.">
         <div className="grid gap-4 lg:grid-cols-2">
           {ACTIVITY_KEYS.map((key) => {
             const a = content.activities[key];

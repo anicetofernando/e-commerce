@@ -1,34 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { buildActivities } from "@/components/home/activities";
 import { formatDate } from "@/lib/utils";
 import type { HomeContent } from "@/lib/home-content";
-
-/** The company's four lines of business: photo, name, one sentence and a link. */
-export function ActivitiesSection({ content }: { content: HomeContent }) {
-  return (
-    <section className="py-14 sm:py-16">
-      <Container>
-        <SectionHeading title={content.activitiesTitle} />
-        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {buildActivities(content).map((a) => (
-            <Link key={a.key} href={a.href} className="group flex flex-col">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-ink-900">
-                <Image src={a.image} alt="" fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
-              </div>
-              <h3 className="mt-4 font-bold text-ink-900 group-hover:text-brand-600">{a.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-600">{a.description}</p>
-              <span className="mt-auto pt-3 text-sm font-semibold text-brand-600 group-hover:underline">{a.cta}</span>
-            </Link>
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-}
 
 export function AboutSection({ content }: { content: HomeContent }) {
   return (

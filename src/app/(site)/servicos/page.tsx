@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,10 @@ export default async function ServicosPage() {
               <div>
                 <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{service.title}</h2>
                 <p className="mt-3 leading-relaxed text-ink-600">{service.description}</p>
-                <Button href={`/cotacao?tipo=${id}`} className="mt-6">{service.button}</Button>
+                <div className="mt-6 flex flex-wrap items-center gap-5">
+                  <Button href={`/cotacao?tipo=${id}`}>{service.button}</Button>
+                  <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">Saber mais</Link>
+                </div>
               </div>
             </section>
           );

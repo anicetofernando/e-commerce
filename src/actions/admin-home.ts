@@ -10,7 +10,6 @@ import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, MAX_TESTIMONIALS, readHomeContent 
 export type HomeContentFormState = { ok?: boolean; message?: string } | undefined;
 
 const SIMPLE_FIELDS = [
-  "activitiesTitle",
   "ctaBandTitle",
   "ctaBandText",
   "whyTitle",
