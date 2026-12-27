@@ -6,7 +6,7 @@ export function BrandsStrip({ brands }: { brands: { id: string; name: string; sl
   return (
     <section className="bg-ink-50/60 py-14 sm:py-16">
       <Container>
-        <h2 className="text-center text-2xl font-bold text-ink-900 sm:text-3xl">Marcas</h2>
+        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">Marcas</h2>
 
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-100 bg-ink-100 sm:grid-cols-3 lg:grid-cols-6">
           {brands.map((b) => {

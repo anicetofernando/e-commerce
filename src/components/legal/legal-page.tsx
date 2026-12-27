@@ -24,8 +24,8 @@ function Paragraph({ text, email, company }: { text: string; email: string; comp
 /** Terms / privacy page, edited in admin/paginas; sections are numbered in order. */
 export function LegalPageView({ page, email, company }: { page: LegalPage; email: string; company: string }) {
   return (
-    <Container className="max-w-3xl py-14">
-      <h1 className="text-3xl font-black text-ink-900">{page.title}</h1>
+    <Container className="max-w-3xl py-10 sm:py-12">
+      <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">{page.title}</h1>
       <p className="mt-2 text-sm text-ink-500">Última atualização: {page.updated}</p>
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink-600">

@@ -55,14 +55,11 @@ describe("readHomeContent", () => {
     const c = readHomeContent({
       whyTitle: "  Novo título  ",
       whyText: "",
-      promises: [{ title: "Compromisso editado", text: "" }],
       activities: { aluguer: { title: "Aluguer", image: "javascript:alert(1)" } },
       testimonials: [{ quote: "Muito bom", name: "Ana", role: "" }, { quote: "", name: "Sem texto" }],
     });
     expect(c.whyTitle).toBe("Novo título");
     expect(c.whyText).toBe(DEFAULT_HOME_CONTENT.whyText);
-    expect(c.promises[0]).toEqual({ title: "Compromisso editado", text: DEFAULT_HOME_CONTENT.promises[0].text });
-    expect(c.promises).toHaveLength(4);
     expect(c.testimonials).toEqual([{ quote: "Muito bom", name: "Ana", role: "" }]);
     expect(c.activities.aluguer.image).toBe(DEFAULT_HOME_CONTENT.activities.aluguer.image);
   });

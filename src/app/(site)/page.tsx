@@ -5,11 +5,10 @@ import { BrandsStrip } from "@/components/home/brands-strip";
 import { ClientsMarquee } from "@/components/home/clients-marquee";
 import { CtaBand } from "@/components/home/cta-band";
 import { ProductTabs } from "@/components/home/product-tabs";
-import { AboutSection, ActivitiesSection, ContactSection, NewsSection, PromiseBand, TestimonialsSection } from "@/components/home/sections";
+import { AboutSection, ActivitiesSection, NewsSection, TestimonialsSection } from "@/components/home/sections";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
-import { whatsappLink } from "@/components/layout/whatsapp";
 import { getBlogPosts, getCategories, getFeaturedProducts, getPopularProducts, getNewProducts, getSiteSettings } from "@/lib/data";
 import { prisma } from "@/lib/db";
 
@@ -32,8 +31,6 @@ export default async function Home() {
       <Reveal variant="fade">
         <BrandsStrip brands={brands} />
       </Reveal>
-      <ActivitiesSection content={settings.homeContent} />
-      <PromiseBand content={settings.homeContent} />
       <Reveal>
         <CategoryGrid categories={categories} />
       </Reveal>
@@ -42,7 +39,7 @@ export default async function Home() {
         <section className="bg-ink-50/60 py-14 sm:py-16">
           <Container>
             <Reveal>
-              <SectionHeading title="Produtos em Destaque" href="/loja" centered />
+              <SectionHeading title="Produtos em Destaque" href="/loja" />
             </Reveal>
             <Reveal delay={120} className="mt-8">
               <ProductTabs
@@ -60,20 +57,12 @@ export default async function Home() {
       <Reveal variant="fade">
         <CtaBand />
       </Reveal>
-      <AboutSection stats={settings.homeStats} content={settings.homeContent} />
-      <div className="pt-14 sm:pt-16">
-        <PromoBanners />
-      </div>
+      <ActivitiesSection content={settings.homeContent} />
+      <AboutSection content={settings.homeContent} />
+      <PromoBanners />
       <ClientsMarquee />
       <TestimonialsSection content={settings.homeContent} />
       <NewsSection posts={posts} content={settings.homeContent} />
-      <ContactSection
-        content={settings.homeContent}
-        phone={settings.phonePrimary}
-        address={settings.address}
-        hours={settings.hours}
-        whatsappHref={whatsappLink(settings.whatsapp)}
-      />
     </>
   );
 }

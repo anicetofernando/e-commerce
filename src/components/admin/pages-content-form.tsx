@@ -28,10 +28,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
 
       <Section title="Sobre Nós" hint="Os números da empresa nesta página editam-se em Definições → Números da empresa.">
-        <div className="grid gap-4 sm:grid-cols-[220px_1fr]">
-          <Field label="Etiqueta" name="about_eyebrow" value={content.about.eyebrow} placeholder={D.about.eyebrow} max={L.short} />
-          <Field label="Título da página" name="about_title" value={content.about.title} placeholder={D.about.title} max={L.title} />
-        </div>
+        <Field label="Título da página" name="about_title" value={content.about.title} placeholder={D.about.title} max={L.title} />
         <Field label="Título da história" name="about_storyTitle" value={content.about.storyTitle} placeholder={D.about.storyTitle} max={L.short} />
         <div>
           <Label>A nossa história</Label>
@@ -54,10 +51,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
       </Section>
 
       <Section title="Serviços">
-        <div className="grid gap-4 sm:grid-cols-[220px_1fr]">
-          <Field label="Etiqueta" name="services_eyebrow" value={content.services.eyebrow} placeholder={D.services.eyebrow} max={L.short} />
-          <Field label="Título da página" name="services_title" value={content.services.title} placeholder={D.services.title} max={L.title} />
-        </div>
+        <Field label="Título da página" name="services_title" value={content.services.title} placeholder={D.services.title} max={L.title} />
         <Field label="Texto de abertura" name="services_intro" value={content.services.intro} placeholder={D.services.intro} max={L.text} long />
         <div className="space-y-4">
           {SERVICE_KEYS.map((key) => {
@@ -113,10 +107,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
       </Section>
 
       <Section title="Contacto" hint="Telefones, email, morada e horário vêm de Definições.">
-        <div className="grid gap-4 sm:grid-cols-[220px_1fr]">
-          <Field label="Etiqueta" name="contact_eyebrow" value={content.contact.eyebrow} placeholder={D.contact.eyebrow} max={L.short} />
-          <Field label="Título da página" name="contact_title" value={content.contact.title} placeholder={D.contact.title} max={L.title} />
-        </div>
+        <Field label="Título da página" name="contact_title" value={content.contact.title} placeholder={D.contact.title} max={L.title} />
         <Field label="Texto de abertura" name="contact_intro" value={content.contact.intro} placeholder={D.contact.intro} max={L.text} long />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Título do formulário" name="contact_formTitle" value={content.contact.formTitle} placeholder={D.contact.formTitle} max={L.short} />

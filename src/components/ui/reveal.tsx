@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "up" | "left" | "right" | "zoom" | "fade";
+type Variant = "up" | "fade";
 
 /** Shows its children with a short slide/fade the first time they scroll into view. */
 export function Reveal({
@@ -48,48 +48,5 @@ export function Reveal({
     >
       {children}
     </Tag>
-  );
-}
-
-/** Counts from 0 up to `value` once visible. */
-export function CountUp({ value, suffix = "", duration = 1800 }: { value: number; suffix?: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          setShown(value);
-          return;
-        }
-        const start = performance.now();
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          setShown(Math.round(value * eased));
-          if (t < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [value, duration]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {String(shown).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
-      {suffix}
-    </span>
   );
 }

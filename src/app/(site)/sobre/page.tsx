@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Wrench, Truck, ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/data";
 import { formatStatNumber } from "@/lib/site-content";
@@ -8,63 +8,47 @@ import { formatStatNumber } from "@/lib/site-content";
 export const metadata: Metadata = { title: "Sobre Nós" };
 export const dynamic = "force-dynamic";
 
-const VALUE_ICONS = [ShieldCheck, Truck, Wrench, Users];
-
 export default async function AboutPage() {
   const { homeStats, pagesContent } = await getSiteSettings();
   const about = pagesContent.about;
   return (
     <div>
-      <div className="bg-ink-900 py-16">
-        <Container>
-          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">{about.eyebrow}</p>
-          <h1 className="max-w-2xl text-3xl font-black text-white sm:text-4xl">{about.title}</h1>
-        </Container>
-      </div>
+      <PageHeader title={about.title} />
 
-      <Container className="py-14">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <h2 className="text-2xl font-bold text-ink-900">{about.storyTitle}</h2>
-            {about.story.map((p, i) => (
-              <p key={i} className="mt-4 text-sm leading-relaxed text-ink-600">
-                {p}
-              </p>
-            ))}
-            <div className="mt-6">
-              <Button href="/loja">{about.button}</Button>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            {homeStats.map((stat) => (
-              <div key={stat.label} className="rounded-lg border border-ink-100 bg-ink-50/60 p-6 text-center">
-                <p className="text-3xl font-black text-brand-600">{formatStatNumber(stat.value)}
-                  {stat.suffix}
-                </p>
-                <p className="mt-1 text-sm text-ink-600">{stat.label}</p>
-              </div>
-            ))}
-          </div>
+      <Container className="py-12 sm:py-14">
+        <div className="max-w-3xl">
+          <h2 className="text-xl font-bold text-ink-900">{about.storyTitle}</h2>
+          {about.story.map((p, i) => (
+            <p key={i} className="mt-4 leading-relaxed text-ink-600">
+              {p}
+            </p>
+          ))}
         </div>
-      </Container>
 
-      <div className="bg-ink-50/60 py-14">
-        <Container>
-          <h2 className="mb-8 text-center text-2xl font-bold text-ink-900">{about.valuesTitle}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {about.values.map((v, i) => {
-              const Icon = VALUE_ICONS[i % VALUE_ICONS.length];
-              return (
-                <div key={i} className="rounded-lg border border-ink-100 bg-white p-6 text-center">
-                  <Icon className="mx-auto mb-3 text-brand-600" size={28} />
-                  <h3 className="font-bold text-ink-900">{v.title}</h3>
-                  <p className="mt-2 text-sm text-ink-500">{v.text}</p>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </div>
+        <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-ink-100 py-6 sm:grid-cols-4">
+          {homeStats.map((stat) => (
+            <div key={stat.label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-ink-600">{stat.label}</dt>
+              <dd className="text-2xl font-bold text-ink-900">
+                {formatStatNumber(stat.value)}
+                {stat.suffix}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 className="mt-12 text-xl font-bold text-ink-900">{about.valuesTitle}</h2>
+        <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          {about.values.map((v, i) => (
+            <div key={i}>
+              <h3 className="font-bold text-ink-900">{v.title}</h3>
+              <p className="mt-1 leading-relaxed text-ink-600">{v.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <Button href="/loja" className="mt-10">{about.button}</Button>
+      </Container>
     </div>
   );
 }

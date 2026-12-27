@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { QuoteForm } from "@/components/quote/quote-form";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -44,15 +45,7 @@ export default async function QuotePage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <div className="bg-ink-900 py-8">
-        <Container>
-          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">Resposta rápida</p>
-          <h1 className="text-3xl font-black text-white sm:text-4xl">Pedir Cotação</h1>
-          <p className="mt-3 max-w-xl text-sm text-ink-300">
-            Diga-nos o que precisa e enviamos-lhe o preço. Peças, aluguer, reparação, manutenção ou transporte de equipamento.
-          </p>
-        </Container>
-      </div>
+      <PageHeader title="Pedir Cotação" intro="Diga-nos o que precisa e enviamos-lhe o preço por email." />
       <Container className="max-w-3xl py-10">
         <QuoteForm
           initialType={initialType}

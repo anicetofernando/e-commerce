@@ -41,8 +41,6 @@ export async function Header() {
           >
             <MessageCircle size={13} /> WhatsApp
           </a>
-          <Link href="/sobre" className="hover:text-brand-700">Sobre Nós</Link>
-          <Link href="/contacto" className="hover:text-brand-700">Contacto</Link>
           <Link href="/conta/pedidos" className="hover:text-brand-700">Rastrear Encomenda</Link>
         </div>
       </Container>

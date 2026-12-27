@@ -5,28 +5,19 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/data";
 import { storeFormImages } from "@/lib/upload-form";
-import { ACTIVITY_KEYS, CONTACT_CARD_KEYS, DEFAULT_HOME_CONTENT, MAX_TESTIMONIALS, readHomeContent } from "@/lib/home-content";
+import { ACTIVITY_KEYS, DEFAULT_HOME_CONTENT, MAX_TESTIMONIALS, readHomeContent } from "@/lib/home-content";
 
 export type HomeContentFormState = { ok?: boolean; message?: string } | undefined;
 
 const SIMPLE_FIELDS = [
-  "activitiesEyebrow",
   "activitiesTitle",
-  "activitiesIntro",
   "ctaBandTitle",
   "ctaBandText",
-  "whyEyebrow",
   "whyTitle",
   "whyText",
-  "promiseTitle",
   "aboutCta",
-  "testimonialsEyebrow",
   "testimonialsTitle",
-  "newsEyebrow",
   "newsTitle",
-  "contactEyebrow",
-  "contactTitle",
-  "contactText",
 ] as const;
 
 const text = (fd: FormData, name: string) => {
@@ -41,7 +32,6 @@ export async function saveHomeContent(_prev: HomeContentFormState, fd: FormData)
   const raw: Record<string, unknown> = {};
   for (const f of SIMPLE_FIELDS) raw[f] = text(fd, f);
   raw.heroBadges = DEFAULT_HOME_CONTENT.heroBadges.map((_, i) => text(fd, `heroBadge_${i}`));
-  raw.promises = DEFAULT_HOME_CONTENT.promises.map((_, i) => ({ title: text(fd, `promise_${i}_title`), text: text(fd, `promise_${i}_text`) }));
 
   /** The picture of one field: a new upload, the current one, or "" to go back to the original. */
   const image = async (name: string, label: string) => {
@@ -63,18 +53,6 @@ export async function saveHomeContent(_prev: HomeContentFormState, fd: FormData)
     };
   }
   raw.activities = activities;
-
-  const about = await image("aboutImage", "Quem somos");
-  if ("error" in about) return { message: about.error };
-  raw.aboutImage = about.url;
-
-  const cards: Record<string, unknown> = {};
-  for (const key of CONTACT_CARD_KEYS) {
-    const img = await image(`card_${key}_image`, `Cartão ${DEFAULT_HOME_CONTENT.contactCards[key].title}`);
-    if ("error" in img) return { message: img.error };
-    cards[key] = { title: text(fd, `card_${key}_title`), text: text(fd, `card_${key}_text`), cta: text(fd, `card_${key}_cta`), image: img.url };
-  }
-  raw.contactCards = cards;
 
   const who = fd.getAll("testimonial_a").map(String);
   const quotes = fd.getAll("testimonial_b").map(String);

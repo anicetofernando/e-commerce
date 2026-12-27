@@ -51,7 +51,6 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
 
   const content = readPagesContent({
     about: {
-      eyebrow: text(fd, "about_eyebrow"),
       title: text(fd, "about_title"),
       storyTitle: text(fd, "about_storyTitle"),
       story: toParagraphs(text(fd, "about_story")),
@@ -63,7 +62,6 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
       })),
     },
     services: {
-      eyebrow: text(fd, "services_eyebrow"),
       title: text(fd, "services_title"),
       intro: text(fd, "services_intro"),
       items: services,
@@ -74,7 +72,6 @@ export async function savePagesContent(_prev: PagesContentFormState, fd: FormDat
       items: faq.items.map((p) => ({ question: p.a, answer: p.b })),
     },
     contact: {
-      eyebrow: text(fd, "contact_eyebrow"),
       title: text(fd, "contact_title"),
       intro: text(fd, "contact_intro"),
       formTitle: text(fd, "contact_formTitle"),

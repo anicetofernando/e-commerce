@@ -9,7 +9,7 @@ export async function PromoBanners() {
   if (banners.length === 0) return null;
 
   return (
-    <section className="pb-14 sm:pb-16">
+    <section className="border-t border-ink-100 py-14 sm:py-16">
       <Container>
         <div className="grid gap-5 sm:grid-cols-2">
           {banners.map((promo) => {

@@ -1,59 +1,37 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Truck, Wrench, ClipboardCheck, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { getSiteSettings } from "@/lib/data";
-import { SERVICE_KEYS, type ServiceKey } from "@/lib/pages-content";
+import { SERVICE_KEYS } from "@/lib/pages-content";
 
 export const metadata: Metadata = { title: "Serviços" };
 export const dynamic = "force-dynamic";
-
-const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = { aluguer: Truck, transporte: Wrench, manutencao: ClipboardCheck };
 
 export default async function ServicosPage() {
   const { services } = (await getSiteSettings()).pagesContent;
   return (
     <div>
-      <div className="bg-ink-900 py-14">
-        <Container>
-          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">{services.eyebrow}</p>
-          <h1 className="max-w-2xl text-3xl font-black text-white sm:text-4xl">{services.title}</h1>
-          <p className="mt-3 max-w-xl text-sm text-ink-300">{services.intro}</p>
-        </Container>
-      </div>
+      <PageHeader title={services.title} intro={services.intro} />
 
-      {SERVICE_KEYS.map((id, i) => {
-        const service = services.items[id];
-        const Icon = SERVICE_ICONS[id];
-        return (
-        <section
-          key={id}
-          id={id}
-          className={cn("scroll-mt-24 py-14 sm:py-16", i % 2 === 1 && "bg-ink-50/60")}
-        >
-          <Container
-            className={cn(
-              "grid items-center gap-10 lg:grid-cols-2",
-              i % 2 === 1 && "lg:[&>*:first-child]:order-2",
-            )}
-          >
-            <div>
-              <Icon className="mb-4 text-brand-600" size={32} />
-              <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">{service.title}</h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-600">{service.description}</p>
-              <div className="mt-6">
-                <Button href={`/cotacao?tipo=${id}`}>{service.button}</Button>
+      <Container className="divide-y divide-ink-100">
+        {SERVICE_KEYS.map((id) => {
+          const service = services.items[id];
+          return (
+            <section key={id} id={id} className="grid scroll-mt-32 items-center gap-6 py-10 sm:py-12 md:grid-cols-2 md:gap-12">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-ink-900">
+                <Image src={service.image} alt={service.imageAlt} fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover" />
               </div>
-            </div>
-            <div className="relative h-64 sm:h-80">
-              <Image src={service.image} alt={service.imageAlt} fill sizes="(max-width: 1024px) 90vw, 480px" className="object-contain" />
-            </div>
-          </Container>
-        </section>
-        );
-      })}
+              <div>
+                <h2 className="text-xl font-bold text-ink-900 sm:text-2xl">{service.title}</h2>
+                <p className="mt-3 leading-relaxed text-ink-600">{service.description}</p>
+                <Button href={`/cotacao?tipo=${id}`} className="mt-6">{service.button}</Button>
+              </div>
+            </section>
+          );
+        })}
+      </Container>
     </div>
   );
 }

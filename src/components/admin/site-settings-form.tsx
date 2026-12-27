@@ -88,7 +88,7 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
       <fieldset className="space-y-3 border-t border-ink-100 pt-5">
         <legend className="text-sm font-bold text-ink-900">Números da empresa</legend>
         <p className="text-xs text-ink-400">
-          Aparecem na página inicial (com contagem animada) e na página Sobre Nós. Deixe a descrição vazia para esconder uma linha.
+          Aparecem na página Sobre Nós. Deixe a descrição vazia para esconder uma linha.
         </p>
         <div className="hidden grid-cols-[110px_70px_1fr] gap-3 text-xs font-semibold text-ink-500 sm:grid">
           <span>Número</span>

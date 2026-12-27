@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { getBlogPosts } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Blog Técnico" };
+export const metadata: Metadata = { title: "Notícias" };
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
@@ -13,14 +14,7 @@ export default async function BlogPage() {
 
   return (
     <div>
-      <div className="bg-ink-900 py-14">
-        <Container>
-          <h1 className="text-3xl font-black text-white">Blog Técnico</h1>
-          <p className="mt-2 max-w-xl text-sm text-ink-300">
-            Dicas de manutenção, guias de compatibilidade e boas práticas para equipamento pesado.
-          </p>
-        </Container>
-      </div>
+      <PageHeader title="Notícias" intro="Dicas de manutenção e guias de compatibilidade para equipamento pesado." />
 
       <Container className="py-14">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

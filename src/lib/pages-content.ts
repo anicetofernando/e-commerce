@@ -13,7 +13,6 @@ export type ServiceContent = { title: string; description: string; image: string
 
 export type PagesContent = {
   about: {
-    eyebrow: string;
     title: string;
     storyTitle: string;
     story: string[];
@@ -22,7 +21,6 @@ export type PagesContent = {
     values: TextItem[];
   };
   services: {
-    eyebrow: string;
     title: string;
     intro: string;
     items: Record<ServiceKey, ServiceContent>;
@@ -33,7 +31,6 @@ export type PagesContent = {
     items: FaqItem[];
   };
   contact: {
-    eyebrow: string;
     title: string;
     intro: string;
     formTitle: string;
@@ -61,15 +58,14 @@ export const PAGE_LIMITS = { short: 60, title: 160, text: 600, answer: 1500, par
 
 export const DEFAULT_PAGES_CONTENT: PagesContent = {
   about: {
-    eyebrow: "Sobre a Albimaq",
-    title: "Mais de uma década a manter o equipamento pesado de Moçambique a trabalhar.",
-    storyTitle: "A Nossa História",
+    title: "Sobre Nós",
+    storyTitle: "A nossa história",
     story: [
-      "A Albimaq nasceu do aluguer e manutenção de máquinas de construção e transporte, um setor onde rapidamente percebemos um problema recorrente das empresas moçambicanas: a dificuldade em encontrar peças de substituição fiáveis e entregues a tempo.",
-      "Com base nesse conhecimento prático de oficina, criámos a Albimaq Peças — um catálogo dedicado a peças originais e alternativas para escavadoras, retroescavadoras, pás carregadoras, tratores e outro equipamento pesado, com o mesmo rigor técnico que aplicamos na manutenção da nossa própria frota.",
+      "A Albimaq nasceu do aluguer e manutenção de máquinas de construção e transporte, um setor onde muitas empresas têm dificuldade em encontrar peças de substituição fiáveis e entregues a tempo.",
+      "Com base nesse conhecimento prático de oficina, criámos a Albimaq Peças, um catálogo de peças originais e alternativas para escavadoras, retroescavadoras, pás carregadoras, tratores e outro equipamento pesado, com o mesmo rigor técnico que aplicamos na manutenção da nossa própria frota.",
     ],
     button: "Ver Catálogo de Peças",
-    valuesTitle: "Porque Trabalhar Connosco",
+    valuesTitle: "Como trabalhamos",
     values: [
       { title: "Qualidade Garantida", text: "Trabalhamos apenas com peças originais e alternativas certificadas, testadas antes do envio." },
       { title: "Logística Nacional", text: "Rede de distribuição que cobre todas as províncias de Moçambique, com prazos claros." },
@@ -78,9 +74,8 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
     ],
   },
   services: {
-    eyebrow: "Para Além das Peças",
-    title: "Os Nossos Serviços",
-    intro: "Apoio completo ao seu equipamento pesado — do aluguer à manutenção, passando pelo transporte seguro entre obras.",
+    title: "Serviços",
+    intro: "Aluguer, transporte, manutenção e reparação de equipamento pesado.",
     items: {
       aluguer: {
         title: "Aluguer de Máquinas",
@@ -150,7 +145,6 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
     ],
   },
   contact: {
-    eyebrow: "Fale Connosco",
     title: "Entre em Contacto",
     intro: "Tem dúvidas sobre compatibilidade de uma peça ou precisa de um orçamento? A nossa equipa técnica está pronta para ajudar.",
     formTitle: "Envie-nos uma Mensagem",
@@ -300,7 +294,6 @@ export function readPagesContent(raw: unknown): PagesContent {
 
   return {
     about: {
-      eyebrow: str(a.eyebrow, D.about.eyebrow, PAGE_LIMITS.short),
       title: str(a.title, D.about.title, PAGE_LIMITS.title),
       storyTitle: str(a.storyTitle, D.about.storyTitle, PAGE_LIMITS.short),
       story: story.length > 0 ? story : D.about.story,
@@ -312,7 +305,6 @@ export function readPagesContent(raw: unknown): PagesContent {
       }),
     },
     services: {
-      eyebrow: str(s.eyebrow, D.services.eyebrow, PAGE_LIMITS.short),
       title: str(s.title, D.services.title, PAGE_LIMITS.title),
       intro: str(s.intro, D.services.intro, PAGE_LIMITS.text),
       items: Object.fromEntries(
@@ -338,7 +330,6 @@ export function readPagesContent(raw: unknown): PagesContent {
       items: faqItems,
     },
     contact: {
-      eyebrow: str(c.eyebrow, D.contact.eyebrow, PAGE_LIMITS.short),
       title: str(c.title, D.contact.title, PAGE_LIMITS.title),
       intro: str(c.intro, D.contact.intro, PAGE_LIMITS.text),
       formTitle: str(c.formTitle, D.contact.formTitle, PAGE_LIMITS.short),

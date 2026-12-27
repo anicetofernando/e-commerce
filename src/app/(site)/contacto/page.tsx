@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { ContactForm } from "@/components/contact/contact-form";
 import { getSiteSettings } from "@/lib/data";
 
@@ -13,13 +14,7 @@ export default async function ContactPage() {
 
   return (
     <div>
-      <div className="bg-ink-900 py-14">
-        <Container>
-          <p className="mb-2 text-xs font-bold tracking-widest text-brand-400 uppercase">{c.eyebrow}</p>
-          <h1 className="text-3xl font-black text-white sm:text-4xl">{c.title}</h1>
-          <p className="mt-3 max-w-xl text-sm text-ink-300">{c.intro}</p>
-        </Container>
-      </div>
+      <PageHeader title={c.title} intro={c.intro} />
 
       <Container className="grid gap-10 py-14 lg:grid-cols-[1fr_360px]">
         <div className="rounded-lg border border-ink-100 bg-white p-6">
@@ -66,12 +61,12 @@ export default async function ContactPage() {
             href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-5 text-green-700 hover:bg-green-100"
+            className="flex items-center gap-3 rounded-lg border border-ink-100 bg-white p-5 text-ink-900 hover:border-ink-300"
           >
-            <MessageCircle size={24} />
+            <MessageCircle size={22} className="shrink-0 text-[#128c4a]" />
             <div>
               <p className="text-sm font-bold">{c.whatsappTitle}</p>
-              <p className="text-xs">{c.whatsappText}</p>
+              <p className="text-xs text-ink-500">{c.whatsappText}</p>
             </div>
           </a>
         </div>
