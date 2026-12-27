@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { Plus, Trash2 } from "lucide-react";
 import { Input, Textarea, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -70,7 +71,7 @@ export function ProductForm({
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onReset={keepValues} className="space-y-6">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
 
       <div className="grid gap-5 rounded-xl border border-ink-100 bg-white p-5 sm:grid-cols-2">

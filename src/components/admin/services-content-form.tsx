@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { saveServicesContent } from "@/actions/admin-services";
 import { ContentField as Field, ContentSection as Section } from "@/components/admin/content-fields";
 import { ImageField, ItemListEditor, type ItemField } from "@/components/admin/item-list-editor";
@@ -22,7 +23,7 @@ export function ServicesContentForm({ content: c }: { content: ServicesContent }
   const kinds = [...new Set([...c.machines, ...D.machines].map((m) => m.kind))];
 
   return (
-    <form action={formAction} className="max-w-4xl space-y-6">
+    <form action={formAction} onReset={keepValues} className="max-w-4xl space-y-6">
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
 
       <Section title="Aluguer: máquinas" hint="Cada máquina é um cartão na página. O cliente carrega no cartão e o pedido abre com a máquina escolhida. O tipo serve de filtro.">

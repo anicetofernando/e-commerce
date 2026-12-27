@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { FormAlert } from "@/components/ui/field";
 import { ContentField as Field, ContentSection as Section, ImagePicker } from "@/components/admin/content-fields";
 import { RepeatableList } from "@/components/admin/repeatable-list";
@@ -15,7 +16,7 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
   const D = DEFAULT_HOME_CONTENT;
 
   return (
-    <form action={formAction} className="max-w-4xl space-y-6">
+    <form action={formAction} onReset={keepValues} className="max-w-4xl space-y-6">
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
 
       <Section title="Ordem das secções" hint="Use as setas para mover cada secção para cima ou para baixo e guarde. O topo (hero) fica sempre em primeiro.">

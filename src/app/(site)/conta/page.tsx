@@ -57,9 +57,9 @@ export default async function AccountOverviewPage({ searchParams }: { searchPara
       </h1>
       <p className="mt-1 text-sm text-ink-500">{tr("Esta é a sua área de cliente Albimaq.")}</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className={cn("mt-6 grid grid-cols-2 gap-3 sm:gap-4", cards.length === 5 ? "xl:grid-cols-5" : "xl:grid-cols-4")}>
         {cards.map(({ href, label, count, Icon }) => (
-          <Link key={href} href={href} className="flex items-center gap-3 rounded-lg border border-ink-100 bg-white p-4 hover:border-brand-300">
+          <Link key={href} href={href} className="flex items-center gap-3 rounded-lg border border-ink-100 bg-white p-4 hover:border-brand-300 last:odd:col-span-2 xl:last:odd:col-span-1">
             <Icon className="shrink-0 text-brand-600" size={22} />
             <span className="min-w-0">
               <span className="block text-lg font-bold text-ink-900">{count}</span>

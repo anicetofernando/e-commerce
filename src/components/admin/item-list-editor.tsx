@@ -51,34 +51,38 @@ export function ItemListEditor({ name, items, fields, itemLabel, addLabel, max }
         const title = row.values.name || `${itemLabel} ${i + 1}`;
         return (
           <div key={row.id} className="rounded-lg border border-ink-100 bg-white">
-            <div className="flex items-center gap-2 p-2">
-              {imageKey && (
-                <span className="relative h-10 w-14 shrink-0 overflow-hidden rounded bg-ink-50">
-                  {row.values[imageKey] && <Image src={row.values[imageKey]} alt="" fill sizes="56px" className="object-cover" />}
-                </span>
-              )}
-              <button
-                type="button"
-                aria-expanded={row.open}
-                onClick={() => setRows((r) => r.map((x) => (x.id === row.id ? { ...x, open: !x.open } : x)))}
-                className="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-1 text-left"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-ink-900">{title}</span>
-                  {row.values.capacity && <span className="block truncate text-xs text-ink-500">{row.values.capacity}</span>}
-                </span>
-                <ChevronDown size={16} className={cn("shrink-0 text-ink-400 transition-transform", row.open && "rotate-180")} />
-              </button>
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Subir ${title}`} className={iconButton}><ArrowUp size={15} /></button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={`Descer ${title}`} className={iconButton}><ArrowDown size={15} /></button>
-              <button
-                type="button"
-                onClick={() => confirm(`Apagar "${title}"? Só fica apagado depois de guardar.`) && setRows((r) => r.filter((x) => x.id !== row.id))}
-                aria-label={`Apagar ${title}`}
-                className={cn(iconButton, "hover:bg-red-50 hover:text-red-600")}
-              >
-                <Trash2 size={15} />
-              </button>
+            <div className="flex flex-wrap items-center gap-x-2 p-2 sm:flex-nowrap">
+              <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+                {imageKey && (
+                  <span className="relative h-10 w-14 shrink-0 overflow-hidden rounded bg-ink-50">
+                    {row.values[imageKey] && <Image src={row.values[imageKey]} alt="" fill sizes="56px" className="object-cover" />}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-expanded={row.open}
+                  onClick={() => setRows((r) => r.map((x) => (x.id === row.id ? { ...x, open: !x.open } : x)))}
+                  className="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-1 text-left"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold break-words sm:truncate text-ink-900">{title}</span>
+                    {row.values.capacity && <span className="block truncate text-xs text-ink-500">{row.values.capacity}</span>}
+                  </span>
+                  <ChevronDown size={16} className={cn("shrink-0 text-ink-400 transition-transform", row.open && "rotate-180")} />
+                </button>
+              </div>
+              <div className="ml-auto flex shrink-0 gap-2">
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Subir ${title}`} className={iconButton}><ArrowUp size={15} /></button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={`Descer ${title}`} className={iconButton}><ArrowDown size={15} /></button>
+                <button
+                  type="button"
+                  onClick={() => confirm(`Apagar "${title}"? Só fica apagado depois de guardar.`) && setRows((r) => r.filter((x) => x.id !== row.id))}
+                  aria-label={`Apagar ${title}`}
+                  className={cn(iconButton, "hover:bg-red-50 hover:text-red-600")}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
             </div>
             {row.open && (
               <div className="grid gap-4 border-t border-ink-100 p-4 sm:grid-cols-2">

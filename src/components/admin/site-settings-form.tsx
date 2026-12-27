@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { Input, Select, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { updateSiteSettings } from "@/actions/admin-settings";
@@ -35,7 +36,7 @@ export function SiteSettingsForm({ settings, figures }: { settings: Settings; fi
   const [state, formAction] = useActionState(updateSiteSettings, undefined);
 
   return (
-    <form action={formAction} className="max-w-2xl space-y-5 rounded-xl border border-ink-100 bg-white p-6">
+    <form action={formAction} onReset={keepValues} className="max-w-2xl space-y-5 rounded-xl border border-ink-100 bg-white p-6">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
 
       <div>

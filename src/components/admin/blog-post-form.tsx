@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ export function BlogPostForm({
   const [slugTouched, setSlugTouched] = useState(!!post);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} onReset={keepValues} className="space-y-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
 
       <div className="grid gap-4 rounded-xl border border-ink-100 bg-white p-5 sm:grid-cols-2">

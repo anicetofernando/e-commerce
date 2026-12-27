@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { Select, Textarea, Label, FormAlert } from "@/components/ui/field";
 import { RepeatableList } from "@/components/admin/repeatable-list";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -24,7 +25,7 @@ export function PagesContentForm({ content }: { content: PagesContent }) {
   const L = PAGE_LIMITS;
 
   return (
-    <form action={formAction} className="max-w-4xl space-y-6">
+    <form action={formAction} onReset={keepValues} className="max-w-4xl space-y-6">
       <FormAlert message={state?.message} tone={state?.ok ? "success" : "error"} />
 
       <Section title="Sobre Nós" hint="Os números da empresa nesta página editam-se em Definições → Números da empresa. Troque uma foto de cada vez.">

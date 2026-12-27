@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { keepValues } from "@/lib/keep-values";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
@@ -64,7 +65,7 @@ function EditLogoForm({ partner, onDone }: { partner: PartnerLogo; onDone: () =>
   const boundUpdate = updatePartnerLogo.bind(null, partner.id);
   const [state, formAction] = useActionState(boundUpdate, undefined);
   return (
-    <form action={formAction} className="space-y-3 border-t border-ink-100 bg-ink-50/40 p-5">
+    <form action={formAction} onReset={keepValues} className="space-y-3 border-t border-ink-100 bg-ink-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <LogoFields state={state} partner={partner} />
       <div className="flex gap-2">

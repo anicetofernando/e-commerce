@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { keepValues } from "@/lib/keep-values";
 import { Plus, Pencil, Trash2, X, Ticket } from "lucide-react";
 import { Input, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -102,7 +103,7 @@ function EditCouponForm({ coupon, onDone }: { coupon: Coupon; onDone: () => void
   const boundUpdate = updateCoupon.bind(null, coupon.id);
   const [state, formAction] = useActionState(boundUpdate, undefined);
   return (
-    <form action={formAction} className="space-y-3 border-t border-ink-100 bg-ink-50/40 p-5">
+    <form action={formAction} onReset={keepValues} className="space-y-3 border-t border-ink-100 bg-ink-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <CouponFields state={state} coupon={coupon} />
       <div className="flex gap-2">
