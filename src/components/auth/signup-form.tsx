@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signup } from "@/actions/auth";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function SignupForm({ google }: { google?: React.ReactNode }) {
@@ -41,7 +42,8 @@ export function SignupForm({ google }: { google?: React.ReactNode }) {
 
       <div>
         <Label htmlFor="password">{tr("Palavra-passe")}</Label>
-        <Input id="password" name="password" type="password" placeholder={tr("Mínimo 8 caracteres, com letras e números")} required />
+        <PasswordInput id="password" name="password" autoComplete="new-password" placeholder="••••••••" required />
+        <p className="mt-1.5 text-xs text-ink-500">{tr("Mínimo 8 caracteres, com letras e números")}</p>
         <FieldError messages={state?.errors?.password} />
       </div>
 

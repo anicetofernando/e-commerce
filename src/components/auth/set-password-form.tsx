@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { setInitialPassword } from "@/actions/quotes";
-import { Input, Label, FieldError } from "@/components/ui/field";
+import { Label, FieldError } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function SetPasswordForm() {
@@ -12,15 +13,15 @@ export function SetPasswordForm() {
     <form action={action} className="mt-8 w-full space-y-4 text-left">
       <div>
         <Label htmlFor="password">Palavra-passe</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
-          placeholder="Mínimo 8 caracteres, com letras e números"
+          placeholder="••••••••"
           required
           autoFocus
         />
+        <p className="mt-1.5 text-xs text-ink-500">Mínimo 8 caracteres, com letras e números</p>
         <FieldError messages={state?.errors?.password} />
       </div>
       <SubmitButton className="w-full justify-center" size="lg">

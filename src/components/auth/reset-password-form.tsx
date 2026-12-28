@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import type { AuthFormState } from "@/actions/auth";
-import { Input, Label, FormAlert } from "@/components/ui/field";
+import { Label, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function ResetPasswordForm({
@@ -21,7 +22,8 @@ export function ResetPasswordForm({
 
       <div>
         <Label htmlFor="password">{tr("Nova Palavra-passe")}</Label>
-        <Input id="password" name="password" type="password" placeholder="••••••••" required autoFocus />
+        <PasswordInput id="password" name="password" autoComplete="new-password" placeholder="••••••••" required autoFocus />
+        <p className="mt-1.5 text-xs text-ink-500">{tr("Mínimo 8 caracteres, com letras e números")}</p>
         {state?.errors?.password && <p className="mt-1.5 text-sm text-red-600">{tr(state.errors.password[0])}</p>}
       </div>
 

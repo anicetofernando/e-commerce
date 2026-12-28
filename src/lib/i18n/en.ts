@@ -885,6 +885,8 @@ export const EN: Dictionary = {
   "Repor Palavra-passe": "Reset Password",
   "Escolha uma nova palavra-passe para a sua conta.": "Choose a new password for your account.",
   "Palavra-passe": "Password",
+  "Mostrar palavra-passe": "Show password",
+  "Esconder palavra-passe": "Hide password",
   "Nova Palavra-passe": "New Password",
   "o.seu@email.com": "your@email.com",
   "Esqueceu-se da palavra-passe?": "Forgot your password?",

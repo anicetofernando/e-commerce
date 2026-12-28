@@ -5,6 +5,7 @@ import Link from "next/link";
 import { login } from "@/actions/auth";
 import { Input, Label, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function LoginForm({ next, google }: { next?: string | null; google?: React.ReactNode }) {
@@ -28,7 +29,7 @@ export function LoginForm({ next, google }: { next?: string | null; google?: Rea
             {tr("Esqueceu-se da palavra-passe?")}
           </Link>
         </div>
-        <Input id="password" name="password" type="password" placeholder="••••••••" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="••••••••" required />
       </div>
 
       <SubmitButton className="w-full justify-center" size="lg">
