@@ -1,4 +1,5 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { mapLink } from "@/components/layout/whatsapp";
 import { getSiteSettings } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 
@@ -12,7 +13,12 @@ export async function ContactDetails() {
     <ul className="space-y-4 text-sm">
       <li className="flex items-start gap-3">
         <MapPin size={18} className="mt-0.5 shrink-0 text-brand-600" />
-        <span className="text-ink-600">{settings.address}</span>
+        <span className="text-ink-600">
+          {settings.address}{" "}
+          <a href={mapLink(settings.address)} target="_blank" rel="noopener noreferrer" className="font-semibold whitespace-nowrap text-brand-600 hover:text-brand-700">
+            {tr("Ver no mapa")}
+          </a>
+        </span>
       </li>
       <li className="flex items-start gap-3">
         <Phone size={18} className="mt-0.5 shrink-0 text-brand-600" />

@@ -35,7 +35,7 @@ function SearchFormShell({ variant, q }: { variant: "desktop" | "mobile"; q: str
           name="q"
           defaultValue={q}
           key={q}
-          placeholder={tr("Pesquisar peças, máquinas, serviços, notícias...")}
+          placeholder={tr("Pesquisar peças, máquinas e serviços...")}
           aria-label={tr("Pesquisar em todo o site...")}
           className="h-11 w-full rounded-l-md border border-r-0 border-ink-200 bg-white py-2.5 pr-4 pl-11 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
         />

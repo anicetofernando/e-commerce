@@ -20,7 +20,6 @@ export const MAX_TESTIMONIALS = 6;
 /** Home page blocks under the hero, in their original order; the admin can move them. */
 export const HOME_SECTIONS = {
   marcas: "Marcas",
-  categorias: "Peças por Categoria",
   aluguer: "Aluguer de Máquinas",
   pecas: "Peças (novas, recondicionadas, usadas)",
   manutencao: "Manutenção e Reparação",

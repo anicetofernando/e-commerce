@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 import { Hero } from "@/components/home/hero";
-import { CategoryGrid } from "@/components/home/category-grid";
 import { PromoBanners } from "@/components/home/promo-banners";
 import { BrandsStrip } from "@/components/home/brands-strip";
 import { ClientsMarquee } from "@/components/home/clients-marquee";
@@ -12,7 +11,7 @@ import { TestimonialsSection } from "@/components/home/sections";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
-import { getCategories, getProductsByCondition, getSiteSettings } from "@/lib/data";
+import { getProductsByCondition, getSiteSettings } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import type { HomeSectionKey } from "@/lib/home-content";
 import { getT } from "@/lib/i18n/server";
@@ -21,8 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const tr = await getT();
-  const [categories, novas, recondicionadas, usadas, brands, settings] = await Promise.all([
-    getCategories(),
+  const [novas, recondicionadas, usadas, brands, settings] = await Promise.all([
     getProductsByCondition("NOVO", 8),
     getProductsByCondition("RECONDICIONADO", 8),
     getProductsByCondition("USADO", 8),
@@ -36,11 +34,6 @@ export default async function Home() {
     marcas: (
       <Reveal variant="fade">
         <BrandsStrip brands={brands} />
-      </Reveal>
-    ),
-    categorias: (
-      <Reveal>
-        <CategoryGrid categories={categories} />
       </Reveal>
     ),
     aluguer: <ServiceBanner id="aluguer" service={services.aluguer} />,

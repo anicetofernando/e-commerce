@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getSiteUrl } from "@/lib/email";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,12 +14,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "ALBIMAQ - Venda, Aluguer, Manutenção e Reparação",
     template: "%s - Albimaq Oficial",
   },
   description:
     "Peças originais e alternativas para escavadoras, retroescavadoras, pás carregadoras e equipamento pesado. Entrega em todo Moçambique.",
+  // The picture shown when a link is shared is opengraph-image.png.
+  openGraph: { siteName: "Albimaq", type: "website", locale: "pt_MZ" },
 };
 
 export default function RootLayout({
