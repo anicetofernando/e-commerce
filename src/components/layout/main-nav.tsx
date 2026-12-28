@@ -4,24 +4,18 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, LayoutGrid, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 import { useT } from "@/components/i18n";
 
-type MenuKey = "empresa" | "servicos" | "pecas" | null;
+type MenuKey = "categorias" | "servicos" | null;
 
 const CONDITION_LINKS = [
   { href: "/loja?condicao=NOVO", label: "Novas" },
   { href: "/loja?condicao=RECONDICIONADO", label: "Recondicionadas" },
   { href: "/loja?condicao=USADO", label: "Usadas" },
-];
-
-const COMPANY_LINKS = [
-  { href: "/sobre", label: "Sobre Nós" },
-  { href: "/faq", label: "Perguntas Frequentes" },
-  { href: "/termos-condicoes", label: "Termos e Condições" },
 ];
 
 export function MainNav({
@@ -62,7 +56,7 @@ export function MainNav({
     closeTimer.current = setTimeout(() => setOpen(null), 160);
   };
 
-  const trigger = (key: Exclude<MenuKey, null>, label: string) => (
+  const trigger = (key: Exclude<MenuKey, null>, label: string, icon?: ReactNode) => (
     <button
       type="button"
       onMouseEnter={(e) => {
@@ -76,8 +70,10 @@ export function MainNav({
       className={cn(
         "relative flex h-full items-center gap-1 px-3.5 text-white/90 transition-colors hover:text-white",
         open === key && "text-white",
+        icon && "mr-2 gap-2 bg-brand-700 px-4 text-white",
       )}
     >
+      {icon}
       {tr(label)}
       <ChevronDown size={14} className={cn("transition-transform duration-300", open === key && "rotate-180")} />
       <span
@@ -109,12 +105,11 @@ export function MainNav({
 
   return (
     <nav ref={navRef} className="relative flex h-12 items-stretch text-sm font-semibold">
+      {trigger("categorias", "Categorias", <LayoutGrid size={17} aria-hidden />)}
       {link(homeHref, "Início")}
-      {trigger("empresa", "Empresa")}
       {trigger("servicos", "Serviços")}
-      {trigger("pecas", "Peças")}
-      {link("/marcas", "Marcas")}
-      {link("/blog", "Notícias")}
+      {link("/galeria", "Galeria")}
+      {link("/sobre", "Sobre Nós")}
       {link("/contacto", "Contacto")}
 
       <Link
@@ -123,14 +118,6 @@ export function MainNav({
       >
         {tr("Pedir Cotação")}
       </Link>
-
-      <Panel open={open === "empresa"} onEnter={() => enter("empresa")} onLeave={leave} className="left-0 w-64">
-        {COMPANY_LINKS.map((l) => (
-          <Link key={l.href} href={l.href} onClick={() => setOpen(null)} className="block rounded-md px-3 py-2 font-medium text-ink-700 hover:bg-ink-50 hover:text-brand-700">
-            {tr(l.label)}
-          </Link>
-        ))}
-      </Panel>
 
       <Panel open={open === "servicos"} onEnter={() => enter("servicos")} onLeave={leave} className="left-0 w-full">
         <div className="grid grid-cols-4 gap-4">
@@ -146,7 +133,7 @@ export function MainNav({
         </div>
       </Panel>
 
-      <Panel open={open === "pecas"} onEnter={() => enter("pecas")} onLeave={leave} className="left-0 w-full">
+      <Panel open={open === "categorias"} onEnter={() => enter("categorias")} onLeave={leave} className="left-0 w-full">
         <div className="grid grid-cols-[1fr_260px] gap-6">
           <div>
           <div className="mb-3 flex items-center gap-2 border-b border-ink-100 pb-3">
@@ -162,7 +149,7 @@ export function MainNav({
               </Link>
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-1">
+          <div className="grid max-h-[60vh] grid-cols-3 gap-1 overflow-y-auto">
             {categories.map((c) => (
               <Link
                 key={c.id}

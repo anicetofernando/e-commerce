@@ -1,0 +1,20 @@
+/** Clients whose logos came with the site; the panel can bring them in to change them. */
+export const DEFAULT_PARTNERS = [
+  { name: "Acess", imageUrl: "/images/clients/acess.png", position: 0 },
+  { name: "Cornelder", imageUrl: "/images/clients/cornelder.png", position: 1 },
+  { name: "Barcelona Técnica", imageUrl: "/images/clients/barceltecnica.png", position: 2 },
+  { name: "Fertilizer", imageUrl: "/images/clients/fertilizer.png", position: 3 },
+  { name: "Sunnline", imageUrl: "/images/clients/sunnline.png", position: 4 },
+  { name: "CCIS", imageUrl: "/images/clients/ccis.png", position: 5 },
+  { name: "Trentyre", imageUrl: "/images/clients/trentyre.png", position: 6 },
+  { name: "Explosivo", imageUrl: "/images/clients/explosivo.png", position: 7 },
+  { name: "Steinweg", imageUrl: "/images/clients/steinweg.png", position: 8 },
+  { name: "Sousa", imageUrl: "/images/clients/sousa.png", position: 9 },
+  { name: "Revimo", imageUrl: "/images/clients/revimo.png", position: 10 },
+  { name: "MSC", imageUrl: "/images/clients/msc.png", position: 11 },
+  { name: "NBC", imageUrl: "/images/clients/nbc.png", position: 12 },
+  { name: "ETG", imageUrl: "/images/clients/etg.png", position: 13 },
+  { name: "Elevação", imageUrl: "/images/clients/elevacao.png", position: 14 },
+  { name: "Capital", imageUrl: "/images/clients/capital.gif", position: 15 },
+  { name: "Bolloré", imageUrl: "/images/clients/bolore.png", position: 16 },
+];

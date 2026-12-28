@@ -10,14 +10,13 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/loja", changeFrequency: "daily", priority: 0.9 },
   { path: "/marcas", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/blog", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/galeria", changeFrequency: "weekly", priority: 0.6 },
   { path: "/servicos", changeFrequency: "monthly", priority: 0.5 },
   { path: "/servicos/aluguer", changeFrequency: "monthly", priority: 0.6 },
   { path: "/servicos/transporte", changeFrequency: "monthly", priority: 0.6 },
   { path: "/servicos/manutencao", changeFrequency: "monthly", priority: 0.6 },
   { path: "/sobre", changeFrequency: "monthly", priority: 0.4 },
   { path: "/contacto", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/faq", changeFrequency: "monthly", priority: 0.3 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

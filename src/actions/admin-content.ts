@@ -1,5 +1,6 @@
 "use server";
 
+import { DEFAULT_PARTNERS } from "@/lib/default-partners";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -170,6 +171,14 @@ export async function updatePartnerLogo(id: string, _prevState: AuthFormState, f
   revalidatePath("/admin/parceiros");
   revalidatePath("/");
   return { message: "Parceiro atualizado com sucesso." };
+}
+
+/** Brings the clients shown by default into the panel, to be changed or removed there. */
+export async function importDefaultPartners() {
+  await requireAdmin();
+  if ((await prisma.partnerLogo.count()) === 0) await prisma.partnerLogo.createMany({ data: DEFAULT_PARTNERS });
+  revalidatePath("/admin/parceiros");
+  revalidatePath("/");
 }
 
 export async function deletePartnerLogo(id: string) {

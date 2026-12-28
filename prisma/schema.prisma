@@ -386,6 +386,18 @@ model BlogPost {
   publishedAt   DateTime @default(now())
 }
 
+/// An event with its photos on the Galeria page: birthdays, celebrations…
+model GalleryAlbum {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  category    String   @default("")
+  eventDate   DateTime
+  photos      String[]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
 model HeroSlide {
   id                String  @id @default(cuid())
   headlineMain      String

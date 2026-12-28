@@ -55,7 +55,7 @@ export type HomeContent = {
 };
 
 export const ACTIVITY_LINKS: Record<ActivityKey, string> = {
-  pecas: "/servicos/pecas",
+  pecas: "/loja",
   aluguer: "/servicos/aluguer",
   transporte: "/servicos/transporte",
   manutencao: "/servicos/manutencao",

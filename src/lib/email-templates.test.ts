@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, orderStatusEmail, shouldNotifyOrderStatus } from "./email-templates";
+import { escapeHtml, newContactAdminEmail, newOrderAdminEmail, orderStatusEmail, shouldNotifyOrderStatus } from "./email-templates";
 
 const base = { orderNumber: "ALB-123", customerName: "Ana" };
 
@@ -39,5 +39,25 @@ describe("shouldNotifyOrderStatus", () => {
 describe("escapeHtml", () => {
   it("escapes quotes and ampersands", () => {
     expect(escapeHtml(`a&"'`)).toBe("a&amp;&quot;&#39;");
+  });
+});
+
+describe("company notices", () => {
+  it("carries the contact message, escaped", () => {
+    const html = newContactAdminEmail(
+      { name: "<b>Ana</b>", email: "ana@x.mz", phone: "841234567", subject: "Filtro", message: "Olá\nPreciso <i>já</i>" },
+      "https://x/admin/mensagens",
+    );
+    expect(html).not.toContain("<b>Ana</b>");
+    expect(html).toContain("Olá<br />Preciso &lt;i&gt;já&lt;/i&gt;");
+    expect(html).toContain("https://x/admin/mensagens");
+  });
+  it("lists what was ordered", () => {
+    const html = newOrderAdminEmail({
+      ...base, customerEmail: "ana@x.mz", customerPhone: "841234567", payment: "M-Pesa", total: "10 MTn",
+      items: [{ name: "Filtro", quantity: 2 }], adminUrl: "https://x/admin/encomendas/1",
+    });
+    expect(html).toContain("2 × Filtro");
+    expect(html).toContain("ALB-123");
   });
 });

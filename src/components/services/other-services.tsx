@@ -15,7 +15,7 @@ export async function OtherServices({ current }: { current: string }) {
         <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
           {all.filter((s) => s.key !== current).map((s) => (
             <li key={s.key}>
-              <Link href={`/servicos/${s.key}`} className="font-semibold text-brand-600 hover:underline">{tr(s.title)}</Link>
+              <Link href={s.key === "pecas" ? "/loja" : `/servicos/${s.key}`} className="font-semibold text-brand-600 hover:underline">{tr(s.title)}</Link>
             </li>
           ))}
         </ul>

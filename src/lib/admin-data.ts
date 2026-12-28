@@ -278,6 +278,10 @@ export async function getAdminPromoBanners() {
   return prisma.promoBanner.findMany({ orderBy: { position: "asc" } });
 }
 
+export async function getAdminGalleryAlbums() {
+  return prisma.galleryAlbum.findMany({ orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }] });
+}
+
 export async function getAdminPartnerLogos() {
   return prisma.partnerLogo.findMany({ orderBy: { position: "asc" } });
 }

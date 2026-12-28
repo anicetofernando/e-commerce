@@ -47,7 +47,7 @@ export default async function ServicosPage() {
                 <p className="mt-3 leading-relaxed text-ink-600">{tr(service.description)}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-5">
                   <Button href={service.href}>{tr(service.button)}</Button>
-                  <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">{tr("Saber mais")}</Link>
+                  {id !== "pecas" && <Link href={`/servicos/${id}`} className="text-sm font-semibold text-brand-600 hover:underline">{tr("Saber mais")}</Link>}
                 </div>
               </div>
             </section>

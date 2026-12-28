@@ -8,7 +8,7 @@ import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
-import { createPartnerLogo, deletePartnerLogo, updatePartnerLogo } from "@/actions/admin-content";
+import { createPartnerLogo, deletePartnerLogo, importDefaultPartners, updatePartnerLogo } from "@/actions/admin-content";
 import type { AuthFormState } from "@/actions/auth";
 
 type PartnerLogo = {
@@ -130,7 +130,19 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
             {editingId === p.id && <EditLogoForm partner={p} onDone={() => setEditingId(null)} />}
           </div>
         ))}
-        {partners.length === 0 && <p className="py-10 text-center text-sm text-ink-500">Nenhum parceiro adicionado ainda.</p>}
+        {partners.length === 0 && (
+          <div className="space-y-3 px-5 py-10 text-center text-sm text-ink-600">
+            <p>O site mostra os logótipos dos clientes que vieram com ele. Traga-os para aqui para os mudar ou retirar.</p>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => startTransition(() => importDefaultPartners())}
+              className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            >
+              Trazer os logótipos para a lista
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

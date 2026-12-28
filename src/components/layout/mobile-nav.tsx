@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown, Phone, ArrowRight } from "lucide-react";
+import { Menu, X, ChevronDown, Phone, ArrowRight, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
@@ -21,10 +21,10 @@ export function MobileNav({
 }) {
   const tr = useT();
   const [open, setOpen] = useState(false);
-  const [section, setSection] = useState<string | null>("servicos");
+  const [section, setSection] = useState<string | null>("categorias");
   const close = () => setOpen(false);
 
-  const group = (key: string, label: string, children: React.ReactNode) => (
+  const group = (key: string, label: string, children: React.ReactNode, icon?: React.ReactNode) => (
     <div className="border-b border-ink-100">
       <button
         type="button"
@@ -32,7 +32,10 @@ export function MobileNav({
         className="flex w-full items-center justify-between px-5 py-3.5 text-sm font-bold text-ink-900"
         aria-expanded={section === key}
       >
-        {tr(label)}
+        <span className="flex items-center gap-2.5">
+          {icon}
+          {tr(label)}
+        </span>
         <ChevronDown size={16} className={cn("text-ink-400 transition-transform duration-300", section === key && "rotate-180")} />
       </button>
       <div
@@ -88,25 +91,25 @@ export function MobileNav({
               {tr("Início")}
             </Link>
             {group(
+              "categorias",
+              "Categorias",
+              [
+                item("/loja", "Todas as peças"),
+                ...categories.map((c) => item(`/loja?categoria=${c.slug}`, c.name)),
+                item("/marcas", "Encontrar por máquina"),
+              ],
+              <LayoutGrid size={18} className="text-brand-600" aria-hidden />,
+            )}
+            {group(
               "servicos",
               "Serviços",
               activities.map((a) => item(a.href, a.title)),
             )}
-            {group("pecas", "Peças", [
-              item("/loja", "Todas as peças"),
-              item("/marcas", "Encontrar por máquina"),
-              item("/loja?condicao=NOVO", "Peças novas"),
-              item("/loja?condicao=RECONDICIONADO", "Peças recondicionadas"),
-              item("/loja?condicao=USADO", "Peças usadas"),
-              ...categories.map((c) => item(`/loja?categoria=${c.slug}`, c.name)),
-            ])}
-            {group("empresa", "Empresa", [
-              item("/sobre", "Sobre Nós"),
-              item("/blog", "Notícias"),
-              item("/faq", "Perguntas Frequentes"),
-            ])}
-            <Link href="/marcas" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
-              {tr("Marcas")}
+            <Link href="/galeria" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
+              {tr("Galeria")}
+            </Link>
+            <Link href="/sobre" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
+              {tr("Sobre Nós")}
             </Link>
             <Link href="/contacto" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
               {tr("Contacto")}

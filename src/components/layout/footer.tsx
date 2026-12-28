@@ -10,8 +10,8 @@ import { getT } from "@/lib/i18n/server";
 const COMPANY_LINKS = [
   { href: "/sobre", label: "Sobre Nós" },
   { href: "/servicos", label: "Serviços" },
-  { href: "/blog", label: "Notícias" },
-  { href: "/faq", label: "Perguntas Frequentes" },
+  { href: "/galeria", label: "Galeria" },
+  { href: "/sobre#perguntas", label: "Perguntas Frequentes" },
   { href: "/contacto", label: "Contacto" },
 ];
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_PARTNERS } from "@/lib/default-partners";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { findProductIds } from "@/lib/product-search";
@@ -263,6 +264,11 @@ export async function getBlogPostBySlug(slug: string) {
   return prisma.blogPost.findFirst({ where: { slug, publishedAt: { lte: new Date() } } });
 }
 
+/** Albums on the gallery page, latest event first. */
+export async function getGalleryAlbums() {
+  return prisma.galleryAlbum.findMany({ where: { isActive: true }, orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }] });
+}
+
 export async function getOrderByNumber(orderNumber: string) {
   const order = await prisma.order.findUnique({
     where: { orderNumber },
@@ -366,22 +372,6 @@ export async function getSystemFigures(): Promise<SystemFigures> {
   };
 }
 
-/** Pictures of real parts: the admin's gallery, then the products that have a photo of their own. */
-export async function getPartPhotos() {
-  const { servicesContent } = await getSiteSettings();
-  const images = await prisma.productImage.findMany({
-    // Products without a photo use the drawing (.svg) of their category.
-    where: { product: { isActive: true }, NOT: { url: { endsWith: ".svg" } } },
-    orderBy: [{ productId: "asc" }, { position: "asc" }],
-    take: 200,
-    select: { url: true, product: { select: { name: true, slug: true } } },
-  });
-  return [
-    ...servicesContent.photos.map((p) => ({ ...p, slug: null as string | null })),
-    ...images.map((i) => ({ name: i.product.name, image: i.url, slug: i.product.slug })),
-  ];
-}
-
 /** Card data with the store-wide quote mode applied to every product. */
 async function toCards(products: Parameters<typeof toCardData>[0][]): Promise<ProductCardData[]> {
   const { quoteOnlyMode } = await getSiteSettings();
@@ -467,7 +457,10 @@ export async function getPromoBanners() {
 }
 
 export async function getPartnerLogos() {
-  return prisma.partnerLogo.findMany({ where: { isActive: true }, orderBy: { position: "asc" } });
+  const partners = await prisma.partnerLogo.findMany({ orderBy: { position: "asc" } });
+  // Until the panel has its own list, the company's known clients are shown.
+  if (partners.length === 0) return DEFAULT_PARTNERS.map((p) => ({ ...p, id: p.imageUrl }));
+  return partners.filter((p) => p.isActive);
 }
 
 export async function getPriceBounds() {

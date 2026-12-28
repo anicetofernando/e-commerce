@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { keepValues } from "@/lib/keep-values";
 import { saveServicesContent } from "@/actions/admin-services";
 import { ContentField as Field, ContentSection as Section } from "@/components/admin/content-fields";
-import { ImageField, ItemListEditor, type ItemField } from "@/components/admin/item-list-editor";
-import { FormAlert, Label } from "@/components/ui/field";
+import { ItemListEditor, type ItemField } from "@/components/admin/item-list-editor";
+import { FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ICON_LABELS } from "@/lib/content-icons";
 import { DEFAULT_SERVICES_CONTENT as D, SERVICE_LIMITS as L, type ServicesContent } from "@/lib/services-content";
@@ -19,7 +19,6 @@ const image: ItemField = { key: "image", label: "Foto (JPG, PNG ou WebP)", kind:
 /** Admin form for everything listed in the service pages. */
 export function ServicesContentForm({ content: c }: { content: ServicesContent }) {
   const [state, formAction] = useActionState(saveServicesContent, undefined);
-  const [banner, setBanner] = useState(c.partsBanner);
   const kinds = [...new Set([...c.machines, ...D.machines].map((m) => m.kind))];
 
   return (
@@ -50,18 +49,14 @@ export function ServicesContentForm({ content: c }: { content: ServicesContent }
         <ItemListEditor name="trades" items={c.trades} max={L.items} itemLabel="Serviço" addLabel="Adicionar serviço" fields={[name, { key: "icon", label: "Ícone", kind: "select", options: Object.entries(ICON_LABELS).map(([value, label]) => ({ value, label })) }, description, specs]} />
       </Section>
 
-      <Section title="Venda de peças" hint="A janela de fotos mostra esta galeria e, a seguir, as fotos dos produtos que já têm fotografia própria.">
-        <Field label="Título da página" name="partsTitle" value={c.partsTitle} placeholder={D.partsTitle} max={L.short} />
+      <Section title="Venda de peças" hint="Aparece na página Serviços. O botão abre a loja, com os filtros e os produtos.">
+        <Field label="Título" name="partsTitle" value={c.partsTitle} placeholder={D.partsTitle} max={L.short} />
         <Field label="Descrição" name="partsDescription" value={c.partsDescription} placeholder={D.partsDescription} max={L.text} long />
-        <div>
-          <Label htmlFor="partsBanner">Foto do topo (vazia volta à original)</Label>
-          <ImageField id="partsBanner" name="partsBanner" value={banner} onChange={setBanner} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Título das fotos" name="photosTitle" value={c.photosTitle} placeholder={D.photosTitle} max={L.short} />
-          <Field label="Texto das fotos" name="photosIntro" value={c.photosIntro} placeholder={D.photosIntro} max={L.text} />
-        </div>
-        <ItemListEditor name="photos" items={c.photos} max={L.items} itemLabel="Foto" addLabel="Adicionar foto" fields={[name, image]} />
+        {/* No page shows these any more; sent as they are so that nothing saved is lost. */}
+        <input type="hidden" name="partsBanner" value={c.partsBanner} />
+        <input type="hidden" name="photosTitle" value={c.photosTitle} />
+        <input type="hidden" name="photosIntro" value={c.photosIntro} />
+        <input type="hidden" name="photos" value={JSON.stringify(c.photos)} />
       </Section>
 
       <div className="sticky bottom-0 flex items-center justify-between gap-4 rounded-xl border border-ink-100 bg-white/95 p-4 shadow-lg backdrop-blur">

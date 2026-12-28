@@ -159,6 +159,46 @@ export function contactReceivedEmail(name: string) {
   );
 }
 
+/** To the company inbox whenever someone writes through the contact form. */
+export function newContactAdminEmail(p: { name: string; email: string; phone: string; subject: string; message: string }, adminUrl: string) {
+  return layout(
+    "Nova mensagem do site",
+    `
+      <p style="margin: 0;">Chegou uma mensagem pelo formulário de contacto.</p>
+      ${panel(
+        `<strong>${escapeHtml(p.name)}</strong><br />${escapeHtml(p.email)}${p.phone ? `<br />${escapeHtml(p.phone)}` : ""}<br /><br /><strong>${escapeHtml(p.subject)}</strong><br />${escapeHtml(p.message).replace(/\n/g, "<br />")}`,
+      )}
+      <p style="margin: 0;">Pode responder diretamente a este email: a resposta vai para o cliente.</p>
+      ${button(adminUrl, "Abrir no painel")}
+    `,
+    escapeHtml(`${p.name}: ${p.subject}`),
+  );
+}
+
+/** To the company inbox whenever an order arrives. */
+export function newOrderAdminEmail(p: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  payment: string;
+  total: string;
+  items: { name: string; quantity: number }[];
+  adminUrl: string;
+}) {
+  return layout(
+    "Nova encomenda",
+    `
+      <p style="margin: 0;">Chegou uma nova encomenda pelo site.</p>
+      ${panel(
+        `Encomenda: <strong>${p.orderNumber}</strong><br />Total: <strong>${p.total}</strong><br />Pagamento: ${escapeHtml(p.payment)}<br /><br /><strong>${escapeHtml(p.customerName)}</strong><br />${escapeHtml(p.customerPhone)}<br />${escapeHtml(p.customerEmail)}<br /><br />${p.items.map((i) => `${i.quantity} × ${escapeHtml(i.name)}`).join("<br />")}`,
+      )}
+      ${button(p.adminUrl, "Abrir no painel")}
+    `,
+    escapeHtml(`${p.orderNumber} · ${p.customerName}`),
+  );
+}
+
 const ORDER_STATUS_MESSAGES: Partial<Record<OrderStatus, string>> = {
   CONFIRMADA: "A sua encomenda foi confirmada e vai ser preparada em breve.",
   EM_PROCESSAMENTO: "Estamos a preparar a sua encomenda.",

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { getSiteUrl, sendEmail } from "@/lib/email";
 import { orderConfirmationEmail } from "@/lib/email-templates";
+import { notifyCompanyOfOrder } from "@/lib/order-notice";
 import { formatCurrency } from "@/lib/utils";
 
 export async function POST(request: Request) {
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
           ordersUrl: order.userId ? `${getSiteUrl()}/conta/pedidos` : null,
         }),
       });
+      await notifyCompanyOfOrder(orderNumber);
     }
   }
 

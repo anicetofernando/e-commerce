@@ -28,6 +28,7 @@ import {
   Calculator,
   Ticket,
   Send,
+  Images,
   Menu,
   X,
 } from "lucide-react";
@@ -66,7 +67,8 @@ const NAV_GROUPS = [
       { href: "/admin/paginas", label: "Páginas", icon: FileText },
       { href: "/admin/servicos", label: "Serviços e Máquinas", icon: Truck },
       { href: "/admin/promocoes", label: "Promoções", icon: Megaphone },
-      { href: "/admin/parceiros", label: "Parceiros", icon: Handshake },
+      { href: "/admin/parceiros", label: "Clientes no Início", icon: Handshake },
+      { href: "/admin/galeria", label: "Galeria", icon: Images },
       { href: "/admin/blog", label: "Notícias", icon: Newspaper },
       { href: "/admin/newsletter", label: "Newsletter", icon: Send },
     ],

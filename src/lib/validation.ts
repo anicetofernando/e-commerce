@@ -1,3 +1,4 @@
+import { MAX_ALBUM_PHOTOS } from "@/lib/gallery";
 import { z } from "zod";
 import { EquipmentType, OrderStatus, PaymentMethod, PaymentStatus, Province, ProductCondition, DiscountType } from "@/generated/prisma/client";
 
@@ -196,6 +197,19 @@ export const adminBlogPostSchema = z.object({
 });
 
 export type AdminBlogPostInput = z.infer<typeof adminBlogPostSchema>;
+
+export const adminGalleryAlbumSchema = z.object({
+  title: z.string().trim().min(2, "Introduza o título.").max(120, "Máximo 120 caracteres."),
+  description: z.string().trim().max(600, "Máximo 600 caracteres."),
+  category: z.string().trim().max(40, "Máximo 40 caracteres."),
+  eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T00:00:00Z`)),
+  photos: z
+    // Only photos the site can show: its own, or the ones uploaded in the panel.
+    .array(z.string().regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/, "Envie a foto pelo botão."))
+    .min(1, "Escolha pelo menos uma foto.")
+    .max(MAX_ALBUM_PHOTOS, `Cada álbum leva até ${MAX_ALBUM_PHOTOS} fotos.`),
+  isActive: z.boolean(),
+});
 
 export const adminHeroSlideSchema = z.object({
   headlineMain: z.string().trim().min(2, "Introduza o título principal."),

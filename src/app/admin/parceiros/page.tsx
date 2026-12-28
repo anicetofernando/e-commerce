@@ -11,7 +11,7 @@ export default async function AdminPartnersPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Parceiros" description="Logótipos de empresas parceiras no carrossel da página inicial." />
+      <AdminPageHeader title="Clientes no Início" description="Logótipos dos clientes no carrossel da página inicial." />
       <PartnerLogoManager partners={partners} />
     </div>
   );

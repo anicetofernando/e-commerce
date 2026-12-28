@@ -1,5 +1,5 @@
 import "server-only";
-import { getBlogPosts, getBrandsWithModels, getCategories, getSiteSettings } from "@/lib/data";
+import { getBlogPosts, getBrandsWithModels, getCategories, getGalleryAlbums, getSiteSettings } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 import { EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
 import { SERVICE_KEYS } from "@/lib/pages-content";
@@ -11,7 +11,7 @@ export type SearchGroup = { title: string; entries: SearchEntry[] };
 /** Everything on the website besides the parts: machines, services, brands, news and pages. */
 export async function searchSite(q: string): Promise<SearchGroup[]> {
   const tr = await getT();
-  const [settings, categories, brands, posts] = await Promise.all([getSiteSettings(), getCategories(), getBrandsWithModels(), getBlogPosts()]);
+  const [settings, categories, brands, posts, albums] = await Promise.all([getSiteSettings(), getCategories(), getBrandsWithModels(), getBlogPosts(), getGalleryAlbums()]);
   const { pagesContent: pages, servicesContent: services, homeContent: home } = settings;
 
   // Found in either language, shown in the one of the page.
@@ -33,7 +33,7 @@ export async function searchSite(q: string): Promise<SearchGroup[]> {
       entries: [
         ...ACTIVITY_KEYS.map((k) => entry("Serviço", home.activities[k].title, ACTIVITY_LINKS[k], [home.activities[k].description])),
         ...SERVICE_KEYS.map((k) => entry("Serviço", pages.services.items[k].title, `/servicos/${k}`, [pages.services.items[k].description])),
-        entry("Serviço", services.partsTitle, "/servicos/pecas", [services.partsDescription]),
+        entry("Serviço", services.partsTitle, "/loja", [services.partsDescription]),
         ...list("Aluguer de máquinas", "/servicos/aluguer#lista", services.machines, (m) => [m.kind, m.capacity]),
         ...list("Transporte de máquinas", "/servicos/transporte#lista", services.transport, (t) => [t.capacity]),
         ...list("Oficina", "/servicos/manutencao#lista", services.trades, () => []),
@@ -54,10 +54,14 @@ export async function searchSite(q: string): Promise<SearchGroup[]> {
       entries: posts.map((p) => entry("Notícia", p.title, `/blog/${p.slug}`, [p.excerpt, p.content.replace(/<[^>]+>/g, " "), p.category, p.author], p.coverImageUrl)),
     },
     {
+      title: "Galeria",
+      entries: albums.map((a) => entry("Galeria", a.title, "/galeria", [a.description, a.category], a.photos[0])),
+    },
+    {
       title: "Páginas",
       entries: [
         entry("Página", pages.about.title, "/sobre", [pages.about.storyTitle, ...pages.about.story, ...pages.about.values.flatMap((v) => [v.title, v.text])]),
-        ...pages.faq.items.map((f) => entry("Perguntas Frequentes", f.question, "/faq", [f.answer])),
+        ...pages.faq.items.map((f) => entry("Perguntas Frequentes", f.question, "/sobre#perguntas", [f.answer])),
         entry("Página", pages.contact.title, "/contacto", [pages.contact.intro, settings.address, settings.phonePrimary, settings.phoneSecondary, settings.email, settings.hours]),
         entry("Página", "Pedir Cotação", "/cotacao", ["Peça, aluguer, transporte ou reparação: respondemos com o preço."]),
         entry("Página", "Marcas", "/marcas"),

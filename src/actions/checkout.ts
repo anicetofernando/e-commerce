@@ -10,6 +10,7 @@ import { sendEmail, getSiteUrl } from "@/lib/email";
 import { orderConfirmationEmail } from "@/lib/email-templates";
 import { stripe, STRIPE_CURRENCY } from "@/lib/stripe";
 import { getSiteSettings } from "@/lib/data";
+import { notifyCompanyOfOrder } from "@/lib/order-notice";
 import { rememberGuestOrder } from "@/lib/order-access";
 
 export type CheckoutItemInput = {
@@ -208,6 +209,7 @@ export async function placeOrder(input: CheckoutSubmission): Promise<CheckoutRes
       ordersUrl: user ? `${getSiteUrl()}/conta/pedidos` : null,
     }),
   });
+  await notifyCompanyOfOrder(orderNumber);
 
   return { success: true, orderNumber };
 }

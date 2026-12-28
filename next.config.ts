@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
     // (Vercel caps a request body at 4.5 MB).
     serverActions: { bodySizeLimit: "4mb" },
   },
+  // Pages that moved: old links and search results still arrive.
+  redirects: async () => [
+    { source: "/faq", destination: "/sobre#perguntas", permanent: false },
+    { source: "/servicos/pecas", destination: "/loja", permanent: false },
+  ],
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "inline",
