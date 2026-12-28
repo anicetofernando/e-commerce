@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Menu, X, ChevronDown, Phone, ArrowRight, LayoutGrid } from "lucide-react";
+import { Menu, X, ChevronDown, Phone, ArrowRight, LayoutGrid, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Activity } from "@/components/home/activities";
 import type { CategoryNavData } from "@/lib/types";
 import { useT } from "@/components/i18n";
+import { CONDITION_LINKS } from "@/components/layout/main-nav";
 
 export function MobileNav({
   categories,
@@ -44,17 +46,11 @@ export function MobileNav({
           section === key ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
-        <div className="overflow-hidden">
+        <div className="overflow-hidden" inert={section !== key}>
           <div className="pb-3">{children}</div>
         </div>
       </div>
     </div>
-  );
-
-  const item = (href: string, label: string) => (
-    <Link key={href} href={href} onClick={close} className="block px-5 py-2 text-sm text-ink-600 hover:text-brand-600">
-      {tr(label)}
-    </Link>
   );
 
   return (
@@ -93,17 +89,68 @@ export function MobileNav({
             {group(
               "categorias",
               "Categorias",
-              [
-                item("/loja", "Todas as peças"),
-                ...categories.map((c) => item(`/loja?categoria=${c.slug}`, c.name)),
-                item("/marcas", "Encontrar por máquina"),
-              ],
+              <>
+                <div className="flex flex-wrap items-center gap-2 px-5 pt-1 pb-3">
+                  <span className="text-xs font-medium text-ink-500">{tr("Estado:")}</span>
+                  {CONDITION_LINKS.map((l) => (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={close}
+                      className="flex h-9 items-center rounded border border-ink-200 px-2.5 text-xs font-medium text-ink-700"
+                    >
+                      {tr(l.label)}
+                    </Link>
+                  ))}
+                </div>
+                <ul>
+                  {categories.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={`/loja?categoria=${c.slug}`}
+                        onClick={close}
+                        className="flex items-center gap-3 px-5 py-2 text-sm font-medium text-ink-700 active:bg-brand-50"
+                      >
+                        <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-ink-50">
+                          {c.imageUrl && <Image src={c.imageUrl} alt="" fill sizes="40px" className="object-cover" />}
+                        </span>
+                        <span className="min-w-0 leading-tight">
+                          {tr(c.name)}
+                          <span className="block text-xs font-normal text-ink-500">{c.productCount}{tr(" peças")}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="grid gap-2 px-5 pt-3">
+                  <Link href="/marcas" onClick={close} className="flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-3 text-sm font-semibold text-white">
+                    <Search size={15} aria-hidden />{tr(" Encontrar por máquina")}
+                  </Link>
+                  <Link href="/loja" onClick={close} className="flex h-11 items-center justify-center rounded-md border border-ink-200 px-3 text-sm font-semibold text-ink-900">
+                    {tr("Ver todas as peças")}
+                  </Link>
+                </div>
+              </>,
               <LayoutGrid size={18} className="text-brand-600" aria-hidden />,
             )}
             {group(
               "servicos",
               "Serviços",
-              activities.map((a) => item(a.href, a.title)),
+              <ul>
+                {activities.map((a) => (
+                  <li key={a.key}>
+                    <Link href={a.href} onClick={close} className="flex items-center gap-3 px-5 py-2 active:bg-brand-50">
+                      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md bg-white">
+                        <Image src={a.image} alt="" fill sizes="96px" className="object-contain" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-ink-900">{tr(a.title)}</span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">{tr(a.description)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>,
             )}
             <Link href="/galeria" onClick={close} className="block border-b border-ink-100 px-5 py-3.5 text-sm font-bold text-ink-900">
               {tr("Galeria")}

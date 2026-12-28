@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 type Brand = { id: string; name: string; logo?: string };
 
-/** Two rows of brands. While they fit they stand still; with more, the columns slide by themselves. */
+/** One row of brands, never a second one. While they fit they stand still; with more, the row slides by itself. */
 export function BrandsCarousel({ brands }: { brands: Brand[] }) {
   const tr = useT();
   const track = useRef<HTMLUListElement>(null);
@@ -48,10 +48,10 @@ export function BrandsCarousel({ brands }: { brands: Brand[] }) {
     <div className="relative" onMouseEnter={pause} onMouseLeave={resume} onFocus={pause} onBlur={resume} onTouchStart={pause} onTouchEnd={() => setTimeout(resume, 4000)}>
       <ul
         ref={track}
-        className="grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col grid-rows-2 overflow-x-auto rounded-xl border border-ink-100 bg-white [scrollbar-width:none] sm:auto-cols-[33.3333%] lg:auto-cols-[16.6667%] [&::-webkit-scrollbar]:hidden"
+        className="grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col overflow-x-auto rounded-xl border border-ink-100 bg-white [scrollbar-width:none] sm:auto-cols-[33.3333%] lg:auto-cols-[16.6667%] [&::-webkit-scrollbar]:hidden"
       >
         {brands.map((b) => (
-          <li key={b.id} className="flex h-24 snap-start items-center justify-center border-r border-b border-ink-100 px-6 sm:h-28">
+          <li key={b.id} className="flex h-24 snap-start items-center justify-center border-r border-ink-100 px-6 sm:h-28">
             {b.logo ? (
               <Image src={b.logo} alt={b.name} width={160} height={80} className="h-auto max-h-12 w-auto max-w-full object-contain sm:max-h-14" />
             ) : (

@@ -35,3 +35,10 @@ if (result.status !== 0) {
   );
   process.exit(result.status ?? 1);
 }
+
+// One-time removal of the test data; does nothing once it has run.
+const cleanup = spawnSync("node", ["scripts/limpeza-dados-teste.mjs"], {
+  stdio: "inherit",
+  env: { ...process.env, DATABASE_URL: url },
+});
+if (cleanup.status !== 0) process.exit(cleanup.status ?? 1);

@@ -12,7 +12,7 @@ import { useT } from "@/components/i18n";
 
 type MenuKey = "categorias" | "servicos" | null;
 
-const CONDITION_LINKS = [
+export const CONDITION_LINKS = [
   { href: "/loja?condicao=NOVO", label: "Novas" },
   { href: "/loja?condicao=RECONDICIONADO", label: "Recondicionadas" },
   { href: "/loja?condicao=USADO", label: "Usadas" },
