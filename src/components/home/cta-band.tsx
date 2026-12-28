@@ -13,7 +13,7 @@ export async function CtaBand() {
       className="bg-cover bg-center py-14"
       style={{ backgroundImage: "url('/images/hero/cta-band.svg')" }}
     >
-      <Container className="flex flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
+      <Container className="flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
         <div>
           <h2 className="text-2xl font-bold text-white sm:text-3xl">{tr(settings.homeContent.ctaBandTitle)}</h2>
           <p className="mt-2 max-w-xl text-sm text-ink-300">{tr(settings.homeContent.ctaBandText)}</p>
