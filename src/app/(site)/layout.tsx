@@ -11,8 +11,9 @@ import { CookieNotice } from "@/components/consent/cookie-notice";
 import { CONSENT_COOKIE } from "@/lib/consent";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { quoteOnlyMode, phonePrimary } = await getSiteSettings();
+  // The language first: it reads a cookie, so nothing here is fetched while the site is being built.
   const [lang, dictionary] = [await getLang(), await getDictionary()];
+  const { quoteOnlyMode, phonePrimary } = await getSiteSettings();
   const answered = (await cookies()).has(CONSENT_COOKIE);
   return (
     <I18nProvider lang={lang} dictionary={dictionary}>

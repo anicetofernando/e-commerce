@@ -11,8 +11,7 @@ import { TestimonialsSection } from "@/components/home/sections";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
-import { getProductsByCondition, getSiteSettings } from "@/lib/data";
-import { prisma } from "@/lib/db";
+import { getBrands, getProductsByCondition, getSiteSettings } from "@/lib/data";
 import type { HomeSectionKey } from "@/lib/home-content";
 import { getT } from "@/lib/i18n/server";
 
@@ -24,7 +23,7 @@ export default async function Home() {
     getProductsByCondition("NOVO", 8),
     getProductsByCondition("RECONDICIONADO", 8),
     getProductsByCondition("USADO", 8),
-    prisma.brand.findMany({ orderBy: { name: "asc" } }),
+    getBrands(),
     getSiteSettings(),
   ]);
 

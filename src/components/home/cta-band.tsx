@@ -1,6 +1,7 @@
 import { MessageCircle, Phone } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/button-row";
 import { getSiteSettings } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 
@@ -18,9 +19,9 @@ export async function CtaBand() {
           <h2 className="text-2xl font-bold text-white sm:text-3xl">{tr(settings.homeContent.ctaBandTitle)}</h2>
           <p className="mt-2 max-w-xl text-sm text-ink-300">{tr(settings.homeContent.ctaBandText)}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-center gap-3">
+        <ButtonRow className="shrink-0 justify-center max-sm:w-full">
           <Button href="/contacto" size="lg">
-            <MessageCircle size={17} />
+            <MessageCircle size={17} className="max-[379px]:hidden" />
             {tr("Falar com a Equipa")}
           </Button>
           <Button
@@ -29,10 +30,10 @@ export async function CtaBand() {
             variant="outline"
             className="border-white/30 bg-transparent text-white hover:border-brand-400 hover:text-brand-400"
           >
-            <Phone size={17} />
+            <Phone size={17} className="max-[379px]:hidden" />
             {settings.phonePrimary}
           </Button>
-        </div>
+        </ButtonRow>
       </Container>
     </section>
   );

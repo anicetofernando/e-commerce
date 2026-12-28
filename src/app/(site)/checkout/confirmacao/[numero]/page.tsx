@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/button-row";
 import { OrderSummaryCard } from "@/components/order/order-summary-card";
 import { getOrderByNumber } from "@/lib/data";
 import { canViewOrder } from "@/lib/order-access";
@@ -31,10 +32,10 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
         <OrderSummaryCard order={order} />
       </div>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <ButtonRow className="mt-8 justify-center">
         <Button href="/loja">Continuar a Comprar</Button>
         <Button href="/conta/pedidos" variant="outline">Ver as Minhas Encomendas</Button>
-      </div>
+      </ButtonRow>
     </Container>
   );
 }

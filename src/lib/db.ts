@@ -2,6 +2,7 @@ import "server-only";
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { forgetOnWrite } from "@/lib/site-cache";
 
 const globalForDb = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -20,7 +21,15 @@ const pool =
 
 const adapter = new PrismaPg(pool);
 
-export const prisma = globalForDb.prisma ?? new PrismaClient({ adapter });
+export const prisma = globalForDb.prisma ??
+  (new PrismaClient({ adapter }).$extends({
+    query: {
+      $allOperations({ model, operation, args, query }) {
+        forgetOnWrite(model, operation);
+        return query(args);
+      },
+    },
+  }) as unknown as PrismaClient);
 
 if (process.env.NODE_ENV !== "production") {
   globalForDb.prisma = prisma;

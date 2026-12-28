@@ -4,6 +4,7 @@ import { useEffect, useState, type FocusEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Truck, ShieldCheck, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/button-row";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n";
 
@@ -136,14 +137,14 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
             {tr(slide.headlineMain)} <span className="text-brand-600">{tr(slide.headlineHighlight)}</span>
           </h1>
           <p className="hero-rise mt-4 max-w-md text-base text-ink-600" style={{ ["--d" as string]: "120ms" }}>{tr(slide.description)}</p>
-          <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ ["--d" as string]: "240ms" }}>
+          <ButtonRow className="hero-rise mt-8" style={{ ["--d" as string]: "240ms" }}>
             <Button href={slide.ctaHref} size="lg">
               {tr(slide.ctaLabel)}
             </Button>
             <Button href="/marcas" size="lg" variant="outline">
               {tr("Encontrar por Máquina")}
             </Button>
-          </div>
+          </ButtonRow>
 
           <div className="hero-rise mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-600" style={{ ["--d" as string]: "360ms" }}>
             <span className="flex items-center gap-2">

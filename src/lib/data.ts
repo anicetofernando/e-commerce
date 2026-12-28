@@ -1,7 +1,7 @@
 import "server-only";
 import { DEFAULT_PARTNERS } from "@/lib/default-partners";
-import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { remembered } from "@/lib/site-cache";
 import { findProductIds } from "@/lib/product-search";
 import { CONTACT_INFO } from "@/lib/constants";
 import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
@@ -56,7 +56,7 @@ const cardInclude = {
   compatibility: { include: { machineModel: { include: { brand: true } } } },
 } satisfies Prisma.ProductInclude;
 
-export async function getCategories(): Promise<CategoryNavData[]> {
+export const getCategories = remembered("getCategories", async function getCategories(): Promise<CategoryNavData[]> {
   const categories = await prisma.category.findMany({
     orderBy: { position: "asc" },
     include: { _count: { select: { products: { where: { isActive: true } } } } },
@@ -70,14 +70,14 @@ export async function getCategories(): Promise<CategoryNavData[]> {
     imageUrl: c.imageUrl,
     productCount: c._count.products,
   }));
-}
+});
 
 export async function getCategoryBySlug(slug: string) {
   return prisma.category.findUnique({ where: { slug } });
 }
 
 /** Parts in one condition (new, reconditioned, used), featured ones first. */
-export async function getProductsByCondition(condition: ProductCondition, limit = 8): Promise<ProductCardData[]> {
+export const getProductsByCondition = remembered("getProductsByCondition", async function getProductsByCondition(condition: ProductCondition, limit: number = 8): Promise<ProductCardData[]> {
   const products = await prisma.product.findMany({
     where: { condition, isActive: true },
     include: cardInclude,
@@ -85,7 +85,7 @@ export async function getProductsByCondition(condition: ProductCondition, limit 
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
   return await toCards(products);
-}
+});
 
 export type ProductFilters = {
   q?: string;
@@ -99,7 +99,14 @@ export type ProductFilters = {
   page?: number;
 };
 
-export async function searchProducts(filters: ProductFilters) {
+/** The catalogue as listed. Typed searches and price ranges have endless variants, so only the rest is remembered. */
+export function searchProducts(filters: ProductFilters) {
+  const { q, minPrice, maxPrice } = filters;
+  return q || minPrice || maxPrice ? readProducts(filters) : listProducts(filters);
+}
+const listProducts = remembered("listProducts", (filters: ProductFilters) => readProducts(filters));
+
+async function readProducts(filters: ProductFilters) {
   const page = Math.max(1, filters.page ?? 1);
 
   const where: Prisma.ProductWhereInput = {
@@ -179,7 +186,7 @@ export async function searchProducts(filters: ProductFilters) {
   };
 }
 
-export async function getProductBySlug(slug: string) {
+export const getProductBySlug = remembered("getProductBySlug", async function getProductBySlug(slug: string) {
   const product = await prisma.product.findFirst({
     // Switched off in the panel, a product leaves the website altogether.
     where: { slug, isActive: true },
@@ -205,9 +212,9 @@ export async function getProductBySlug(slug: string) {
     weightKg: product.weightKg ? Number(product.weightKg) : null,
     averageRating: Number(product.averageRating),
   };
-}
+});
 
-export async function getRelatedProducts(categoryId: string, excludeId: string, limit = 4) {
+export const getRelatedProducts = remembered("getRelatedProducts", async function getRelatedProducts(categoryId: string, excludeId: string, limit: number = 4) {
   const products = await prisma.product.findMany({
     where: { categoryId, isActive: true, id: { not: excludeId } },
     include: cardInclude,
@@ -215,17 +222,20 @@ export async function getRelatedProducts(categoryId: string, excludeId: string, 
     orderBy: { isFeatured: "desc" },
   });
   return await toCards(products);
-}
+});
 
-export async function getBrandsWithModels() {
+/** Names and logos for the strip on the home page. */
+export const getBrands = remembered("getBrands", () => prisma.brand.findMany({ orderBy: { name: "asc" } }));
+
+export const getBrandsWithModels = remembered("getBrandsWithModels", async function getBrandsWithModels() {
   return prisma.brand.findMany({
     orderBy: { name: "asc" },
     include: { machineModels: { orderBy: { name: "asc" } } },
   });
-}
+});
 
 /** Brands and models with how many parts of the catalogue fit each one. */
-export async function getBrandDirectory() {
+export const getBrandDirectory = remembered("getBrandDirectory", async function getBrandDirectory() {
   const [brands, products] = await Promise.all([
     getBrandsWithModels(),
     prisma.product.findMany({ where: { isActive: true }, select: { compatibility: { select: { machineModelId: true } } } }),
@@ -248,26 +258,26 @@ export async function getBrandDirectory() {
       })),
     };
   });
-}
+});
 export type BrandEntry = Awaited<ReturnType<typeof getBrandDirectory>>[number];
 
-export async function getBlogPosts(limit?: number) {
+export const getBlogPosts = remembered("getBlogPosts", async function getBlogPosts(limit?: number) {
   return prisma.blogPost.findMany({
     // A later date keeps the story for that day.
     where: { publishedAt: { lte: new Date() } },
     orderBy: { publishedAt: "desc" },
     take: limit,
   });
-}
+});
 
-export async function getBlogPostBySlug(slug: string) {
+export const getBlogPostBySlug = remembered("getBlogPostBySlug", async function getBlogPostBySlug(slug: string) {
   return prisma.blogPost.findFirst({ where: { slug, publishedAt: { lte: new Date() } } });
-}
+});
 
 /** Albums on the gallery page, latest event first. */
-export async function getGalleryAlbums() {
+export const getGalleryAlbums = remembered("getGalleryAlbums", async function getGalleryAlbums() {
   return prisma.galleryAlbum.findMany({ where: { isActive: true }, orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }] });
-}
+});
 
 export async function getOrderByNumber(orderNumber: string) {
   const order = await prisma.order.findUnique({
@@ -312,7 +322,7 @@ export async function getUserOrders(userId: string) {
   }));
 }
 
-export const getSiteSettings = cache(async function getSiteSettings() {
+export const getSiteSettings = remembered("getSiteSettings", async function getSiteSettings() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });
   if (settings) {
     return {
@@ -352,7 +362,7 @@ export const getSiteSettings = cache(async function getSiteSettings() {
 });
 
 /** What the system can count for the company figures (Sobre Nós). */
-export async function getSystemFigures(): Promise<SystemFigures> {
+export const getSystemFigures = remembered("getSystemFigures", async function getSystemFigures(): Promise<SystemFigures> {
   const { foundedYear } = await getSiteSettings();
   const [pecas, logos, users, quotes, addresses, quoteProvinces, orders, visitors] = await Promise.all([
     prisma.product.count({ where: { isActive: true } }),
@@ -370,7 +380,7 @@ export async function getSystemFigures(): Promise<SystemFigures> {
     empresas: countCompanies([...logos.map((l) => l.name), ...users.map((u) => u.company), ...quotes.map((q) => q.company)]),
     provincias: new Set([...addresses, ...quoteProvinces, ...orders, ...visitors].map((r) => r.province)).size,
   };
-}
+});
 
 /** Card data with the store-wide quote mode applied to every product. */
 async function toCards(products: Parameters<typeof toCardData>[0][]): Promise<ProductCardData[]> {
@@ -447,23 +457,23 @@ const DEFAULT_HERO_SLIDES = [
   },
 ];
 
-export async function getHeroSlides() {
+export const getHeroSlides = remembered("getHeroSlides", async function getHeroSlides() {
   const slides = await prisma.heroSlide.findMany({ where: { isActive: true }, orderBy: { position: "asc" } });
   return slides.length > 0 ? slides : DEFAULT_HERO_SLIDES;
-}
+});
 
-export async function getPromoBanners() {
+export const getPromoBanners = remembered("getPromoBanners", async function getPromoBanners() {
   return prisma.promoBanner.findMany({ where: { isActive: true }, orderBy: { position: "asc" } });
-}
+});
 
-export async function getPartnerLogos() {
+export const getPartnerLogos = remembered("getPartnerLogos", async function getPartnerLogos() {
   const partners = await prisma.partnerLogo.findMany({ orderBy: { position: "asc" } });
   // Until the panel has its own list, the company's known clients are shown.
   if (partners.length === 0) return DEFAULT_PARTNERS.map((p) => ({ ...p, id: p.imageUrl }));
   return partners.filter((p) => p.isActive);
-}
+});
 
-export async function getPriceBounds() {
+export const getPriceBounds = remembered("getPriceBounds", async function getPriceBounds() {
   const agg = await prisma.product.aggregate({
     where: { isActive: true },
     _min: { price: true },
@@ -473,4 +483,4 @@ export async function getPriceBounds() {
     min: agg._min.price ? Number(agg._min.price) : 0,
     max: agg._max.price ? Number(agg._max.price) : 0,
   };
-}
+});

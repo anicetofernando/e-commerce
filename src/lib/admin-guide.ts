@@ -47,7 +47,7 @@ export const GUIDE: { part: string; chapters: GuideChapter[] }[] = [
             ],
           },
         ],
-        note: "Quando acabar, carregue em **Sair**, no canto de cima, sobretudo num computador que outras pessoas usam.",
+        note: "Quando acabar, carregue no seu nome, no canto de cima, e em **Terminar sessão**, sobretudo num computador que outras pessoas usam.",
       },
       {
         id: "fotos",

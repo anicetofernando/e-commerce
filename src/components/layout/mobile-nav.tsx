@@ -122,11 +122,11 @@ export function MobileNav({
                     </li>
                   ))}
                 </ul>
-                <div className="grid gap-2 px-5 pt-3">
-                  <Link href="/marcas" onClick={close} className="flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-3 text-sm font-semibold text-white">
-                    <Search size={15} aria-hidden />{tr(" Encontrar por máquina")}
+                <div className="flex flex-wrap gap-2 px-5 pt-3">
+                  <Link href="/marcas" onClick={close} className="flex h-11 flex-auto items-center justify-center gap-1.5 rounded-md bg-brand-600 px-2 text-[13px] font-semibold whitespace-nowrap text-white">
+                    <Search size={15} className="max-[379px]:hidden" aria-hidden />{tr(" Encontrar por máquina")}
                   </Link>
-                  <Link href="/loja" onClick={close} className="flex h-11 items-center justify-center rounded-md border border-ink-200 px-3 text-sm font-semibold text-ink-900">
+                  <Link href="/loja" onClick={close} className="flex h-11 flex-auto items-center justify-center rounded-md border border-ink-200 px-2 text-[13px] font-semibold whitespace-nowrap text-ink-900">
                     {tr("Ver todas as peças")}
                   </Link>
                 </div>

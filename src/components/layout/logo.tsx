@@ -10,6 +10,8 @@ export function Logo({ className }: { className?: string }) {
         alt="Albimaq, Lda."
         width={1567}
         height={631}
+        // Shown about 110 px wide: without this the browser fetches a 1920 px copy.
+        sizes="120px"
         priority
         className="h-10 w-auto sm:h-11"
       />

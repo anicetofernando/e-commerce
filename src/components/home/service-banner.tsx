@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/button-row";
+import { LazyVideo } from "@/components/ui/lazy-video";
 import { DEFAULT_PAGES_CONTENT, type ServiceContent, type ServiceKey } from "@/lib/pages-content";
 import { getT } from "@/lib/i18n/server";
 
@@ -27,15 +29,7 @@ export async function ServiceBanner({ id, service, hero = false }: { id: Service
           <Image src={service.banner} alt="" fill sizes="(min-width:1024px) 62vw, 100vw" priority={hero} className="object-cover" />
         )}
         {video && (
-          <video
-            src={video}
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
-          />
+          <LazyVideo src={video} className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" />
         )}
         {cutout && (
           <Image src={service.image} alt={tr(service.imageAlt)} fill sizes="(min-width:1024px) 62vw, 100vw" priority={hero} className="object-contain p-4 lg:p-10" />
@@ -45,7 +39,7 @@ export async function ServiceBanner({ id, service, hero = false }: { id: Service
         <div className="lg:w-[42%]">
           <Title className="text-3xl font-bold text-white sm:text-4xl">{tr(service.title)}</Title>
           <p className="mt-5 max-w-lg leading-relaxed text-white/90">{tr(service.description)}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonRow className="mt-8">
             <Button href={`/cotacao?tipo=${id}`} size="lg">{tr(service.button)}</Button>
             <Button
               href={hero ? "#lista" : `/servicos/${id}`}
@@ -55,7 +49,7 @@ export async function ServiceBanner({ id, service, hero = false }: { id: Service
             >
               {hero ? tr("Ver a lista") : tr("Saber mais")}
             </Button>
-          </div>
+          </ButtonRow>
         </div>
       </Container>
     </section>
