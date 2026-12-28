@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { CONTACT_INFO } from "@/lib/constants";
 import { getSiteSettings } from "@/lib/data";
 import { fillContactTokens } from "@/lib/email-contact";
+import { paintEmail } from "@/lib/theme";
 
 const REPLY_TO = "info@albimaq.co.mz";
 
@@ -51,7 +52,7 @@ export async function sendEmail({
   replyTo?: string;
 }): Promise<{ skipped: boolean; failed?: boolean }> {
   const settings = await getSiteSettings();
-  html = fillContactTokens(html, settings);
+  html = fillContactTokens(paintEmail(html, settings.theme), settings);
   subject = fillContactTokens(subject, settings);
   if (smtp) {
     try {

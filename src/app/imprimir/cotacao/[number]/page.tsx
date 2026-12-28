@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, mustConfirmEmail } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { ThemeStyle } from "@/components/layout/theme-style";
 import { getSiteSettings } from "@/lib/data";
 import { PROVINCE_LABELS } from "@/lib/constants";
 import { QUOTE_TYPE_LABELS, readOfferItems } from "@/lib/quote";
@@ -39,6 +40,7 @@ export default async function PrintQuotePage({
 
   return (
     <div className="min-h-screen bg-ink-100 py-8 print:bg-white print:py-0">
+      <ThemeStyle theme={settings.theme} />
       <div className="mx-auto mb-4 flex max-w-[210mm] justify-end px-4 print:hidden">
         <PrintButton />
       </div>

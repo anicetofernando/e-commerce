@@ -24,7 +24,7 @@ export const PROMO_GRADIENTS: Record<string, string> = {
 };
 
 export const PROMO_GRADIENT_LABELS: Record<string, string> = {
-  laranja: "Laranja (marca)",
+  laranja: "Cor principal do site",
   escuro: "Escuro (grafite)",
   azul: "Azul",
   verde: "Verde",

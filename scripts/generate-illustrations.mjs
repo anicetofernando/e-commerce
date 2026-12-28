@@ -211,10 +211,5 @@ writeFileSync(
   heroBanner({ id: "promo2", from: INK_800, to: INK_900, cogColor: "rgba(242,96,12,0.35)" }),
   "utf8",
 );
-writeFileSync(
-  path.join(root, "hero", "cta-band.svg"),
-  heroBanner({ id: "cta", from: "#0c1220", to: INK_800, cogColor: "rgba(242,96,12,0.25)" }),
-  "utf8",
-);
 
 console.log("Ilustrações geradas em public/images/categories e public/images/hero");

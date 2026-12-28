@@ -7,6 +7,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
 import { DEFAULT_PAGES_CONTENT, readPagesContent } from "@/lib/pages-content";
 import { DEFAULT_FOOTER_ABOUT, DEFAULT_HOME_STATS, readHomeStats } from "@/lib/site-content";
+import { readTheme } from "@/lib/theme";
 import { readServicesContent } from "@/lib/services-content";
 import { countCompanies, yearsSince, type SystemFigures } from "@/lib/site-content";
 import type { ProductCardData, CategoryNavData } from "@/lib/types";
@@ -333,6 +334,7 @@ export const getSiteSettings = remembered("getSiteSettings", async function getS
       homeContent: readHomeContent(settings.homeContent),
       pagesContent: readPagesContent(settings.pagesContent),
       servicesContent: readServicesContent(settings.servicesContent),
+      theme: readTheme(settings.theme),
     };
   }
 
@@ -356,6 +358,7 @@ export const getSiteSettings = remembered("getSiteSettings", async function getS
     homeContent: DEFAULT_HOME_CONTENT,
     pagesContent: DEFAULT_PAGES_CONTENT,
     servicesContent: readServicesContent({}),
+    theme: readTheme({}),
     foundedYear: 0,
     updatedAt: new Date(),
   };

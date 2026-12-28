@@ -477,6 +477,8 @@ model SiteSettings {
   servicesContent Json     @default("{}")
   // Year the company started; 0 while unknown. Gives the years of experience.
   foundedYear     Int      @default(0)
+  // Colours chosen in admin/cores: {brand, ink}; empty means the original ones.
+  theme           Json     @default("{}")
   updatedAt       DateTime @updatedAt
 }
 

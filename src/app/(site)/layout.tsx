@@ -6,6 +6,7 @@ import { Assistant } from "@/components/assistant/assistant";
 import { I18nProvider } from "@/components/i18n";
 import { getDictionary, getLang } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/lib/data";
+import { ThemeStyle } from "@/components/layout/theme-style";
 import { cookies } from "next/headers";
 import { CookieNotice } from "@/components/consent/cookie-notice";
 import { CONSENT_COOKIE } from "@/lib/consent";
@@ -13,10 +14,11 @@ import { CONSENT_COOKIE } from "@/lib/consent";
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   // The language first: it reads a cookie, so nothing here is fetched while the site is being built.
   const [lang, dictionary] = [await getLang(), await getDictionary()];
-  const { quoteOnlyMode, phonePrimary } = await getSiteSettings();
+  const { quoteOnlyMode, phonePrimary, theme } = await getSiteSettings();
   const answered = (await cookies()).has(CONSENT_COOKIE);
   return (
     <I18nProvider lang={lang} dictionary={dictionary}>
+      <ThemeStyle theme={theme} />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />

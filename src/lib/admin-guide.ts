@@ -544,6 +544,27 @@ export const GUIDE: { part: string; chapters: GuideChapter[] }[] = [
         ],
       },
       {
+        id: "cores",
+        title: "Cores do site",
+        href: "/admin/cores",
+        menu: "Sistema → Cores do Site",
+        intro: "São duas cores: a principal, dos botões e do menu, e a escura, do rodapé e dos títulos. Mudam no site, no painel e nos emails.",
+        tasks: [
+          {
+            id: "mudar",
+            title: "Trocar as cores",
+            screens: [["No menu, carregue em **Cores do Site**.", "Escolha a **Cor principal**: carregue numa das sugestões ou no quadrado grande para qualquer outra.", "Escolha a **Cor escura** da mesma maneira.", "Veja o exemplo antes de guardar.", "Carregue em **Guardar cores**."]],
+            done: "As cores mudam em todo o site ao mesmo tempo.",
+          },
+          {
+            id: "voltar",
+            title: "Voltar às cores da Albimaq",
+            screens: [["No menu, carregue em **Cores do Site**.", "Carregue em **Voltar às cores da Albimaq**.", "Carregue em **Guardar cores**."]],
+          },
+        ],
+        note: "Se escolher uma cor muito clara, o site usa um tom mais escuro dela, para as letras brancas se lerem.",
+      },
+      {
         id: "administradores",
         title: "Dar acesso a um colega",
         href: "/admin/administradores",

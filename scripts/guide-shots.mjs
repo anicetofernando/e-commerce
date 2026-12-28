@@ -112,6 +112,9 @@ export const SHOTS = {
   "definicoes-contactos-2": { page: "/admin/definicoes", h: 700, mark: ["name:facebookUrl", "btn:Guardar Definições"] },
   "definicoes-modo-1": { page: "/admin/definicoes", h: 520, mark: ["menu:Definições", ["title:Modo só cotação", "left"]] },
 
+  "cores-mudar-1": { page: "/admin/cores", w: 1400, h: 860, before: [click("title:Azul")], mark: ["menu:Cores do Site", ["#cor-brand", "left"], ["#cor-ink", "left"], ["#exemplo-cores", "top"], "btn:Guardar cores"] },
+  "cores-voltar-1": { page: "/admin/cores", w: 1400, h: 860, before: [click("title:Azul")], mark: ["menu:Cores do Site", ["btn:Voltar às cores da Albimaq", "right"], "btn:Guardar cores"] },
+
   "administradores-criar-1": menu("Administradores", "/admin/administradores", "btn:Novo administrador"),
   "administradores-criar-2": { page: "/admin/administradores", before: [click("btn:Novo administrador"), fill("name:name", "Colega Novo"), fill("name:email", "colega.novo@albimaq.co.mz")], mark: ["name:name", "name:email", "btn:Criar administrador"] },
   "administradores-retirar-1": { page: "/admin/administradores", w: 1320, h: 560, mark: ["menu:Administradores", ["btn:Reenviar link", "top"], ["btn:Retirar acesso", "top"]] },

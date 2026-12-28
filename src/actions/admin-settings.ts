@@ -7,6 +7,7 @@ import { adminSiteSettingsSchema } from "@/lib/validation";
 import type { AuthFormState } from "@/actions/auth";
 import { getSiteSettings } from "@/lib/data";
 import { HOME_STATS_COUNT } from "@/lib/site-content";
+import { HEX, readTheme, type SiteTheme } from "@/lib/theme";
 
 export async function updateSiteSettings(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   await requireAdmin();
@@ -73,26 +74,32 @@ export async function updateSiteSettings(_prevState: AuthFormState, formData: Fo
   return { message: "Definições atualizadas com sucesso." };
 }
 
+/** Saves some fields, creating the settings with today's contacts if they were never saved. */
+async function saveSettings(fields: { quoteOnlyMode: boolean } | { theme: SiteTheme }) {
+  const { companyName, phonePrimary, phoneSecondary, whatsapp, email, address, hours, usdExchangeRate } = await getSiteSettings();
+  await prisma.siteSettings.upsert({
+    where: { id: "singleton" },
+    create: { id: "singleton", companyName, phonePrimary, phoneSecondary, whatsapp, email, address, hours, usdExchangeRate, ...fields },
+    update: fields,
+  });
+  revalidatePath("/", "layout");
+}
+
 /** Turns the whole store's quote-only mode on or off (no prices, cart or checkout). */
 export async function setQuoteOnlyMode(enabled: boolean) {
   await requireAdmin();
-  const current = await getSiteSettings();
-  await prisma.siteSettings.upsert({
-    where: { id: "singleton" },
-    create: {
-      id: "singleton",
-      companyName: current.companyName,
-      phonePrimary: current.phonePrimary,
-      phoneSecondary: current.phoneSecondary,
-      whatsapp: current.whatsapp,
-      email: current.email,
-      address: current.address,
-      hours: current.hours,
-      usdExchangeRate: current.usdExchangeRate,
-      quoteOnlyMode: enabled,
-    },
-    update: { quoteOnlyMode: enabled },
-  });
-  revalidatePath("/", "layout");
+  await saveSettings({ quoteOnlyMode: enabled });
   return { enabled };
+}
+
+/** Changes the colours of the site, the panel and the emails. */
+export async function saveSiteColors(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  await requireAdmin();
+  const errors: Record<string, string[]> = {};
+  for (const key of ["brand", "ink"]) {
+    if (!HEX.test(String(formData.get(key)).toLowerCase())) errors[key] = ["Escreva a cor assim: #e04a00."];
+  }
+  if (Object.keys(errors).length > 0) return { errors };
+  await saveSettings({ theme: readTheme({ brand: formData.get("brand"), ink: formData.get("ink") }) });
+  return { message: "Cores guardadas. Já estão em todo o site." };
 }
