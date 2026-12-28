@@ -3,17 +3,24 @@
 import { useT } from "@/components/i18n";
 import { useActionState, useState } from "react";
 import { Check, X } from "lucide-react";
-import { respondToOffer } from "@/actions/quote-thread";
+import type { ThreadFormState } from "@/actions/quote-thread";
 import { Textarea, FormAlert } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Accept / Decline buttons under a pending quotation. */
-export function OfferResponse({ offerId }: { offerId: string }) {
+export function OfferResponse({
+  acceptAction,
+  declineAction,
+}: {
+  /** Already bound by the page: binding while rendering loops forever when the form is sent before the page has loaded. */
+  acceptAction: (state: ThreadFormState, formData: FormData) => Promise<ThreadFormState>;
+  declineAction: (state: ThreadFormState, formData: FormData) => Promise<ThreadFormState>;
+}) {
   const tr = useT();
   const [mode, setMode] = useState<"idle" | "accept" | "decline">("idle");
-  const [acceptState, accept] = useActionState(respondToOffer.bind(null, offerId, "ACEITE"), undefined);
-  const [declineState, decline] = useActionState(respondToOffer.bind(null, offerId, "RECUSADA"), undefined);
+  const [acceptState, accept] = useActionState(acceptAction, undefined);
+  const [declineState, decline] = useActionState(declineAction, undefined);
   const error = acceptState?.message ?? declineState?.message;
 
   if (mode === "idle") {

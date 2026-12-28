@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 export function VerifyCodeForm({
   verifyAction = verifyEmailCode,
   resendAction = resendVerificationCode,
-  laterHref = "/conta",
+  laterHref = "/",
   laterLabel = "Confirmar mais tarde",
 }: {
   verifyAction?: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;

@@ -5,6 +5,7 @@ import { getAdminOrderById } from "@/lib/admin-data";
 import { formatCurrency, formatDateTime, cn } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_STYLES, PROVINCE_LABELS } from "@/lib/constants";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { updateOrderStatus } from "@/actions/admin-orders";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 
 export const metadata: Metadata = { title: "Detalhe da Encomenda — Admin" };
@@ -147,7 +148,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           <div className="rounded-xl border border-ink-100 bg-white p-5">
             <h2 className="mb-4 text-sm font-bold text-ink-900 uppercase">Atualizar Estado</h2>
             <OrderStatusForm
-              orderId={order.id}
+              save={updateOrderStatus.bind(null, order.id)}
               status={order.status}
               paymentStatus={order.paymentStatus}
               trackingNumber={order.trackingNumber}

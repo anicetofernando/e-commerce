@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { createSession, deleteSession } from "@/lib/session";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, mustConfirmEmail } from "@/lib/auth";
 import { loginSchema, signupSchema, requestPasswordResetSchema, resetPasswordSchema } from "@/lib/validation";
 import { sendEmail, getSiteUrl } from "@/lib/email";
 import { passwordResetEmail } from "@/lib/email-templates";
@@ -104,6 +104,10 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
   }
 
   await createSession(user.id);
+  if (mustConfirmEmail(user)) {
+    await resendCode(user.id, user.email);
+    redirect("/verificar-email");
+  }
   redirect(safeNextPath(formData.get("next")) ?? (user.role === "ADMIN" ? "/admin" : "/conta"));
 }
 

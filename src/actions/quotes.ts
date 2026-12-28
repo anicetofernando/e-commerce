@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { PROVINCE_LABELS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
+import { needsPassword } from "@/lib/google-account";
 import { createSession } from "@/lib/session";
 import { getSiteSettings } from "@/lib/data";
 import { getSiteUrl, sendEmail } from "@/lib/email";
@@ -213,14 +214,25 @@ export async function verifyQuoteCode(_prevState: AuthFormState, formData: FormD
   const pending = await getPendingAccount();
   if (!pending) return { message: "Este pedido de confirmação expirou. Envie o pedido de cotação novamente ou entre na sua conta." };
 
+  const before = await prisma.user.findUniqueOrThrow({ where: { id: pending.userId }, select: { emailVerified: true } });
   const result = await confirmCode(pending.userId, String(formData.get("code") ?? ""));
   if (!result.ok) return { errors: { code: [result.error] } };
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: pending.userId }, select: { hasPassword: true } });
+  if (!before.emailVerified) {
+    // Only now is this address proved: a password set earlier may be someone else's.
+    await prisma.user.update({
+      where: { id: pending.userId },
+      data: { passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10), hasPassword: false },
+    });
+  }
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: pending.userId },
+    select: { hasPassword: true, usesGoogle: true, emailVerificationCodeSentAt: true },
+  });
   await clearPendingAccount();
   await createSession(pending.userId);
   const quotePage = pending.quoteNumber ? `/conta/cotacoes/${pending.quoteNumber}?confirmado=1` : "/conta/cotacoes?confirmado=1";
-  redirect(user.hasPassword ? quotePage : "/definir-senha");
+  redirect(needsPassword(user) ? "/definir-senha" : quotePage);
 }
 
 export async function resendQuoteCode(): Promise<{ ok: boolean; message: string }> {
@@ -233,6 +245,7 @@ export async function resendQuoteCode(): Promise<{ ok: boolean; message: string 
 export async function setInitialPassword(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const current = await getCurrentUser();
   if (!current) redirect("/entrar");
+  if (!current.emailVerified) redirect("/verificar-email");
 
   const validated = resetPasswordSchema.safeParse({ password: formData.get("password") });
   if (!validated.success) return { errors: validated.error.flatten().fieldErrors };
@@ -244,6 +257,7 @@ export async function setInitialPassword(_prevState: AuthFormState, formData: Fo
     where: { id: current.id },
     data: { passwordHash: await bcrypt.hash(validated.data.password, 10), hasPassword: true },
   });
+  await createSession(current.id);
   redirect("/conta/cotacoes?senha=definida");
 }
 

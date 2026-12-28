@@ -4,8 +4,8 @@ import { sendEmail } from "@/lib/email";
 import { emailVerificationCodeEmail } from "@/lib/email-templates";
 import { CODE_TTL_MS, MAX_ATTEMPTS, checkCode, generateCode, hashCode, resendWaitSeconds } from "@/lib/verification-code";
 
-/** Creates a fresh 6-digit code for the user, stores its hash and emails it. */
-export async function issueVerificationCode(userId: string, email: string, quoteNumber?: string) {
+/** Creates a fresh 6-digit code for the user, stores its hash and emails it. False when the email could not be sent. */
+export async function issueVerificationCode(userId: string, email: string, quoteNumber?: string): Promise<boolean> {
   const code = generateCode();
   const now = new Date();
   await prisma.user.update({
@@ -17,11 +17,14 @@ export async function issueVerificationCode(userId: string, email: string, quote
       emailVerificationAttempts: 0,
     },
   });
-  await sendEmail({
+  const { failed } = await sendEmail({
     to: email,
     subject: `${code} é o seu código de confirmação`,
     html: emailVerificationCodeEmail(code, quoteNumber),
   });
+  // Nobody received this code, so the page must not say it was sent.
+  if (failed) await prisma.user.update({ where: { id: userId }, data: { emailVerificationCodeHash: null } });
+  return !failed;
 }
 
 /** Sends a new code unless one was sent less than a minute ago. */
@@ -32,7 +35,9 @@ export async function resendCode(userId: string, email: string): Promise<{ ok: b
   });
   const wait = resendWaitSeconds(emailVerificationCodeSentAt);
   if (wait > 0) return { ok: false, message: `Aguarde ${wait} segundos antes de pedir outro código.` };
-  await issueVerificationCode(userId, email);
+  if (!(await issueVerificationCode(userId, email))) {
+    return { ok: false, message: "Não conseguimos enviar o email agora. Tente de novo daqui a um minuto ou contacte-nos." };
+  }
   return { ok: true, message: `Enviámos um novo código para ${email}.` };
 }
 
@@ -52,10 +57,16 @@ export async function confirmCode(userId: string, input: string): Promise<{ ok: 
     attempts: user.emailVerificationAttempts,
   });
 
+  if (result === "ok" || result === "wrong") {
+    // Counted in the database before answering, so many guesses sent at once cannot pass the limit.
+    const { count } = await prisma.user.updateMany({
+      where: { id: user.id, emailVerificationCodeHash: user.emailVerificationCodeHash, emailVerificationAttempts: { lt: MAX_ATTEMPTS } },
+      data: { emailVerificationAttempts: { increment: 1 } },
+    });
+    if (count === 0) return { ok: false, error: "Demasiadas tentativas. Peça um novo código." };
+  }
   if (result === "wrong") {
-    const attempts = user.emailVerificationAttempts + 1;
-    await prisma.user.update({ where: { id: user.id }, data: { emailVerificationAttempts: attempts } });
-    const left = MAX_ATTEMPTS - attempts;
+    const left = MAX_ATTEMPTS - user.emailVerificationAttempts - 1;
     return {
       ok: false,
       error:

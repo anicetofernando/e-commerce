@@ -114,6 +114,20 @@ export function passwordResetEmail(resetUrl: string) {
   );
 }
 
+export function adminInviteEmail(name: string, url: string) {
+  return layout(
+    "Acesso ao painel da Albimaq",
+    `
+      <p style="margin: 0 0 14px;">Olá ${escapeHtml(name)},</p>
+      <p style="margin: 0;">Foi-lhe dado acesso ao painel de administração do site da Albimaq. Clique no botão para escolher a sua palavra-passe:</p>
+      ${button(url, "Escolher palavra-passe")}
+      <p style="margin: 0 0 14px;">Por segurança, o link expira em <strong>1 hora</strong>. Se já tiver expirado, peça outro em «Esqueceu-se da palavra-passe?», na página de entrada.</p>
+      <p style="margin: 0; color: ${MUTED};">Se não esperava este email, pode ignorá-lo.</p>
+    `,
+    "Escolha a sua palavra-passe para entrar no painel",
+  );
+}
+
 export function orderConfirmationEmail(params: {
   orderNumber: string;
   customerName: string;

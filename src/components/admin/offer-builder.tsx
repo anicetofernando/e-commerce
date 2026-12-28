@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { sendOffer } from "@/actions/quote-thread";
+import type { ThreadFormState } from "@/actions/quote-thread";
 import { Input, Label, Textarea, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { formatCurrency } from "@/lib/utils";
@@ -18,17 +18,18 @@ function toRows(items: OfferItem[]): Row[] {
 
 /** Admin form that builds and sends a priced quotation (lines, validity, conditions). */
 export function OfferBuilder({
-  quoteId,
+  send,
   starting,
   suggestion,
 }: {
-  quoteId: string;
+  /** Already bound by the page: binding while rendering loops forever when the form is sent before the page has loaded. */
+  send: (state: ThreadFormState, formData: FormData) => Promise<ThreadFormState>;
   /** Lines of the last quotation, to revise it. */
   starting: { items: OfferItem[]; terms: string | null } | null;
   /** First line suggested from the request (product name or service). */
   suggestion: string;
 }) {
-  const [state, action] = useActionState(sendOffer.bind(null, quoteId), undefined);
+  const [state, action] = useActionState(send, undefined);
   const [rows, setRows] = useState<Row[]>(() =>
     starting?.items.length ? toRows(starting.items) : [{ key: 0, description: suggestion, quantity: "1", unitPrice: "" }],
   );

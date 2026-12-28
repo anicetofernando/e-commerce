@@ -5,6 +5,7 @@ import { FileDown } from "lucide-react";
 import type { QuoteOfferStatus } from "@/generated/prisma/enums";
 import { isOfferExpired, readOfferItems } from "@/lib/quote";
 import { formatCurrency, formatDate, cn } from "@/lib/utils";
+import { respondToOffer } from "@/actions/quote-thread";
 import { OfferResponse } from "./offer-response";
 
 export type OfferView = {
@@ -99,7 +100,12 @@ export async function OfferCard({
 
       {!compact && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-t border-ink-100 px-5 py-4">
-          {forCustomer && offer.status === "PENDENTE" && !expired ? <OfferResponse offerId={offer.id} /> : <span />}
+          {forCustomer && offer.status === "PENDENTE" && !expired ? (
+            <OfferResponse
+              acceptAction={respondToOffer.bind(null, offer.id, "ACEITE")}
+              declineAction={respondToOffer.bind(null, offer.id, "RECUSADA")}
+            />
+          ) : <span />}
           <Link
             href={`/imprimir/cotacao/${number}?versao=${offer.revision}`}
             target="_blank"

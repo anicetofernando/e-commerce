@@ -1,20 +1,28 @@
 "use client";
 
 import { useActionState } from "react";
-import { updateQuote } from "@/actions/quotes";
+import type { AuthFormState } from "@/actions/auth";
 import { Label, Select, Textarea, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { QUOTE_STATUS_LABELS } from "@/lib/quote";
 
-export function QuoteAdminForm({ id, status, adminNotes }: { id: string; status: string; adminNotes: string }) {
-  const [state, action] = useActionState(updateQuote.bind(null, id), undefined);
-  const saved = state?.values;
+export function QuoteAdminForm({
+  save,
+  status,
+  adminNotes,
+}: {
+  /** Already bound by the page: binding while rendering loops forever when the form is sent before the page has loaded. */
+  save: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
+  status: string;
+  adminNotes: string;
+}) {
+  const [state, action] = useActionState(save, undefined);
   return (
-    <form key={JSON.stringify(saved ?? null)} action={action} className="space-y-4">
+    <form key={JSON.stringify([status, adminNotes])} action={action} className="space-y-4">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <div>
         <Label htmlFor="status">Estado</Label>
-        <Select id="status" name="status" defaultValue={saved?.status ?? status}>
+        <Select id="status" name="status" defaultValue={status}>
           {Object.entries(QUOTE_STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -28,7 +36,7 @@ export function QuoteAdminForm({ id, status, adminNotes }: { id: string; status:
           id="adminNotes"
           name="adminNotes"
           rows={6}
-          defaultValue={saved?.adminNotes ?? adminNotes}
+          defaultValue={adminNotes}
           placeholder="Preço proposto, contactos feitos… (o cliente não vê)"
         />
       </div>

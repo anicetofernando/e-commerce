@@ -15,6 +15,7 @@ import {
   Star,
   Mail,
   Settings,
+  ShieldCheck,
   ExternalLink,
   GalleryHorizontal,
   LayoutTemplate,
@@ -76,6 +77,7 @@ const NAV_GROUPS = [
       { href: "/admin/questionario", label: "Consulta ao Cliente", icon: ClipboardList },
       { href: "/admin/mensagens", label: "Formulário de Contacto", icon: Mail, countKey: "messages" as const },
       { href: "/admin/definicoes", label: "Definições", icon: Settings },
+      { href: "/admin/administradores", label: "Administradores", icon: ShieldCheck },
     ],
   },
 ];

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, mustConfirmEmail } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSiteSettings } from "@/lib/data";
 import { PROVINCE_LABELS } from "@/lib/constants";
@@ -23,6 +23,7 @@ export default async function PrintQuotePage({
   const [{ number }, { versao }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
   if (!user) redirect(`/entrar?redirect=/imprimir/cotacao/${number}`);
+  if (mustConfirmEmail(user)) redirect("/verificar-email");
 
   const quote = await prisma.quoteRequest.findUnique({
     where: { number },

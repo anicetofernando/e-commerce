@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, FileQuestion } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { needsPassword } from "@/lib/google-account";
 import { prisma } from "@/lib/db";
 import { formatDate, formatCurrency, cn } from "@/lib/utils";
 import { QUOTE_STATUS_CUSTOMER_LABELS, QUOTE_STATUS_STYLES, QUOTE_TYPE_LABELS } from "@/lib/quote";
@@ -65,7 +66,7 @@ export default async function MyQuotesPage({
           {notice}
         </p>
       )}
-      {!user.hasPassword && (
+      {needsPassword(user) && (
         <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {tr("A sua conta ainda não tem palavra-passe.")}{" "}
           <Link href="/definir-senha" className="font-semibold underline">

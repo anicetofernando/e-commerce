@@ -4,13 +4,14 @@ import { KeyRound } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SetPasswordForm } from "@/components/auth/set-password-form";
 import { requireUser } from "@/lib/auth";
+import { needsPassword } from "@/lib/google-account";
 
 export const metadata: Metadata = { title: "Definir Palavra-passe", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function SetPasswordPage() {
   const user = await requireUser();
-  if (user.hasPassword) redirect("/conta");
+  if (!needsPassword(user)) redirect("/conta");
 
   return (
     <Container className="py-16">

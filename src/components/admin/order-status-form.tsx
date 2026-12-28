@@ -3,24 +3,24 @@
 import { useActionState } from "react";
 import { Select, Input, Label, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { updateOrderStatus } from "@/actions/admin-orders";
+import type { AuthFormState } from "@/actions/auth";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/constants";
 
 export function OrderStatusForm({
-  orderId,
+  save,
   status,
   paymentStatus,
   trackingNumber,
   carrier,
 }: {
-  orderId: string;
+  /** Already bound by the page: binding while rendering loops forever when the form is sent before the page has loaded. */
+  save: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   status: string;
   paymentStatus: string;
   trackingNumber?: string | null;
   carrier?: string | null;
 }) {
-  const boundAction = updateOrderStatus.bind(null, orderId);
-  const [state, formAction] = useActionState(boundAction, undefined);
+  const [state, formAction] = useActionState(save, undefined);
   // React resets the form after each save; the saved values come back in the
   // state so the fields keep showing what is now stored, not the old values.
   const saved = state?.values;

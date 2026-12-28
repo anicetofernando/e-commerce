@@ -49,7 +49,7 @@ export async function sendEmail({
   html: string;
   /** Where "Reply" goes; the company inbox unless given (e.g. the customer, for company notices). */
   replyTo?: string;
-}) {
+}): Promise<{ skipped: boolean; failed?: boolean }> {
   const settings = await getSiteSettings();
   html = fillContactTokens(html, settings);
   subject = fillContactTokens(subject, settings);
@@ -59,7 +59,7 @@ export async function sendEmail({
       return { skipped: false };
     } catch (error) {
       console.error("[email] Falha ao enviar email por SMTP:", error);
-      return { skipped: true };
+      return { skipped: true, failed: true };
     }
   }
 
@@ -68,7 +68,7 @@ export async function sendEmail({
     // password reset, email verification — are still reachable in local dev
     // without a Resend key configured.
     console.warn(`[email] Envio de email não configurado (SMTP_* ou RESEND_API_KEY) — email para "${to}" não enviado. Assunto: ${subject}\n${html}`);
-    return { skipped: true };
+    return { skipped: true, failed: process.env.NODE_ENV === "production" };
   }
 
   try {
@@ -82,6 +82,6 @@ export async function sendEmail({
     return { skipped: false };
   } catch (error) {
     console.error("[email] Falha ao enviar email:", error);
-    return { skipped: true };
+    return { skipped: true, failed: true };
   }
 }

@@ -67,16 +67,17 @@ export async function GET(request: NextRequest) {
   let userId: string;
   if (decision.action === "create") {
     const user = await prisma.user.create({
-      data: { name: decision.name, email: decision.email, passwordHash: await noPassword(), hasPassword: false, emailVerified: true },
+      data: { name: decision.name, email: decision.email, passwordHash: await noPassword(), hasPassword: false, usesGoogle: true, emailVerified: true },
     });
     userId = user.id;
   } else {
     userId = existing!.id;
-    if (decision.confirmEmail) {
-      // Nobody had proved this address was theirs: a password set before now may be someone else's.
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        usesGoogle: true,
+        // Nobody had proved this address was theirs: a password set before now may be someone else's.
+        ...(decision.confirmEmail && {
           emailVerified: true,
           passwordHash: await noPassword(),
           hasPassword: false,
@@ -84,9 +85,9 @@ export async function GET(request: NextRequest) {
           emailVerificationCodeHash: null,
           resetToken: null,
           resetTokenExpiresAt: null,
-        },
-      });
-    }
+        }),
+      },
+    });
   }
 
   await createSession(userId);

@@ -10,7 +10,8 @@ import { MessageComposer } from "@/components/quote/message-composer";
 import { OfferCard } from "@/components/quote/offer-card";
 import { QuoteAdminForm } from "@/components/admin/quote-admin-form";
 import { OfferBuilder } from "@/components/admin/offer-builder";
-import { sendAdminMessage } from "@/actions/quote-thread";
+import { sendAdminMessage, sendOffer } from "@/actions/quote-thread";
+import { updateQuote } from "@/actions/quotes";
 import { formatDate, cn } from "@/lib/utils";
 import { QUOTE_STATUS_LABELS, QUOTE_STATUS_STYLES, QUOTE_TYPE_LABELS, readOfferItems } from "@/lib/quote";
 import { uploadsAvailable } from "@/lib/uploads";
@@ -81,7 +82,7 @@ export default async function AdminQuotePage({ params }: { params: Promise<{ id:
                 </p>
                 <OfferBuilder
                   key={current?.id ?? "new"}
-                  quoteId={q.id}
+                  send={sendOffer.bind(null, q.id)}
                   starting={current ? { items: readOfferItems(current.items), terms: current.terms } : null}
                   suggestion={q.productName ?? QUOTE_TYPE_LABELS[q.type]}
                 />
@@ -145,7 +146,7 @@ export default async function AdminQuotePage({ params }: { params: Promise<{ id:
           </section>
 
           <section className="rounded-xl border border-ink-100 bg-white p-5">
-            <QuoteAdminForm key={q.status} id={q.id} status={q.status} adminNotes={q.adminNotes ?? ""} />
+            <QuoteAdminForm save={updateQuote.bind(null, q.id)} status={q.status} adminNotes={q.adminNotes ?? ""} />
             <p className="mt-3 text-xs text-ink-500">
               Ao mudar para Em análise, Aceite, Recusada ou Concluída, o cliente é avisado por email.
             </p>

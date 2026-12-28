@@ -25,6 +25,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Introduza a sua palavra-passe."),
 });
 
+export const adminInviteSchema = signupSchema.pick({ name: true, email: true });
+
 export type LoginInput = z.infer<typeof loginSchema>;
 
 export const requestPasswordResetSchema = z.object({

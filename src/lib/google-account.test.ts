@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { googleDecision, googleErrorMessage } from "./google-account";
+import { googleDecision, googleErrorMessage, needsPassword } from "./google-account";
 
 const ana = { email: "Ana@Gmail.com", email_verified: true, name: "Ana" };
 const customer = { role: "CUSTOMER", emailVerified: true };
@@ -26,4 +26,13 @@ it("opens an existing account only for mailboxes run by Google, and never an adm
 it("only shows known messages", () => {
   expect(googleErrorMessage("cancelado")).toContain("cancelada");
   expect([googleErrorMessage("toString"), googleErrorMessage(undefined)]).toEqual([undefined, undefined]);
+});
+
+it("asks for a password only on accounts created from a quote request", () => {
+  const sent = new Date();
+  expect(needsPassword({ hasPassword: false, usesGoogle: false, emailVerificationCodeSentAt: sent })).toBe(true);
+  expect(needsPassword({ hasPassword: true, usesGoogle: false, emailVerificationCodeSentAt: sent })).toBe(false);
+  expect(needsPassword({ hasPassword: false, usesGoogle: true, emailVerificationCodeSentAt: sent })).toBe(false);
+  // Google account from before the mark existed.
+  expect(needsPassword({ hasPassword: false, usesGoogle: false, emailVerificationCodeSentAt: null })).toBe(false);
 });

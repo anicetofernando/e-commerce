@@ -1,15 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
-import { resetPassword } from "@/actions/auth";
+import type { AuthFormState } from "@/actions/auth";
 import { Input, Label, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function ResetPasswordForm({ token }: { token: string }) {
-  const boundReset = resetPassword.bind(null, token);
+export function ResetPasswordForm({
+  reset,
+}: {
+  /** Already bound by the page: binding while rendering loops forever when the form is sent before the page has loaded. */
+  reset: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
+}) {
   const tr = useT();
-  const [state, action] = useActionState(boundReset, undefined);
+  const [state, action] = useActionState(reset, undefined);
 
   return (
     <form action={action} className="space-y-4">

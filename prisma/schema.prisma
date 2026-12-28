@@ -51,6 +51,8 @@ model User {
   // False for accounts created from a quote request until the customer
   // chooses a password (they confirm their email with the 6-digit code).
   hasPassword                    Boolean   @default(true)
+  // Signs in with Google: needs no password.
+  usesGoogle                     Boolean   @default(false)
   createdAt                      DateTime  @default(now())
   updatedAt                      DateTime  @updatedAt
 

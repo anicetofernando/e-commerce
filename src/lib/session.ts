@@ -1,6 +1,8 @@
 import "server-only";
+import crypto from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { prisma } from "@/lib/db";
 
 const secretKey = process.env.SESSION_SECRET ?? "dev-only-secret";
 const encodedKey = new TextEncoder().encode(secretKey);
@@ -10,6 +12,8 @@ const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 type SessionPayload = {
   userId: string;
   expiresAt: number;
+  /** Mark of the password in use when signing in (absent in older sessions). */
+  stamp?: string;
 };
 
 export async function encrypt(payload: SessionPayload) {
@@ -31,9 +35,13 @@ export async function decrypt(session: string | undefined = "") {
   }
 }
 
+/** Changes with the password, so that a new password ends every other session. */
+export const passwordStamp = (passwordHash: string) => crypto.createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
+
 export async function createSession(userId: string) {
+  const { passwordHash } = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { passwordHash: true } });
   const expiresAt = Date.now() + SESSION_DURATION_MS;
-  const session = await encrypt({ userId, expiresAt });
+  const session = await encrypt({ userId, expiresAt, stamp: passwordStamp(passwordHash) });
   const cookieStore = await cookies();
 
   cookieStore.set(COOKIE_NAME, session, {

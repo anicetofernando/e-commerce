@@ -17,7 +17,7 @@ vi.mock("next/headers", () => ({
     delete: (c: string | { name: string }) => h.jar.delete(typeof c === "string" ? c : c.name),
   }),
 }));
-vi.mock("@/lib/db", () => ({ prisma: { user: { create: h.create, update: h.update, findUnique: h.findUnique } } }));
+vi.mock("@/lib/db", () => ({ prisma: { user: { create: h.create, update: h.update, findUnique: h.findUnique, findUniqueOrThrow: async () => ({ passwordHash: "x" }) } } }));
 vi.mock("@/lib/email", () => ({ getSiteUrl: () => "https://site.test" }));
 vi.mock("jose", async (original) => ({ ...(await original<typeof import("jose")>()), createRemoteJWKSet: () => async () => h.key }));
 
@@ -55,7 +55,7 @@ it("creates the account, starts the session and returns to the page asked for", 
   h.findUnique.mockResolvedValue(null);
   h.create.mockResolvedValue({ id: "u1" });
   expect(await signIn(ana)).toBe("https://site.test/conta/cotacoes");
-  expect(h.create.mock.calls[0][0].data).toMatchObject({ name: "Ana", email: "ana@gmail.com", hasPassword: false, emailVerified: true });
+  expect(h.create.mock.calls[0][0].data).toMatchObject({ name: "Ana", email: "ana@gmail.com", hasPassword: false, usesGoogle: true, emailVerified: true });
   expect([...h.jar.keys()]).toEqual(["albimaq_session"]);
 });
 
@@ -63,6 +63,12 @@ it("replaces the password of an account whose email was never confirmed", async 
   h.findUnique.mockResolvedValue({ id: "u1", role: "CUSTOMER", emailVerified: false });
   await signIn(ana);
   expect(h.update.mock.calls[0][0].data).toMatchObject({ hasPassword: false, emailVerified: true });
+});
+
+it("remembers that a confirmed customer uses Google and keeps their password", async () => {
+  h.findUnique.mockResolvedValue({ id: "u1", role: "CUSTOMER", emailVerified: true });
+  await signIn(ana);
+  expect(h.update.mock.calls[0][0].data).toEqual({ usesGoogle: true });
 });
 
 it("never opens a session for an administrator, another site's token or a replayed one", async () => {
