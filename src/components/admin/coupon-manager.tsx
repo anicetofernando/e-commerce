@@ -139,10 +139,11 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Código" }, { label: "Desconto" }, { label: "Compra mínima", align: "right", from: "lg" }, { label: "Usos", align: "right", from: "md" }, { label: "Expira", from: "md" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Código" }, { label: "Desconto" }, { label: "Compra mínima", align: "right" }, { label: "Usos", align: "right" }, { label: "Expira" }, { label: "Estado" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Nenhum cupão criado ainda."
         rows={coupons.map((c) => ({
           id: c.id,
+          sort: [c.code, c.value, c.minOrderValue, c.usedCount, c.expiresAt && +c.expiresAt, c.isActive ? "Ativo" : "Inativo"],
           cells: [
             <span key="n" className="font-mono font-semibold text-ink-900">{c.code}</span>,
             c.type === "PERCENTAGEM" ? `${c.value}%` : formatCurrency(c.value),

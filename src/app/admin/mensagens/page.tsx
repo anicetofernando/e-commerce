@@ -18,11 +18,12 @@ const TABS = [
 export default async function AdminMessagesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: "nao-lidas" | "lidas"; pagina?: string }>;
+  searchParams: Promise<{ status?: "nao-lidas" | "lidas"; pagina?: string; ordenar?: string }>;
 }) {
   const params = await searchParams;
   const { messages, total, page, totalPages } = await getAdminMessages({
     status: params.status,
+    order: params.ordenar,
     page: params.pagina ? Number(params.pagina) : 1,
   });
 
@@ -48,7 +49,7 @@ export default async function AdminMessagesPage({
       <MessageTable messages={messages} />
 
       <div className="mt-6">
-        <Pagination page={page} totalPages={totalPages} buildHref={(p) => `/admin/mensagens?pagina=${p}${params.status ? `&status=${params.status}` : ""}`} />
+        <Pagination page={page} totalPages={totalPages} buildHref={(p) => `/admin/mensagens?pagina=${p}${params.status ? `&status=${params.status}` : ""}${params.ordenar ? `&ordenar=${encodeURIComponent(params.ordenar)}` : ""}`} />
       </div>
     </div>
   );

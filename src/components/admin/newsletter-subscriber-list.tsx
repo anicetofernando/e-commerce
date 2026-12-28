@@ -13,13 +13,14 @@ export function NewsletterSubscriberList({ subscribers }: { subscribers: Subscri
 
   return (
     <DataTable
-      columns={[{ label: "Email" }, { label: "Subscrito em", from: "sm" }, { label: "Ações", align: "right" }]}
+      columns={[{ label: "Email" }, { label: "Subscrito em" }, { label: "Ações", align: "right", pinned: true }]}
       empty="Ainda não há subscritores."
       rows={subscribers.map((s) => ({
         id: s.id,
+        sort: [s.email, +s.createdAt],
         cells: [
-          <span key="n" className="font-medium break-all text-ink-900">{s.email}</span>,
-          formatDateTime(s.createdAt),
+          <span key="n" className="font-medium whitespace-nowrap text-ink-900">{s.email}</span>,
+          <span key="d" className="whitespace-nowrap">{formatDateTime(s.createdAt)}</span>,
           <div key="a" className="flex justify-end">
             <RowDeleteButton name={s.email} question={`Remover ${s.email} da newsletter?`} disabled={isPending} onDelete={() => startTransition(() => deleteNewsletterSubscriber(s.id))} />
           </div>,

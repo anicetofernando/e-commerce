@@ -5,6 +5,7 @@ import { getAdminOrderById } from "@/lib/admin-data";
 import { formatCurrency, formatDateTime, cn } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_STYLES, PROVINCE_LABELS } from "@/lib/constants";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { DataTable } from "@/components/admin/data-table";
 import { updateOrderStatus } from "@/actions/admin-orders";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 
@@ -37,36 +38,22 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         <div className="space-y-6 lg:col-span-2">
           <div className="rounded-xl border border-ink-100 bg-white p-5">
             <h2 className="mb-4 text-sm font-bold text-ink-900 uppercase">Artigos</h2>
-            <table className="block w-full overflow-x-auto sm:table text-left text-sm">
-              <thead>
-                <tr className="border-b border-ink-100 text-xs text-ink-400 uppercase">
-                  <th className="pb-2 font-semibold">Produto</th>
-                  <th className="pb-2 font-semibold">SKU</th>
-                  <th className="pb-2 text-right font-semibold">Qtd.</th>
-                  <th className="pb-2 text-right font-semibold">Preço Unit.</th>
-                  <th className="pb-2 text-right font-semibold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item) => (
-                  <tr key={item.id} className="border-b border-ink-50 last:border-0">
-                    <td className="py-2.5">
-                      {item.productId ? (
-                        <Link href={`/admin/produtos/${item.productId}`} className="text-brand-600 hover:text-brand-700">
-                          {item.productName}
-                        </Link>
-                      ) : (
-                        item.productName
-                      )}
-                    </td>
-                    <td className="py-2.5 text-ink-500">{item.productSku}</td>
-                    <td className="py-2.5 text-right text-ink-700">{item.quantity}</td>
-                    <td className="py-2.5 text-right text-ink-700">{formatCurrency(item.unitPrice)}</td>
-                    <td className="py-2.5 text-right font-semibold text-ink-900">{formatCurrency(item.lineTotal)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+        nested
+        columns={[{ label: "Produto" }, { label: "SKU" }, { label: "Qtd.", align: "right" }, { label: "Preço Unit.", align: "right" }, { label: "Total", align: "right" }]}
+        empty="Sem artigos."
+        rows={order.items.map((item) => ({
+          id: item.id,
+          sort: [item.productName, item.productSku, item.quantity, item.unitPrice, item.lineTotal],
+          cells: [
+            item.productId ? <Link key="n" href={`/admin/produtos/${item.productId}`} className="block min-w-40 text-brand-600 hover:text-brand-700">{item.productName}</Link> : item.productName,
+            <span key="k" className="whitespace-nowrap">{item.productSku}</span>,
+            item.quantity,
+            <span key="p" className="whitespace-nowrap">{formatCurrency(item.unitPrice)}</span>,
+            <span key="t" className="font-semibold whitespace-nowrap text-ink-900">{formatCurrency(item.lineTotal)}</span>,
+          ],
+        }))}
+      />
 
             <div className="mt-4 space-y-1.5 border-t border-ink-100 pt-4 text-sm">
               <div className="flex justify-between text-ink-600">

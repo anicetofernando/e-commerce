@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar counts={{ messages, reviews, quotes, chats: chats.length }} />
 
       <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
-        <header className="flex h-16 shrink-0 items-center justify-end gap-4 border-b border-ink-100 bg-white pr-4 pl-16 sm:pr-6">
+        <header className="z-20 flex h-16 shrink-0 items-center justify-end gap-4 border-b border-ink-100 bg-white pr-4 pl-16 max-lg:sticky max-lg:top-0 sm:pr-6">
           <span className="min-w-0 truncate text-sm text-ink-600">
             Sessão de <Link href="/admin/perfil" title="Os meus dados" className="font-semibold text-ink-900 hover:text-brand-600">{admin.name}</Link>
           </span>

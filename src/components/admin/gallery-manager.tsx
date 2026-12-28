@@ -97,10 +97,11 @@ export function GalleryManager({ albums, createAction }: { albums: Album[]; crea
       )}
 
       <DataTable
-        columns={[{ label: "Capa" }, { label: "Evento" }, { label: "Data", from: "sm" }, { label: "Local", from: "lg" }, { label: "Tema", from: "lg" }, { label: "Fotos", align: "right", from: "md" }, { label: "No site", from: "md" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Capa" }, { label: "Evento" }, { label: "Data" }, { label: "Local" }, { label: "Tema" }, { label: "Fotos", align: "right" }, { label: "No site" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Ainda não publicou nenhum álbum."
         rows={albums.map((a) => ({
           id: a.id,
+          sort: [null, a.title, +a.eventDate, a.location, a.category, a.photos.length, a.isActive ? "Visível" : "Escondido"],
           cells: [
             // eslint-disable-next-line @next/next/no-img-element -- small preview in the panel
             <img key="i" src={a.photos[0]} alt="" className="h-12 w-16 max-w-none rounded object-cover" />,

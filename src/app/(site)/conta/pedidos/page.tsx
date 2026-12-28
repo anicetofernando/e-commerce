@@ -1,11 +1,11 @@
 import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getUserOrders } from "@/lib/data";
 import { formatCurrency, formatDate, cn } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/lib/constants";
+import { DataTable } from "@/components/admin/data-table";
 import { Badge } from "@/components/ui/badge";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,25 +28,20 @@ export default async function OrdersPage() {
           {tr("Ainda não fez nenhuma encomenda.")}
         </p>
       ) : (
-        <div className="divide-y divide-ink-100 rounded-lg border border-ink-100 bg-white">
-          {orders.map((order) => (
-            <Link
-              key={order.id}
-              href={`/conta/pedidos/${order.orderNumber}`}
-              className="flex items-center justify-between gap-4 p-4 hover:bg-ink-50 sm:p-5"
-            >
-              <div>
-                <p className="text-sm font-semibold text-ink-900">{order.orderNumber}</p>
-                <p className="text-xs text-ink-400">
-                  {formatDate(order.createdAt)} · {order.items.length}{tr(" item(ns)")}
-                </p>
-              </div>
-              <Badge className={cn(ORDER_STATUS_STYLES[order.status])}>{tr(ORDER_STATUS_LABELS[order.status])}</Badge>
-              <span className="hidden text-sm font-bold text-ink-900 sm:block">{formatCurrency(order.total)}</span>
-              <ChevronRight size={16} className="text-ink-300" />
-            </Link>
-          ))}
-        </div>
+        <DataTable
+          columns={[{ label: tr("Encomenda") }, { label: tr("Data") }, { label: tr("Artigos"), align: "right" }, { label: tr("Estado") }, { label: tr("Total"), align: "right" }]}
+          rows={orders.map((order) => ({
+            id: order.id,
+            sort: [order.orderNumber, +new Date(order.createdAt), order.items.length, tr(ORDER_STATUS_LABELS[order.status]), Number(order.total)],
+            cells: [
+              <Link key="n" href={`/conta/pedidos/${order.orderNumber}`} className="flex min-h-9 items-center font-bold whitespace-nowrap text-brand-600 hover:underline">{order.orderNumber}</Link>,
+              <span key="d" className="whitespace-nowrap">{formatDate(order.createdAt)}</span>,
+              order.items.length,
+              <Badge key="s" className={cn("whitespace-nowrap", ORDER_STATUS_STYLES[order.status])}>{tr(ORDER_STATUS_LABELS[order.status])}</Badge>,
+              <span key="t" className="font-semibold whitespace-nowrap text-ink-900">{formatCurrency(order.total)}</span>,
+            ],
+          }))}
+        />
       )}
     </div>
   );

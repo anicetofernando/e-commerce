@@ -15,7 +15,7 @@ export default async function AdminTeamPage() {
     select: { id: true, name: true, email: true, hasPassword: true },
   });
   return (
-    <div className="max-w-3xl">
+    <div>
       <AdminPageHeader title="Administradores" description="Quem pode entrar neste painel. Cada pessoa escolhe a sua própria palavra-passe." />
       <AdminTeamManager admins={admins} me={me.id} />
     </div>

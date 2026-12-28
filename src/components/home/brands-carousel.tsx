@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "@/components/i18n";
@@ -8,38 +8,45 @@ import { cn } from "@/lib/utils";
 
 type Brand = { id: string; name: string; logo?: string };
 
-/** One row of brands, never a second one. While they fit they stand still; with more, the row slides by itself. */
+/** Columns seen at once on a computer; one turn of the loop is never shorter. */
+const VISIBLE_COLUMNS = 6;
+
+/** Two rows of brands that always slide, round and round: new brands join the loop, never a third row. */
 export function BrandsCarousel({ brands }: { brands: Brand[] }) {
   const tr = useT();
   const track = useRef<HTMLUListElement>(null);
   const paused = useRef(false);
-  const [slides, setSlides] = useState(false);
 
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const watch = new ResizeObserver(() => setSlides(el.scrollWidth > el.clientWidth + 4));
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [brands.length]);
+  // One turn fills whole columns (an even number of brands) and at least the
+  // width of the screen. It is drawn twice, so the end runs into the start.
+  let turn = brands;
+  while (turn.length % 2 !== 0 || turn.length < VISIBLE_COLUMNS * 2) turn = [...turn, ...brands];
+  const loop = [...turn, ...turn];
 
-  /** Moves by columns; past the last one it starts again, and the other way round. */
-  const move = (columns: number) => {
+  const move = useCallback((columns: number) => {
     const el = track.current;
-    const cell = el?.firstElementChild as HTMLElement | null;
+    const cell = el?.firstElementChild as HTMLElement | null | undefined;
     if (!el || !cell) return;
-    const end = el.scrollWidth - el.clientWidth;
-    const atEnd = columns > 0 ? el.scrollLeft >= end - 4 : el.scrollLeft <= 4;
-    el.scrollTo({ left: atEnd ? (columns > 0 ? 0 : end) : el.scrollLeft + columns * cell.offsetWidth, behavior: "smooth" });
-  };
+    const step = columns * cell.getBoundingClientRect().width;
+    const turnWidth = el.scrollWidth / 2;
+    // First to the same place in the other copy, when this one has no room left; the eye sees no change.
+    if (step > 0 && el.scrollLeft >= turnWidth - 1) el.scrollLeft -= turnWidth;
+    if (step < 0 && el.scrollLeft + step < -1) el.scrollLeft += turnWidth;
+    el.scrollTo({ left: el.scrollLeft + step, behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
-    if (!slides || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => !paused.current && !document.hidden && move(1), 3000);
     return () => clearInterval(timer);
-  }, [slides]);
+  }, [move]);
 
-  const page = () => Math.max(1, Math.round((track.current?.clientWidth ?? 0) / ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth || 1)));
+  /** The arrows move half of what is seen: a whole screen could be a full turn, back to the same brands. */
+  const half = () => {
+    const el = track.current;
+    const cell = el?.firstElementChild as HTMLElement | null | undefined;
+    return Math.max(1, Math.round((el?.clientWidth ?? 0) / (cell?.offsetWidth || 1) / 2));
+  };
   const arrow = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-800 shadow-md hover:text-brand-600 sm:flex";
   const pause = () => (paused.current = true);
   const resume = () => (paused.current = false);
@@ -48,10 +55,14 @@ export function BrandsCarousel({ brands }: { brands: Brand[] }) {
     <div className="relative" onMouseEnter={pause} onMouseLeave={resume} onFocus={pause} onBlur={resume} onTouchStart={pause} onTouchEnd={() => setTimeout(resume, 4000)}>
       <ul
         ref={track}
-        className="grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col overflow-x-auto rounded-xl border border-ink-100 bg-white [scrollbar-width:none] sm:auto-cols-[33.3333%] lg:auto-cols-[16.6667%] [&::-webkit-scrollbar]:hidden"
+        className="grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col grid-rows-2 overflow-x-auto rounded-xl border border-ink-100 bg-white [scrollbar-width:none] sm:auto-cols-[33.3333%] lg:auto-cols-[16.6667%] [&::-webkit-scrollbar]:hidden"
       >
-        {brands.map((b) => (
-          <li key={b.id} className="flex h-24 snap-start items-center justify-center border-r border-ink-100 px-6 sm:h-28">
+        {loop.map((b, i) => (
+          <li
+            key={`${b.id}-${i}`}
+            aria-hidden={i >= brands.length}
+            className={cn("flex h-24 snap-start items-center justify-center border-r border-ink-100 px-6 sm:h-28", i % 2 === 0 && "border-b")}
+          >
             {b.logo ? (
               <Image src={b.logo} alt={b.name} width={160} height={80} className="h-auto max-h-12 w-auto max-w-full object-contain sm:max-h-14" />
             ) : (
@@ -60,12 +71,8 @@ export function BrandsCarousel({ brands }: { brands: Brand[] }) {
           </li>
         ))}
       </ul>
-      {slides && (
-        <>
-          <button type="button" onClick={() => move(-page())} aria-label={tr("Marcas anteriores")} className={cn(arrow, "left-1 lg:-left-5")}><ChevronLeft size={20} /></button>
-          <button type="button" onClick={() => move(page())} aria-label={tr("Mais marcas")} className={cn(arrow, "right-1 lg:-right-5")}><ChevronRight size={20} /></button>
-        </>
-      )}
+      <button type="button" onClick={() => move(-half())} aria-label={tr("Marcas anteriores")} className={cn(arrow, "left-1 lg:-left-5")}><ChevronLeft size={20} /></button>
+      <button type="button" onClick={() => move(half())} aria-label={tr("Mais marcas")} className={cn(arrow, "right-1 lg:-right-5")}><ChevronRight size={20} /></button>
     </div>
   );
 }

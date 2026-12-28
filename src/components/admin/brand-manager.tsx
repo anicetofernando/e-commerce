@@ -116,17 +116,15 @@ function ModelTable({ brand }: { brand: Brand }) {
       {adding && <ModelForm brandId={brand.id} onDone={() => setAdding(false)} />}
       <DataTable
         nested
-        columns={[{ label: "Modelo" }, { label: "Tipo de máquina", from: "sm" }, { label: "Anos", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Modelo" }, { label: "Tipo de máquina" }, { label: "Anos" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Esta marca ainda não tem modelos."
         rows={brand.machineModels.map((m) => {
           const type = EQUIPMENT_TYPE_LABELS[m.type as keyof typeof EQUIPMENT_TYPE_LABELS];
           return {
             id: m.id,
+            sort: [m.name, type, m.yearFrom ?? m.yearTo],
             cells: [
-              <div key="n">
-                <p className="font-medium text-ink-900">{m.name}</p>
-                <p className="text-xs text-ink-500 sm:hidden">{type}</p>
-              </div>,
+              <span key="n" className="font-medium whitespace-nowrap text-ink-900">{m.name}</span>,
               type,
               m.yearFrom || m.yearTo ? `${m.yearFrom ?? "…"} – ${m.yearTo ?? "hoje"}` : "—",
               <div key="a" className="flex items-center justify-end gap-1">
@@ -164,13 +162,14 @@ export function BrandManager({ brands }: { brands: Brand[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Marca" }, { label: "Origem", from: "md" }, { label: "Modelos" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Marca" }, { label: "Origem" }, { label: "Modelos" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Ainda não há marcas."
         rows={brands.map((b) => {
           const view = open?.id === b.id ? open.view : null;
           return {
             id: b.id,
-            className: view ? "bg-brand-50/40" : undefined,
+            sort: [b.name, b.origin, b.machineModels.length],
+            highlight: view !== null,
             cells: [
               <span key="n" className="font-medium text-ink-900">{b.name}</span>,
               b.origin ?? "—",
@@ -182,7 +181,7 @@ export function BrandManager({ brands }: { brands: Brand[] }) {
                 className="inline-flex h-8 items-center gap-1 font-semibold whitespace-nowrap text-brand-600 hover:text-brand-700"
               >
                 {b.machineModels.length}
-                <span className="max-sm:sr-only">{view === "models" ? "Esconder" : "Ver modelos"}</span>
+                <span>{view === "models" ? "Esconder" : "Ver modelos"}</span>
                 <ChevronDown size={15} className={cn("transition-transform", view === "models" && "rotate-180")} />
               </button>,
               <div key="a" className="flex items-center justify-end gap-1">

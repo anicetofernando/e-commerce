@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { findProductIds } from "@/lib/product-search";
 import { readPricingDoc } from "@/lib/pricing-doc";
+import { serverOrder } from "@/lib/table-order";
 
 const PAGE_SIZE = 20;
 
@@ -66,7 +67,7 @@ export async function getDashboardStats() {
 // Products
 // ---------------------------------------------------------------------------
 
-export async function getAdminProducts(params: { q?: string; category?: string; state?: string; page?: number }) {
+export async function getAdminProducts(params: { q?: string; category?: string; state?: string; order?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.ProductWhereInput = {};
 
@@ -85,7 +86,17 @@ export async function getAdminProducts(params: { q?: string; category?: string; 
     prisma.product.findMany({
       where,
       include: { category: true, images: { take: 1, orderBy: { position: "asc" } } },
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        serverOrder<Prisma.ProductOrderByWithRelationInput>(params.order, {
+          nome: (dir) => ({ name: dir }),
+          sku: (dir) => ({ sku: dir }),
+          categoria: (dir) => ({ category: { name: dir } }),
+          preco: (dir) => ({ price: dir }),
+          stock: (dir) => ({ stockQuantity: dir }),
+          estado: (dir) => ({ isActive: dir }),
+        }, { createdAt: "desc" }),
+        { id: "asc" },
+      ],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -139,7 +150,7 @@ export async function getAdminBrands() {
 // Orders
 // ---------------------------------------------------------------------------
 
-export async function getAdminOrders(params: { status?: string; page?: number }) {
+export async function getAdminOrders(params: { status?: string; order?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.OrderWhereInput = {};
   if (params.status) {
@@ -150,7 +161,17 @@ export async function getAdminOrders(params: { status?: string; page?: number })
     prisma.order.count({ where }),
     prisma.order.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        serverOrder<Prisma.OrderOrderByWithRelationInput>(params.order, {
+          numero: (dir) => ({ orderNumber: dir }),
+          cliente: (dir) => ({ customerName: dir }),
+          data: (dir) => ({ createdAt: dir }),
+          pagamento: (dir) => ({ paymentStatus: dir }),
+          estado: (dir) => ({ status: dir }),
+          total: (dir) => ({ total: dir }),
+        }, { createdAt: "desc" }),
+        { id: "asc" },
+      ],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -190,7 +211,7 @@ export async function getAdminOrderById(id: string) {
 // Customers
 // ---------------------------------------------------------------------------
 
-export async function getAdminCustomers(params: { q?: string; page?: number }) {
+export async function getAdminCustomers(params: { q?: string; order?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.UserWhereInput = { role: "CUSTOMER" };
   if (params.q) {
@@ -206,7 +227,16 @@ export async function getAdminCustomers(params: { q?: string; page?: number }) {
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        serverOrder<Prisma.UserOrderByWithRelationInput>(params.order, {
+          nome: (dir) => ({ name: dir }),
+          email: (dir) => ({ email: dir }),
+          empresa: (dir) => ({ company: { sort: dir, nulls: "last" } }),
+          data: (dir) => ({ createdAt: dir }),
+          encomendas: (dir) => ({ orders: { _count: dir } }),
+        }, { createdAt: "desc" }),
+        { id: "asc" },
+      ],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: { _count: { select: { orders: true } } },
@@ -247,7 +277,7 @@ export async function getAdminBlogPostById(id: string) {
 // Reviews
 // ---------------------------------------------------------------------------
 
-export async function getAdminReviews(params: { status?: "pendentes" | "aprovadas"; page?: number }) {
+export async function getAdminReviews(params: { status?: "pendentes" | "aprovadas"; order?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.ReviewWhereInput =
     params.status === "pendentes" ? { isApproved: false } : params.status === "aprovadas" ? { isApproved: true } : {};
@@ -256,7 +286,16 @@ export async function getAdminReviews(params: { status?: "pendentes" | "aprovada
     prisma.review.count({ where }),
     prisma.review.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        serverOrder<Prisma.ReviewOrderByWithRelationInput>(params.order, {
+          nota: (dir) => ({ rating: dir }),
+          produto: (dir) => ({ product: { name: dir } }),
+          cliente: (dir) => ({ user: { name: dir } }),
+          data: (dir) => ({ createdAt: dir }),
+          estado: (dir) => ({ isApproved: dir }),
+        }, { createdAt: "desc" }),
+        { id: "asc" },
+      ],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: { product: { select: { name: true, slug: true } }, user: { select: { name: true, email: true } } },
@@ -298,7 +337,7 @@ export async function getAdminQuestionnaireResponses() {
 // Contact messages
 // ---------------------------------------------------------------------------
 
-export async function getAdminMessages(params: { status?: "nao-lidas" | "lidas"; page?: number }) {
+export async function getAdminMessages(params: { status?: "nao-lidas" | "lidas"; order?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.ContactMessageWhereInput =
     params.status === "nao-lidas" ? { isRead: false } : params.status === "lidas" ? { isRead: true } : {};
@@ -307,7 +346,15 @@ export async function getAdminMessages(params: { status?: "nao-lidas" | "lidas";
     prisma.contactMessage.count({ where }),
     prisma.contactMessage.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        serverOrder<Prisma.ContactMessageOrderByWithRelationInput>(params.order, {
+          assunto: (dir) => ({ subject: dir }),
+          nome: (dir) => ({ name: dir }),
+          data: (dir) => ({ createdAt: dir }),
+          estado: (dir) => ({ isRead: dir }),
+        }, { createdAt: "desc" }),
+        { id: "asc" },
+      ],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),

@@ -10,7 +10,7 @@ export function ProductRowActions({ id, isActive }: { id: string; isActive: bool
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1 max-sm:w-20 max-sm:flex-wrap max-sm:justify-end">
       <Link
         href={`/admin/produtos/${id}`}
         className={EDIT_BUTTON}

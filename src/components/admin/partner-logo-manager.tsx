@@ -101,7 +101,7 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Logótipo" }, { label: "Cliente" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Logótipo" }, { label: "Cliente" }, { label: "Posição", align: "right" }, { label: "Estado" }, { label: "Ações", align: "right", pinned: true }]}
         empty={
           <div className="space-y-3 text-ink-600">
             <p>O site mostra os logótipos dos clientes que vieram com ele. Traga-os para aqui para os mudar ou retirar.</p>
@@ -117,6 +117,7 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
         }
         rows={partners.map((p) => ({
           id: p.id,
+          sort: [null, p.name, p.position, p.isActive ? "Ativo" : "Inativo"],
           cells: [
             <span key="i" className="relative block h-10 w-16 overflow-hidden rounded-md bg-ink-50">
               <Image src={p.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" unoptimized={p.imageUrl.endsWith(".gif")} />

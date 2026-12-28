@@ -826,6 +826,7 @@ export const EN: Dictionary = {
   "Tipo de máquina": "Machine type",
   "Todas as máquinas": "All machines",
   "Tornar principal": "Make main",
+  "Artigos": "Items",
   "Total": "Total",
   "Trabalho em metal para recuperar e reforçar partes da máquina.": "Metalwork to restore and strengthen parts of the machine.",
   "Transferência Bancária": "Bank Transfer",

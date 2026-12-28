@@ -148,10 +148,11 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Categoria" }, { label: "Endereço", from: "md" }, { label: "Produtos", align: "right", from: "sm" }, { label: "Posição", align: "right", from: "md" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Categoria" }, { label: "Endereço" }, { label: "Produtos", align: "right" }, { label: "Posição", align: "right" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Ainda não há categorias."
         rows={categories.map((c) => ({
           id: c.id,
+          sort: [c.name],
           cells: [
             <span key="n" className="font-medium text-ink-900">{c.name}</span>,
             `/${c.slug}`,

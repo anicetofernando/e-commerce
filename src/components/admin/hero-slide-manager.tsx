@@ -136,10 +136,11 @@ export function HeroSlideManager({ slides }: { slides: HeroSlide[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Imagem" }, { label: "Título" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Imagem" }, { label: "Título" }, { label: "Posição", align: "right" }, { label: "Estado" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Nenhum slide criado ainda."
         rows={slides.map((s) => ({
           id: s.id,
+          sort: [null, `${s.headlineMain} ${s.headlineHighlight}`, s.position, s.isActive ? "Ativo" : "Inativo"],
           cells: [
             <span key="i" className="relative block h-12 w-16 overflow-hidden rounded-md bg-ink-50">
               <Image src={s.photoUrl} alt="" fill sizes="64px" className="object-contain p-1" />

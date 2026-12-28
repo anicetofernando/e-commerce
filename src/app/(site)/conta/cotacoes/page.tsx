@@ -1,12 +1,13 @@
 import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, FileQuestion } from "lucide-react";
+import { CheckCircle2, FileQuestion } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { needsPassword } from "@/lib/google-account";
 import { prisma } from "@/lib/db";
 import { formatDate, formatCurrency, cn } from "@/lib/utils";
 import { QUOTE_STATUS_CUSTOMER_LABELS, QUOTE_STATUS_STYLES, QUOTE_TYPE_LABELS } from "@/lib/quote";
+import { DataTable } from "@/components/admin/data-table";
 import { Button } from "@/components/ui/button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -85,49 +86,31 @@ export default async function MyQuotesPage({
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-          <div className="hidden grid-cols-[1.5fr_1.6fr_1fr_1fr_1.1fr_20px] gap-3 border-b border-ink-100 bg-ink-50/60 px-4 py-2.5 text-xs font-semibold text-ink-500 uppercase md:grid">
-            <span>{tr("Pedido")}</span>
-            <span>{tr("Serviço")}</span>
-            <span>{tr("Atualizado")}</span>
-            <span className="text-right">{tr("Valor")}</span>
-            <span>{tr("Estado")}</span>
-            <span />
-          </div>
-          <ul className="divide-y divide-ink-100">
-            {quotes.map((q) => {
-              const total = q.offers[0]?.total;
-              return (
-                <li key={q.id}>
-                  <Link
-                    href={`/conta/cotacoes/${q.number}`}
-                    className={cn(
-                      "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3.5 hover:bg-ink-50/60 md:grid-cols-[1.5fr_1.6fr_1fr_1fr_1.1fr_20px]",
-                      q.customerUnread && "bg-brand-50/50",
-                    )}
-                  >
-                    <span className="flex items-center gap-2 text-sm font-bold whitespace-nowrap text-ink-900">
-                      {q.customerUnread && <span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-label={tr("Novidades")} />}
-                      {q.number}
-                    </span>
-                    <span className="min-w-0 text-sm text-ink-700 max-md:col-start-1">
-                      {tr(QUOTE_TYPE_LABELS[q.type])}
-                      {subject(q) && <span className="block truncate text-xs text-ink-500">{subject(q)}</span>}
-                    </span>
-                    <span className="text-xs text-ink-500 max-md:col-start-1 md:text-sm">{formatDate(q.lastActivityAt)}</span>
-                    <span className="text-sm font-semibold text-ink-900 max-md:hidden md:text-right">{total ? formatCurrency(Number(total)) : "—"}</span>
-                    <span className="max-md:col-start-2 max-md:row-span-3 max-md:row-start-1 max-md:self-center">
-                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset", QUOTE_STATUS_STYLES[q.status])}>
-                        {tr(QUOTE_STATUS_CUSTOMER_LABELS[q.status])}
-                      </span>
-                    </span>
-                    <ChevronRight size={18} className="text-ink-300 max-md:hidden" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <DataTable
+          columns={[{ label: tr("Pedido") }, { label: tr("Serviço") }, { label: tr("Atualizado") }, { label: tr("Valor"), align: "right" }, { label: tr("Estado") }]}
+          rows={quotes.map((q) => {
+            const total = q.offers[0]?.total;
+            const status = tr(QUOTE_STATUS_CUSTOMER_LABELS[q.status]);
+            return {
+              id: q.id,
+              highlight: q.customerUnread,
+              sort: [q.number, tr(QUOTE_TYPE_LABELS[q.type]), +q.lastActivityAt, total ? Number(total) : null, status],
+              cells: [
+                <Link key="n" href={`/conta/cotacoes/${q.number}`} className="flex min-h-9 items-center gap-2 font-bold whitespace-nowrap text-brand-600 hover:underline">
+                  {q.customerUnread && <span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-label={tr("Novidades")} />}
+                  {q.number}
+                </Link>,
+                <div key="t" className="min-w-36">
+                  {tr(QUOTE_TYPE_LABELS[q.type])}
+                  {subject(q) && <span className="block text-xs text-ink-500">{subject(q)}</span>}
+                </div>,
+                <span key="d" className="whitespace-nowrap">{formatDate(q.lastActivityAt)}</span>,
+                <span key="v" className="font-semibold whitespace-nowrap text-ink-900">{total ? formatCurrency(Number(total)) : "—"}</span>,
+                <span key="s" className={cn("rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset", QUOTE_STATUS_STYLES[q.status])}>{status}</span>,
+              ],
+            };
+          })}
+        />
       )}
     </div>
   );

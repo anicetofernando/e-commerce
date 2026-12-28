@@ -20,17 +20,19 @@ const TABS = [
 export default async function AdminReviewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: "pendentes" | "aprovadas"; pagina?: string }>;
+  searchParams: Promise<{ status?: "pendentes" | "aprovadas"; pagina?: string; ordenar?: string }>;
 }) {
   const params = await searchParams;
   const { reviews, total, page, totalPages } = await getAdminReviews({
     status: params.status,
+    order: params.ordenar,
     page: params.pagina ? Number(params.pagina) : 1,
   });
 
   function buildHref(p: number) {
     const sp = new URLSearchParams();
     if (params.status) sp.set("status", params.status);
+    if (params.ordenar) sp.set("ordenar", params.ordenar);
     sp.set("pagina", String(p));
     return `/admin/avaliacoes?${sp.toString()}`;
   }
@@ -55,21 +57,20 @@ export default async function AdminReviewsPage({
       </div>
 
       <DataTable
-        columns={[{ label: "Avaliação" }, { label: "Produto", from: "md" }, { label: "Cliente", from: "lg" }, { label: "Data", from: "lg" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Avaliação", order: "nota" }, { label: "Produto", order: "produto" }, { label: "Cliente", order: "cliente" }, { label: "Data", order: "data" }, { label: "Estado", order: "estado" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Nenhuma avaliação encontrada."
         rows={reviews.map((r) => ({
           id: r.id,
           cells: [
-            <div key="n" className="max-w-md">
+            <div key="n" className="w-64 sm:w-80">
               <Rating value={r.rating} size={14} />
               <p className="mt-1 font-medium text-ink-900">{r.title}</p>
               <p className="mt-0.5">{r.comment}</p>
-              <p className="mt-1 text-xs text-ink-500 md:hidden">{r.product.name}</p>
             </div>,
             <Link key="p" href={`/produto/${r.product.slug}`} className="font-medium text-brand-600 hover:text-brand-700">{r.product.name}</Link>,
             <div key="c">
               <p>{r.user.name}</p>
-              <p className="text-xs break-all text-ink-500">{r.user.email}</p>
+              <p className="text-xs whitespace-nowrap text-ink-500">{r.user.email}</p>
             </div>,
             <span key="d" className="whitespace-nowrap">{formatDate(r.createdAt)}</span>,
             <StatusPill key="s" on={r.isApproved} yes="Aprovada" no="Pendente" />,

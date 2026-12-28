@@ -5,6 +5,7 @@ import { getAdminCustomerById } from "@/lib/admin-data";
 import { formatCurrency, formatDate, formatDateTime, cn } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, PROVINCE_LABELS } from "@/lib/constants";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { DataTable } from "@/components/admin/data-table";
 
 export const metadata: Metadata = { title: "Detalhe do Cliente — Admin" };
 export const dynamic = "force-dynamic";
@@ -22,38 +23,21 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         <div className="space-y-6 lg:col-span-2">
           <div className="rounded-xl border border-ink-100 bg-white p-5">
             <h2 className="mb-4 text-sm font-bold text-ink-900 uppercase">Encomendas ({customer.orders.length})</h2>
-            {customer.orders.length === 0 ? (
-              <p className="text-sm text-ink-500">Este cliente ainda não fez nenhuma encomenda.</p>
-            ) : (
-              <table className="block w-full overflow-x-auto sm:table text-left text-sm">
-                <thead>
-                  <tr className="border-b border-ink-100 text-xs text-ink-400 uppercase">
-                    <th className="pb-2 font-semibold">Nº</th>
-                    <th className="pb-2 font-semibold">Data</th>
-                    <th className="pb-2 font-semibold">Estado</th>
-                    <th className="pb-2 text-right font-semibold">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customer.orders.map((order) => (
-                    <tr key={order.id} className="border-b border-ink-50 last:border-0">
-                      <td className="py-2.5">
-                        <Link href={`/admin/encomendas/${order.id}`} className="font-semibold text-brand-600 hover:text-brand-700">
-                          {order.orderNumber}
-                        </Link>
-                      </td>
-                      <td className="py-2.5 text-ink-500">{formatDateTime(order.createdAt)}</td>
-                      <td className="py-2.5">
-                        <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", ORDER_STATUS_STYLES[order.status])}>
-                          {ORDER_STATUS_LABELS[order.status]}
-                        </span>
-                      </td>
-                      <td className="py-2.5 text-right font-semibold text-ink-900">{formatCurrency(order.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+            <DataTable
+        nested
+        columns={[{ label: "Nº" }, { label: "Data" }, { label: "Estado" }, { label: "Total", align: "right" }]}
+        empty="Este cliente ainda não fez nenhuma encomenda."
+        rows={customer.orders.map((order) => ({
+          id: order.id,
+          sort: [order.orderNumber, +order.createdAt, ORDER_STATUS_LABELS[order.status], order.total],
+          cells: [
+            <Link key="n" href={`/admin/encomendas/${order.id}`} className="font-semibold whitespace-nowrap text-brand-600 hover:text-brand-700">{order.orderNumber}</Link>,
+            <span key="d" className="whitespace-nowrap">{formatDateTime(order.createdAt)}</span>,
+            <span key="s" className={cn("rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset", ORDER_STATUS_STYLES[order.status])}>{ORDER_STATUS_LABELS[order.status]}</span>,
+            <span key="t" className="font-semibold whitespace-nowrap text-ink-900">{formatCurrency(order.total)}</span>,
+          ],
+        }))}
+      />
           </div>
 
           <div className="rounded-xl border border-ink-100 bg-white p-5">

@@ -9,18 +9,19 @@ export function ThreadTable({ threads, withCustomer = false }: { threads: Thread
   const customer = withCustomer ? [{ label: "Cliente" }] : [];
   return (
     <DataTable
-      columns={[...customer, { label: "Assunto", from: withCustomer ? "sm" : undefined }, { label: "Última mensagem", from: "lg" }, { label: "Data", from: "md" }, { label: "Ações", align: "right" }]}
+      columns={[...customer, { label: "Assunto" }, { label: "Última mensagem" }, { label: "Data" }, { label: "Ações", align: "right", pinned: true }]}
       empty="Ainda não há conversas."
       rows={threads.map((t) => {
         const subject = (
-          <div key="t" className="max-w-xs">
+          <div key="t" className="min-w-40 max-w-xs">
             <p className="text-xs font-semibold text-brand-700">{t.kind ? TOPIC_KIND_LABELS[t.kind] : "Sem assunto"}</p>
             <p className={cn("text-ink-900", t.adminUnread && !withCustomer && "font-bold")}>{t.name}</p>
           </div>
         );
         return {
           id: t.id,
-          className: t.adminUnread ? "bg-brand-50/40" : undefined,
+          highlight: t.adminUnread,
+          sort: [...(withCustomer ? [t.customer] : []), t.name, null, +new Date(t.date)],
           cells: [
             ...(withCustomer
               ? [
@@ -30,12 +31,11 @@ export function ThreadTable({ threads, withCustomer = false }: { threads: Thread
                       {t.adminUnread && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">Nova</span>}
                     </p>
                     {t.company && <p className="text-xs text-ink-500">{t.company}</p>}
-                    <div className="mt-1 sm:hidden">{subject}</div>
                   </div>,
                 ]
               : []),
             subject,
-            <p key="m" className="line-clamp-2 max-w-sm">{t.fromCompany && "Albimaq: "}{t.body}</p>,
+            <p key="m" className="line-clamp-2 min-w-48 max-w-sm">{t.fromCompany && "Albimaq: "}{t.body}</p>,
             <span key="d" className="whitespace-nowrap">{formatDateTime(t.date)}</span>,
             <Link key="a" href={t.adminHref} className={EDIT_BUTTON} aria-label={`Abrir a conversa de ${t.customer} sobre ${t.name}`}>Abrir</Link>,
           ],

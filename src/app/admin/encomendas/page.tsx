@@ -4,6 +4,7 @@ import { getAdminOrders } from "@/lib/admin-data";
 import { formatCurrency, formatDateTime, cn } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/lib/constants";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { DataTable } from "@/components/admin/data-table";
 import { Pagination } from "@/components/ui/pagination";
 
 export const metadata: Metadata = { title: "Encomendas — Admin" };
@@ -14,17 +15,19 @@ const STATUSES = Object.keys(ORDER_STATUS_LABELS) as (keyof typeof ORDER_STATUS_
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; pagina?: string }>;
+  searchParams: Promise<{ status?: string; pagina?: string; ordenar?: string }>;
 }) {
   const params = await searchParams;
   const { orders, total, page, totalPages } = await getAdminOrders({
     status: params.status,
+    order: params.ordenar,
     page: params.pagina ? Number(params.pagina) : 1,
   });
 
   function buildHref(p: number) {
     const sp = new URLSearchParams();
     if (params.status) sp.set("status", params.status);
+    if (params.ordenar) sp.set("ordenar", params.ordenar);
     sp.set("pagina", String(p));
     return `/admin/encomendas?${sp.toString()}`;
   }
@@ -57,49 +60,24 @@ export default async function AdminOrdersPage({
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {orders.length === 0 ? (
-          <p className="py-16 text-center text-sm text-ink-500">Nenhuma encomenda encontrada.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-ink-50/60">
-                <tr className="text-xs text-ink-500 uppercase">
-                  <th className="px-4 py-3 font-semibold">Nº Encomenda</th>
-                  <th className="px-4 py-3 font-semibold">Cliente</th>
-                  <th className="px-4 py-3 font-semibold">Data</th>
-                  <th className="px-4 py-3 font-semibold">Pagamento</th>
-                  <th className="px-4 py-3 font-semibold">Estado</th>
-                  <th className="px-4 py-3 text-right font-semibold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id} className="border-t border-ink-50">
-                    <td className="px-4 py-3">
-                      <Link href={`/admin/encomendas/${order.id}`} className="font-semibold text-brand-600 hover:text-brand-700">
-                        {order.orderNumber}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-ink-900">{order.customerName}</p>
-                      <p className="text-xs text-ink-400">{order.customerEmail}</p>
-                    </td>
-                    <td className="px-4 py-3 text-ink-500">{formatDateTime(order.createdAt)}</td>
-                    <td className="px-4 py-3 text-ink-600">{order.paymentStatus}</td>
-                    <td className="px-4 py-3">
-                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", ORDER_STATUS_STYLES[order.status])}>
-                        {ORDER_STATUS_LABELS[order.status]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right font-semibold text-ink-900">{formatCurrency(order.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <DataTable
+        columns={[{ label: "Nº Encomenda", order: "numero" }, { label: "Cliente", order: "cliente" }, { label: "Data", order: "data" }, { label: "Pagamento", order: "pagamento" }, { label: "Estado", order: "estado" }, { label: "Total", align: "right", order: "total" }]}
+        empty="Nenhuma encomenda encontrada."
+        rows={orders.map((order) => ({
+          id: order.id,
+          cells: [
+            <Link key="n" href={`/admin/encomendas/${order.id}`} className="font-semibold whitespace-nowrap text-brand-600 hover:text-brand-700">{order.orderNumber}</Link>,
+            <div key="c">
+              <p className="text-ink-900">{order.customerName}</p>
+              <p className="text-xs whitespace-nowrap text-ink-500">{order.customerEmail}</p>
+            </div>,
+            <span key="d" className="whitespace-nowrap">{formatDateTime(order.createdAt)}</span>,
+            order.paymentStatus,
+            <span key="s" className={cn("rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset", ORDER_STATUS_STYLES[order.status])}>{ORDER_STATUS_LABELS[order.status]}</span>,
+            <span key="t" className="font-semibold whitespace-nowrap text-ink-900">{formatCurrency(order.total)}</span>,
+          ],
+        }))}
+      />
 
       <div className="mt-6">
         <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />

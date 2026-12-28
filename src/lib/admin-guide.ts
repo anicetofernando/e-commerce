@@ -42,6 +42,7 @@ export const GUIDE: { part: string; chapters: GuideChapter[] }[] = [
               "O menu fica do lado esquerdo. No telemóvel, abre-se no botão com três riscos.",
               "Um número ao lado de um nome do menu quer dizer que há algo novo para ver.",
               "Nas listas, **Editar** abre os dados daquela linha e o caixote do lixo elimina-a, depois de perguntar.",
+              "Para ordenar uma lista, carregue no título da coluna: uma vez põe por ordem, outra vez inverte, a terceira volta ao normal. Se a lista não couber no ecrã, deslize-a para o lado.",
               "Nada muda no site antes de carregar em **Guardar**.",
             ],
           },
@@ -371,7 +372,7 @@ export const GUIDE: { part: string; chapters: GuideChapter[] }[] = [
         menu: "Sistema → Administradores",
         intro: "Cada pessoa deve ter o seu próprio acesso. Não partilhe a palavra-passe.",
         tasks: [
-          { title: "Criar um administrador", steps: ["Escreva o nome e o email da pessoa.", "Carregue em **Criar administrador**. Ela recebe um link para escolher a palavra-passe.", "Se o email não chegou, carregue em **Reenviar link**."] },
+          { title: "Criar um administrador", steps: ["Carregue em **Novo administrador**.", "Escreva o nome e o email da pessoa.", "Carregue em **Criar administrador**. Ela recebe um link para escolher a palavra-passe.", "Se o email não chegou, carregue em **Reenviar link**."] },
           { title: "Retirar o acesso", steps: ["Carregue em **Retirar acesso** na linha da pessoa e confirme."] },
         ],
       },

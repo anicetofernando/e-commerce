@@ -24,18 +24,15 @@ export function MessageTable({ messages }: { messages: Message[] }) {
 
   return (
     <DataTable
-      columns={[{ label: "Assunto" }, { label: "Quem escreveu", from: "sm" }, { label: "Data", from: "md" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+      columns={[{ label: "Assunto", order: "assunto" }, { label: "Quem escreveu", order: "nome" }, { label: "Data", order: "data" }, { label: "Estado", order: "estado" }, { label: "Ações", align: "right", pinned: true }]}
       empty="Nenhuma mensagem encontrada."
       rows={messages.map((m) => ({
         id: m.id,
         cells: [
-          <div key="n">
-            <p className={cn("text-ink-900", m.isRead ? "font-medium" : "font-bold")}>{m.subject}</p>
-            <p className="text-xs text-ink-500 sm:hidden">{m.name}</p>
-          </div>,
+          <p key="n" className={cn("min-w-40 text-ink-900", m.isRead ? "font-medium" : "font-bold")}>{m.subject}</p>,
           <div key="w">
             <p>{m.name}</p>
-            <p className="text-xs break-all text-ink-500">{m.email}</p>
+            <p className="text-xs whitespace-nowrap text-ink-500">{m.email}</p>
           </div>,
           <span key="d" className="whitespace-nowrap">{formatDateTime(m.createdAt)}</span>,
           <span key="s" className={cn("rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap", m.isRead ? "bg-ink-100 text-ink-600" : "bg-brand-50 text-brand-700")}>

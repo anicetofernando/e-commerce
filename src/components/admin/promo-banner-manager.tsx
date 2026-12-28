@@ -134,10 +134,11 @@ export function PromoBannerManager({ banners }: { banners: PromoBanner[] }) {
       )}
 
       <DataTable
-        columns={[{ label: "Promoção" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        columns={[{ label: "Promoção" }, { label: "Posição", align: "right" }, { label: "Estado" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Nenhum banner criado ainda."
         rows={banners.map((b) => ({
           id: b.id,
+          sort: [b.title, b.position, b.isActive ? "Ativo" : "Inativo"],
           cells: [
             <span key="n" className="font-medium text-ink-900">{b.title}</span>,
             b.position,
