@@ -13,7 +13,7 @@ describe("fotos e vídeos da galeria", () => {
 
   it("usa uma cópia que toca em qualquer telemóvel e uma imagem de capa", () => {
     expect(videoFile(video)).toBe("https://res.cloudinary.com/x/video/upload/c_limit,h_1280,q_auto,vc_h264,w_1280/v17/albimaq/galeria/2026-12/ab.mp4");
-    expect(mediaPicture(video)).toBe("https://res.cloudinary.com/x/video/upload/c_limit,so_0,w_1600/v17/albimaq/galeria/2026-12/ab.jpg");
+    expect(mediaPicture(video)).toBe("https://res.cloudinary.com/x/video/upload/c_limit,f_jpg,so_0,w_1600/v17/albimaq/galeria/2026-12/ab.jpg");
     expect(mediaPicture(photo)).toBe(photo);
   });
 

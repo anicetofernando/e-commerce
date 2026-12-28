@@ -6,7 +6,8 @@ export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 
 /** Copies made as soon as a video arrives: a light one that every phone plays, and a picture for the cover. */
 const PLAYABLE = "c_limit,h_1280,q_auto,vc_h264,w_1280";
-const POSTER = "c_limit,so_0,w_1600";
+// Without f_jpg some accounts answer with a video even when the address ends in .jpg.
+const POSTER = "c_limit,f_jpg,so_0,w_1600";
 export const VIDEO_COPIES = `${PLAYABLE}/mp4|${POSTER}/jpg`;
 
 const VIDEO_URL = /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//;
