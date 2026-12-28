@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { AccountNav } from "@/components/account/account-nav";
 import { EmailVerifyBanner } from "@/components/account/email-verify-banner";
@@ -7,6 +8,8 @@ import { prisma } from "@/lib/db";
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  // The customer area is for customers: the company works in the panel.
+  if (user.role === "ADMIN") redirect("/admin");
 
   const [{ quoteOnlyMode }, orders, cotacoes, mensagens] = await Promise.all([
     getSiteSettings(),

@@ -1,13 +1,19 @@
 "use client";
 
 import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Pencil, Trash2 } from "lucide-react";
+import { EDIT_BUTTON } from "@/components/admin/row-edit-button";
 import { deleteBlogPost } from "@/actions/admin-blog";
 
 export function BlogRowActions({ id, title }: { id: string; title: string }) {
   const [isPending, startTransition] = useTransition();
 
   return (
+    <div className="flex items-center gap-1">
+      <Link href={`/admin/blog/${id}`} className={EDIT_BUTTON}>
+        <Pencil size={14} /> Editar
+      </Link>
     <button
       type="button"
       disabled={isPending}
@@ -21,5 +27,6 @@ export function BlogRowActions({ id, title }: { id: string; title: string }) {
     >
       <Trash2 size={16} />
     </button>
+    </div>
   );
 }

@@ -9,6 +9,8 @@ export function parseLenient(str: string | null | undefined): number {
     s = s.replace(/\./g, "").replace(",", ".");
   } else if (s.includes(",")) {
     s = s.replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, ""); // "1.500" is one thousand five hundred
   }
   const n = parseFloat(s);
   return Number.isNaN(n) ? 0 : n;

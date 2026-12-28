@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { NO_PHOTO } from "@/lib/constants";
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCartStore, useCartTotals } from "@/lib/cart-store";
@@ -40,7 +41,7 @@ export function CartPageClient() {
           {items.map((item) => (
             <li key={item.productId} className="flex gap-4 p-4 sm:p-5">
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md border border-ink-100 bg-ink-50">
-                <Image src={item.image} alt={item.name} fill sizes="96px" className="object-contain p-3" />
+                <Image src={item.image || NO_PHOTO} alt={item.name} fill sizes="96px" className="object-contain p-3" />
               </div>
               <div className="flex flex-1 flex-col">
                 <div className="flex items-start justify-between gap-2">

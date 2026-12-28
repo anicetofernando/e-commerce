@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { Upload, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/field";
+import { useFormReset } from "@/components/ui/use-form-reset";
 import { cn } from "@/lib/utils";
 import { uploadAdminImage } from "@/actions/admin-upload";
 
@@ -25,6 +26,8 @@ export function ImageUploadField({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useFormReset(inputRef, () => setValue(defaultValue ?? ""));
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

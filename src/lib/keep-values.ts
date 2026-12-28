@@ -9,3 +9,8 @@ export function keepValues(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
   for (const input of event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="file"]')) input.value = "";
 }
+
+/** New-item forms start empty again after saving, but keep what was typed when something has to be corrected. */
+export const emptyWhenSaved = (state: { errors?: unknown } | undefined) => (event: FormEvent<HTMLFormElement>) => {
+  if (state?.errors) keepValues(event);
+};

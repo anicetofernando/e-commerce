@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input, Label, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,21 @@ export function FiltersSidebar({
   // The address says what is chosen; a click shows at once while the parts load.
   const [chosen, choose] = useOptimistic(current, (now, change: Partial<CatalogSearchParams>) => ({ ...now, ...change }));
 
+  // The price range applies by itself shortly after the last digit.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const form = useRef<HTMLFormElement>(null);
+  // Cleared elsewhere, the price boxes are emptied too, but never while one is being typed in.
+  useEffect(() => {
+    for (const name of ["preco_min", "preco_max"] as const) {
+      const box = form.current?.elements.namedItem(name);
+      if (box instanceof HTMLInputElement && box !== document.activeElement) box.value = current[name] ?? "";
+    }
+  }, [current]);
+  const priceTyped = (form: HTMLFormElement | null) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => form?.requestSubmit(), 500);
+  };
+
   function apply(change: Partial<CatalogSearchParams>) {
     const next = { ...chosen, ...change };
     const params = new URLSearchParams(Object.entries(next).filter((e): e is [string, string] => Boolean(e[1])));
@@ -54,6 +69,7 @@ export function FiltersSidebar({
 
   return (
     <form
+      ref={form}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -111,9 +127,9 @@ export function FiltersSidebar({
         <div className="border-t border-ink-100 pt-5">
           <h3 className="mb-3 text-sm font-bold text-ink-900">{tr("Preço (MZN)")}</h3>
           <div className="flex items-center gap-2">
-            <Input type="number" name="preco_min" placeholder={tr("Mín.")} key={`min-${current.preco_min ?? ""}`} defaultValue={current.preco_min} min={0} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
+            <Input type="number" name="preco_min" placeholder={tr("Mín.")} defaultValue={current.preco_min} min={0} onChange={(e) => priceTyped(e.currentTarget.form)} />
             <span className="text-ink-400">—</span>
-            <Input type="number" name="preco_max" placeholder={tr("Máx.")} key={`max-${current.preco_max ?? ""}`} defaultValue={current.preco_max} min={0} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
+            <Input type="number" name="preco_max" placeholder={tr("Máx.")} defaultValue={current.preco_max} min={0} onChange={(e) => priceTyped(e.currentTarget.form)} />
           </div>
         </div>
       )}

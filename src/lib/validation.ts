@@ -189,8 +189,8 @@ export const adminBlogPostSchema = z.object({
   coverImageUrl: z.string().trim().min(1, "Introduza a imagem de capa."),
   author: z.string().trim().min(2, "Introduza o autor."),
   category: z.string().trim().max(40, "Máximo 40 caracteres."),
-  // Day chosen in the form, at noon so that it is the same day everywhere.
-  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T10:00:00Z`)),
+  // From the first hours of the day chosen, so that today's news shows at once.
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T00:00:00Z`)),
 });
 
 export type AdminBlogPostInput = z.infer<typeof adminBlogPostSchema>;

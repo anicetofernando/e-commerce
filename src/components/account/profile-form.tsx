@@ -12,12 +12,15 @@ export function ProfileForm({
   phone,
   company,
   taxId,
+  customer = true,
 }: {
   name: string;
   email: string;
   phone?: string | null;
   company?: string | null;
   taxId?: string | null;
+  /** Off for the company's own staff, who have no company or NUIT to fill in. */
+  customer?: boolean;
 }) {
   const tr = useT();
   const [state, action] = useActionState(updateProfile, undefined);
@@ -43,6 +46,8 @@ export function ProfileForm({
         <Label htmlFor="phone">{tr("Telefone")}</Label>
         <Input id="phone" name="phone" defaultValue={phone ?? ""} />
       </div>
+      {customer && (
+        <>
       <div>
         <Label htmlFor="company">{tr("Empresa")}</Label>
         <Input id="company" name="company" defaultValue={company ?? ""} />
@@ -51,6 +56,8 @@ export function ProfileForm({
         <Label htmlFor="taxId">{tr("NUIT")}</Label>
         <Input id="taxId" name="taxId" defaultValue={taxId ?? ""} />
       </div>
+        </>
+      )}
 
       <div className="sm:col-span-2">
         <SubmitButton>{tr("Guardar Alterações")}</SubmitButton>

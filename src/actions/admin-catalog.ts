@@ -136,6 +136,13 @@ export async function updateBrand(id: string, _prevState: AuthFormState, formDat
     return { errors: validated.error.flatten().fieldErrors };
   }
 
+  const existing = await prisma.brand.findFirst({
+    where: { id: { not: id }, OR: [{ slug: validated.data.slug }, { name: validated.data.name }] },
+  });
+  if (existing) {
+    return { errors: { name: ["Já existe uma marca com este nome ou slug."] } };
+  }
+
   const data = validated.data;
   await prisma.brand.update({ where: { id }, data: { name: data.name, slug: data.slug, origin: data.origin || null } });
 
@@ -155,7 +162,7 @@ export async function deleteBrand(id: string) {
 // Machine models
 // ---------------------------------------------------------------------------
 
-export async function createMachineModel(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+async function saveMachineModel(id: string | null, formData: FormData): Promise<AuthFormState> {
   await requireAdmin();
 
   const validated = adminMachineModelSchema.safeParse({
@@ -169,20 +176,27 @@ export async function createMachineModel(_prevState: AuthFormState, formData: Fo
     return { errors: validated.error.flatten().fieldErrors };
   }
 
-  const data = validated.data;
-  await prisma.machineModel.create({
-    data: {
-      brandId: data.brandId,
-      name: data.name,
-      type: data.type,
-      yearFrom: data.yearFrom ? Number(data.yearFrom) : null,
-      yearTo: data.yearTo ? Number(data.yearTo) : null,
-    },
-  });
+  const { brandId, name, type, yearFrom, yearTo } = validated.data;
+  const existing = await prisma.machineModel.findFirst({ where: { brandId, name, ...(id ? { id: { not: id } } : {}) } });
+  if (existing) {
+    return { errors: { name: ["Esta marca já tem um modelo com este nome."] } };
+  }
+
+  const data = { name, type, yearFrom: yearFrom ? Number(yearFrom) : null, yearTo: yearTo ? Number(yearTo) : null };
+  if (id) await prisma.machineModel.update({ where: { id }, data });
+  else await prisma.machineModel.create({ data: { brandId, ...data } });
 
   revalidatePath("/admin/marcas");
   revalidatePath("/marcas");
-  return { message: "Modelo criado com sucesso." };
+  return { message: id ? "Modelo atualizado com sucesso." : "Modelo criado com sucesso." };
+}
+
+export async function createMachineModel(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return saveMachineModel(null, formData);
+}
+
+export async function updateMachineModel(id: string, _prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return saveMachineModel(id, formData);
 }
 
 export async function deleteMachineModel(id: string) {

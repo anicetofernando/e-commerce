@@ -6,110 +6,14 @@
 export const IMG_W = 2526;
 export const IMG_H = 1786;
 
-export function pct(v: number, total: number): number {
-  return Math.round((v / total) * 100000) / 1000;
-}
-
 export type BoxRect = { left: number; top: number; width: number; height: number };
 
-/** Pure pixel-space geometry (2526×1786 reference) for one equipment cell —
- * shared by the on-screen overlay (converted to %) and the PDF export
- * (converted to points), so the two can never drift apart. */
-export function eqBoxRect(rowStart: number, rowSpan: number, colIdx: number): BoxRect {
-  const top = EQ_ROW0_TOP + rowStart * EQ_ROW_H;
-  const height = EQ_ROW_H * rowSpan;
-  const left = EQ_COLS[colIdx];
-  const width = EQ_COLS[colIdx + 1] - EQ_COLS[colIdx];
-  return { left, top, width, height };
-}
-
-// A constant per-row height for most labor blocks, or an explicit array
-// for the ones whose rows genuinely aren't uniform in the source photo
-// (the tire block: 3 taller rows, then 7 shorter ones — see LB_TIRE_ROW_H).
-export type LbRowHeights = number | number[];
-
-export function lbRowOffset(rowH: LbRowHeights, rowIdx: number): number {
-  if (typeof rowH === "number") return rowIdx * rowH;
-  let sum = 0;
-  for (let i = 0; i < rowIdx; i++) sum += rowH[i];
-  return sum;
-}
-
-export function lbRowHeight(rowH: LbRowHeights, rowIdx: number): number {
-  return typeof rowH === "number" ? rowH : rowH[rowIdx];
-}
-
-export function lbTotalHeight(rowH: LbRowHeights, rowCount: number): number {
-  return typeof rowH === "number" ? rowH * rowCount : rowH.reduce((a, b) => a + b, 0);
-}
-
-/** Same idea for one labor-table row (either column of either pair). */
-export function lbBoxRect(top0: number, rowH: LbRowHeights, rowIdx: number, col: "left" | "right"): BoxRect {
-  const top = top0 + lbRowOffset(rowH, rowIdx);
-  const height = lbRowHeight(rowH, rowIdx);
-  const [left, width] = col === "left" ? [LB_LEFT_X0, LB_LEFT_X1 - LB_LEFT_X0] : [LB_RIGHT_X0, LB_RIGHT_X1 - LB_RIGHT_X0];
-  return { left, top, width, height };
-}
-
-/** Where a labor row's label and value text actually sit — the TRUE divider
- * position (LB_DIVIDER_X, measured against the source photo) and the
- * accent-line gutter on the outer edge, not the row's own full width. Used
- * by the on-screen overlay so a field's rendered position always matches
- * the printed original, dirty or not — mirrors the same geometry the PDF
- * export already uses (kept as a separate copy here deliberately: the PDF
- * code is intentionally left untouched). */
-export function lbFieldRects(
-  top0: number,
-  rowH: LbRowHeights,
-  rowIdx: number,
-  col: "left" | "right",
-  name: "labor" | "tire" | "extra" | "forklift",
-): { lblRect: BoxRect; valRect: BoxRect } {
-  const rect = lbBoxRect(top0, rowH, rowIdx, col);
-  const lblFullRect: BoxRect = { ...rect, width: rect.width * 0.6 };
-  const valFullRect: BoxRect = { ...rect, left: rect.left + rect.width * 0.6, width: rect.width * 0.4 };
-  const gap = 20;
-  const dividerX = LB_DIVIDER_X[name];
-  const lblRect: BoxRect =
-    col === "left"
-      ? { ...lblFullRect, left: LB_LABEL_X0_LEFT, width: dividerX - gap - LB_LABEL_X0_LEFT }
-      : { ...lblFullRect, width: dividerX - gap - rect.left };
-  const valRect: BoxRect =
-    col === "left"
-      ? { ...valFullRect, left: dividerX + gap, width: rect.left + rect.width - (dividerX + gap) }
-      : { ...valFullRect, left: dividerX + gap, width: LB_VALUE_X1_RIGHT - (dividerX + gap) };
-  return { lblRect, valRect };
-}
-
 export type RGB = [number, number, number];
-export function rgb([r, g, b]: RGB): string {
-  const h = (n: number) => n.toString(16).padStart(2, "0").toUpperCase();
-  return `#${h(r)}${h(g)}${h(b)}`;
-}
-
 // ================= EQUIPMENT TABLE GEOMETRY =================
 export const EQ_ROW0_TOP = 478.0;
 export const EQ_ROW_H = (1506.0 - 478.0) / 17;
-// 8 boundaries -> 7 columns: equip, service, un, hours, sem, com, total
-export const EQ_COLS = [30, 595, 988, 1135, 1331, 1712, 2093, 2486];
-
-// The printed sheet has thin decorative divider lines (grid) that the opaque
-// per-field background rectangles necessarily paint over — these are redrawn
-// on top afterward so the exported PDF matches the original pixel-for-pixel.
-// Values pixel-measured directly from the source photo (native 2526×1786).
+// Colour of the printed sheet's group and column lines.
 export const EQ_GRID_COLOR: RGB = [204, 118, 57];
-export const EQ_GRID_V_X = [604, 1011, 1111, 1288, 1659, 2038];
-// Measured ~2-3px at native 2526px width; scaled to the 841.89pt PDF page
-// that's under 1pt (2526/841.89 ≈ 3× — a 2.2pt line was roughly 3× too bold).
-export const EQ_GRID_THICKNESS = 0.75;
-
-export const EQ_ROW_BG: RGB[] = [
-  [226, 226, 226], [230, 230, 230], [230, 230, 230], [230, 230, 230],
-  [230, 229, 227], [230, 229, 225], [228, 224, 221], [230, 225, 222],
-  [231, 223, 220], [228, 220, 217], [227, 218, 211], [227, 210, 201],
-  [228, 213, 203], [224, 211, 196], [220, 201, 186], [224, 200, 181],
-  [224, 197, 177],
-];
 
 export type EquipmentRow = {
   equip: string;
@@ -167,9 +71,6 @@ export const EQ_UN_PT = ["Hora", "Hora", "Hora", "Hora", "Dia", "Hora"];
 export const EQ_GROUPS: [number, number][] = [[0, 4], [4, 2], [6, 5], [11, 3], [14, 1], [15, 2]];
 /** row indices with no "with diesel" recalculation (Ramps, Hammers) */
 export const EQ_NODIESEL = new Set([14, 16]);
-/** row index -> how many rows its Service cell spans (Copper) */
-export const EQ_SERVICE_MERGE: Record<number, number> = { 2: 2 };
-
 // ================= LABOR TABLE GEOMETRY =================
 export const LB_DIVIDER_L = 1152;
 export const LB_DIVIDER_R = 1168;
@@ -198,9 +99,6 @@ export const LB_PAIR2_ROW_H = 98.0;
 export const LB_PAIR2_RIGHT_TOP = 1328.0;
 export const LB_PAIR2_RIGHT_ROW_H = 108.0;
 
-export const LB_ROW_BG_PAIR1: RGB = [230, 230, 230];
-export const LB_ROW_BG_PAIR2_LEFT: RGB[] = [[230, 209, 192], [226, 197, 179]];
-export const LB_ROW_BG_PAIR2_RIGHT: RGB[] = [[234, 201, 184], [231, 196, 176]];
 
 // A second, subtler layer of decorative structure on top of the row
 // backgrounds — same problem as the equipment grid (the opaque field
@@ -208,9 +106,6 @@ export const LB_ROW_BG_PAIR2_RIGHT: RGB[] = [[234, 201, 184], [231, 196, 176]];
 // against the source photo. Distinct from LB_DIVIDER_L/R (the thick bar
 // between the two half-page columns), which nothing ever paints over.
 export const LB_GRID_COLOR: RGB = [188, 118, 78];
-export const LB_GRID_THICKNESS = 0.75;
-export const LB_SEPARATOR_COLOR: RGB = [251, 251, 251];
-export const LB_SEPARATOR_THICKNESS = 0.6;
 // Outer content margin — a thin vertical rule inset from the block's outer
 // edge, same x on every block on that side.
 export const LB_ACCENT_X_LEFT = 347;
@@ -329,7 +224,7 @@ export const EQUIPMENT_TABLES: EquipmentTableConfig[] = [
     ],
     rows: EQ_ROWS_EN,
     unLabels: EQ_UN_EN,
-    bgImage: "/precos/page-en-eq.jpg",
+    bgImage: "/precos/fundo-en-eq.jpg",
   },
   {
     prefix: "pt-eq",
@@ -340,7 +235,7 @@ export const EQUIPMENT_TABLES: EquipmentTableConfig[] = [
     ],
     rows: EQ_ROWS_PT,
     unLabels: EQ_UN_PT,
-    bgImage: "/precos/page-pt-eq.jpg",
+    bgImage: "/precos/fundo-pt-eq.jpg",
   },
 ];
 
@@ -357,7 +252,7 @@ export const LABOR_TABLES: LaborTableConfig[] = [
     blocks: LB_EN,
     unit: "MZN",
     footer: "The legal VAT in force in Mozambique (16%), if applicable, is added to the prices mentioned.",
-    bgImage: "/precos/page-en-lb.jpg",
+    bgImage: "/precos/fundo-en-lb.jpg",
   },
   {
     prefix: "pt-lb",
@@ -371,6 +266,6 @@ export const LABOR_TABLES: LaborTableConfig[] = [
     blocks: LB_PT,
     unit: "MZN",
     footer: "Aos preços mencionados, acresce o IVA legal em vigor em Moçambique (16%), se aplicável.",
-    bgImage: "/precos/page-pt-lb.jpg",
+    bgImage: "/precos/fundo-pt-lb.jpg",
   },
 ];

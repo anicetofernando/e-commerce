@@ -19,6 +19,8 @@ export function formatCurrency(value: number | string, currency = "MZN") {
 export function formatDate(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("pt-MZ", {
+    // The server runs on another clock.
+    timeZone: "Africa/Maputo",
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -28,6 +30,8 @@ export function formatDate(value: Date | string) {
 export function formatDateTime(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("pt-MZ", {
+    // The server runs on another clock.
+    timeZone: "Africa/Maputo",
     day: "2-digit",
     month: "short",
     year: "numeric",

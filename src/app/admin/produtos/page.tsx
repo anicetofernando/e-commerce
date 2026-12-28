@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { getAdminProducts } from "@/lib/admin-data";
 import { getCategories } from "@/lib/data";
 import { formatCurrency, cn } from "@/lib/utils";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
+import { LiveFilter } from "@/components/ui/live-filter";
 import { ProductRowActions } from "@/components/admin/product-row-actions";
 
 export const metadata: Metadata = { title: "Produtos — Admin" };
@@ -16,11 +17,11 @@ export const dynamic = "force-dynamic";
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categoria?: string; pagina?: string }>;
+  searchParams: Promise<{ q?: string; categoria?: string; estado?: string; pagina?: string }>;
 }) {
   const params = await searchParams;
   const [{ products, total, page, totalPages }, categories] = await Promise.all([
-    getAdminProducts({ q: params.q, category: params.categoria, page: params.pagina ? Number(params.pagina) : 1 }),
+    getAdminProducts({ q: params.q, category: params.categoria, state: params.estado, page: params.pagina ? Number(params.pagina) : 1 }),
     getCategories(),
   ]);
 
@@ -28,6 +29,7 @@ export default async function AdminProductsPage({
     const sp = new URLSearchParams();
     if (params.q) sp.set("q", params.q);
     if (params.categoria) sp.set("categoria", params.categoria);
+    if (params.estado) sp.set("estado", params.estado);
     sp.set("pagina", String(p));
     return `/admin/produtos?${sp.toString()}`;
   }
@@ -36,7 +38,7 @@ export default async function AdminProductsPage({
     <div>
       <AdminPageHeader
         title="Produtos"
-        description={`${total} produto${total === 1 ? "" : "s"} no catálogo.`}
+        description={`${total} ${total === 1 ? "produto" : "produtos"}${params.q || params.categoria || params.estado ? " com este filtro" : " no catálogo"}.`}
         action={
           <Button href="/admin/produtos/novo">
             <Plus size={16} /> Novo Produto
@@ -44,33 +46,14 @@ export default async function AdminProductsPage({
         }
       />
 
-      <form className="mb-5 flex flex-wrap gap-3 rounded-xl border border-ink-100 bg-white p-4">
-        <div className="relative flex-1 min-w-48">
-          <input
-            type="text"
-            name="q"
-            defaultValue={params.q}
-            placeholder="Pesquisar por nome ou SKU..."
-            className="w-full rounded-md border border-ink-200 py-2 pr-3 pl-9 text-sm outline-none focus:border-brand-500"
-          />
-          <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" />
-        </div>
-        <select
-          name="categoria"
-          defaultValue={params.categoria ?? ""}
-          className="rounded-md border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
-        >
-          <option value="">Todas as categorias</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <Button type="submit" variant="outline">
-          Filtrar
-        </Button>
-      </form>
+      <LiveFilter
+        placeholder="Pesquisar por nome, referência, marca..."
+        selects={[
+          { name: "categoria", label: "Todas as categorias", options: categories.map((c) => ({ value: c.id, label: c.name })) },
+          { name: "estado", label: "Todos os estados", options: [{ value: "ativo", label: "Ativos" }, { value: "inativo", label: "Inativos" }] },
+        ]}
+        className="mb-5 rounded-xl border border-ink-100 bg-white p-4"
+      />
 
       <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
         {products.length === 0 ? (
@@ -86,7 +69,7 @@ export default async function AdminProductsPage({
                   <th className="px-4 py-3 font-semibold">Preço</th>
                   <th className="px-4 py-3 font-semibold">Stock</th>
                   <th className="px-4 py-3 font-semibold">Estado</th>
-                  <th className="px-4 py-3 font-semibold"></th>
+                  <th className="px-4 py-3 font-semibold">Ações</th>
                 </tr>
               </thead>
               <tbody>

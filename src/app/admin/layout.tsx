@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
@@ -23,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
         <header className="flex h-16 shrink-0 items-center justify-end gap-4 border-b border-ink-100 bg-white pr-4 pl-16 sm:pr-6">
           <span className="min-w-0 truncate text-sm text-ink-600">
-            Sessão de <span className="font-semibold text-ink-900">{admin.name}</span>
+            Sessão de <Link href="/admin/perfil" title="Os meus dados" className="font-semibold text-ink-900 hover:text-brand-600">{admin.name}</Link>
           </span>
           <form action={logout}>
             <button type="submit" className="text-sm font-medium text-ink-500 hover:text-brand-600">

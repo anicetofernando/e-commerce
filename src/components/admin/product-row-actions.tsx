@@ -1,7 +1,9 @@
 "use client";
 
 import { useTransition } from "react";
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { EDIT_BUTTON } from "@/components/admin/row-edit-button";
 import { deleteProduct, toggleProductActive } from "@/actions/admin-products";
 
 export function ProductRowActions({ id, isActive }: { id: string; isActive: boolean }) {
@@ -9,6 +11,12 @@ export function ProductRowActions({ id, isActive }: { id: string; isActive: bool
 
   return (
     <div className="flex items-center gap-1">
+      <Link
+        href={`/admin/produtos/${id}`}
+        className={EDIT_BUTTON}
+      >
+        <Pencil size={14} /> Editar
+      </Link>
       <button
         type="button"
         title={isActive ? "Desativar" : "Ativar"}

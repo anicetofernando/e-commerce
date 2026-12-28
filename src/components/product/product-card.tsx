@@ -1,5 +1,6 @@
 "use client";
 
+import { NO_PHOTO } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
 import { Rating } from "@/components/ui/rating";
@@ -33,15 +34,13 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
       )}
     >
       <Link href={`/produto/${product.slug}`} className="relative block aspect-square overflow-hidden bg-ink-50">
-        {product.image && (
-          <Image
-            src={product.image.url}
-            alt={product.image.alt}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 22vw"
-            className="object-contain p-6 transition-transform duration-300 group-hover:scale-105"
-          />
-        )}
+        <Image
+          src={product.image?.url ?? NO_PHOTO}
+          alt={product.image?.alt ?? product.name}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 22vw"
+          className="object-contain p-6 transition-transform duration-300 group-hover:scale-105"
+        />
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
           {discount && <Badge tone="brand">-{discount}%</Badge>}
           {product.condition !== "NOVO" && (
@@ -116,7 +115,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
                 slug: product.slug,
                 sku: product.sku,
                 price: product.price,
-                image: product.image?.url ?? "",
+                image: product.image?.url ?? NO_PHOTO,
                 stockQuantity: product.stockQuantity,
               }}
               className="w-full"

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { NO_PHOTO } from "@/lib/constants";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { PhotoDialog } from "@/components/ui/photo-dialog";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 /** The part's photo with its other photos below; the big one opens a window to go through them all. */
 export function ProductGallery({ images, name }: { images: { url: string; alt: string }[]; name: string }) {
   const tr = useT();
-  const photos = images.length ? images : [{ url: "/images/categories/motor.svg", alt: name }];
+  const photos = images.length ? images : [{ url: NO_PHOTO, alt: name }];
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
   const touch = useRef(0);

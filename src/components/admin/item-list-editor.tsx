@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { uploadAdminImage } from "@/actions/admin-upload";
+import { RowEditButton } from "@/components/admin/row-edit-button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ export function ItemListEditor({ name, items, fields, itemLabel, addLabel, max }
       <input type="hidden" name={name} value={JSON.stringify(rows.map((r) => r.values))} />
       {rows.map((row, i) => {
         const title = row.values.name || `${itemLabel} ${i + 1}`;
+        const toggle = () => setRows((r) => r.map((x) => (x.id === row.id ? { ...x, open: !x.open } : x)));
         return (
           <div key={row.id} className="rounded-lg border border-ink-100 bg-white">
             <div className="flex flex-wrap items-center gap-x-2 p-2 sm:flex-nowrap">
@@ -61,17 +63,17 @@ export function ItemListEditor({ name, items, fields, itemLabel, addLabel, max }
                 <button
                   type="button"
                   aria-expanded={row.open}
-                  onClick={() => setRows((r) => r.map((x) => (x.id === row.id ? { ...x, open: !x.open } : x)))}
+                  onClick={toggle}
                   className="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-1 text-left"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold break-words sm:truncate text-ink-900">{title}</span>
                     {row.values.capacity && <span className="block truncate text-xs text-ink-500">{row.values.capacity}</span>}
                   </span>
-                  <ChevronDown size={16} className={cn("shrink-0 text-ink-400 transition-transform", row.open && "rotate-180")} />
                 </button>
               </div>
-              <div className="ml-auto flex shrink-0 gap-2">
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <RowEditButton open={row.open} name={title} onClick={toggle} />
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Subir ${title}`} className={iconButton}><ArrowUp size={15} /></button>
                 <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={`Descer ${title}`} className={iconButton}><ArrowDown size={15} /></button>
                 <button

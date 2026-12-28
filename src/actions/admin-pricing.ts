@@ -3,32 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { readPricingDoc } from "@/lib/pricing-doc";
 
-export type PricingFormState = { message?: string; error?: string } | undefined;
+export type PricingSaveResult = { message?: string; error?: string } | undefined;
 
-const MAX_FIELD_LENGTH = 200;
-
-// Only ever accept field keys this page actually renders. useActionState
-// submits the form with React's own routing metadata mixed into the same
-// FormData (keys like "$ACTION_KEY"), and looping over every entry blindly
-// saved that internal bookkeeping into the JSON blob alongside the real
-// prices. An allowlist is the fix — not a blocklist that has to keep up
-// with whatever React's action-encoding scheme introduces next.
-const FIELD_KEY_PATTERN =
-  /^(?:(?:en|pt)-eq-(?:r\d+-(?:equip|service|sem)|h\d+-(?:un|hours))|(?:en|pt)-lb-(?:labor|tire|extra|forklift)-\d+-(?:lbl|val)|shared-(?:diesel|fx))$/;
-
-export async function savePricingTable(_prevState: PricingFormState, formData: FormData): Promise<PricingFormState> {
+export async function savePricingTable(sent: unknown): Promise<{ message?: string; error?: string }> {
   await requireAdmin();
 
-  const data: Record<string, string> = {};
-  for (const [key, value] of formData.entries()) {
-    if (typeof value !== "string") continue;
-    if (!FIELD_KEY_PATTERN.test(key)) continue;
-    if (value.length > MAX_FIELD_LENGTH) {
-      return { error: `O valor de "${key}" é demasiado longo.` };
-    }
-    data[key] = value;
+  if (typeof sent !== "object" || sent === null || (sent as { v?: unknown }).v !== 2) {
+    return { error: "Não foi possível guardar. Recarregue a página e tente de novo." };
   }
+  // Only what the table knows is kept, with every text trimmed to its limit.
+  const data = readPricingDoc(sent);
 
   await prisma.pricingTable.upsert({
     where: { id: "singleton" },
@@ -37,5 +23,5 @@ export async function savePricingTable(_prevState: PricingFormState, formData: F
   });
 
   revalidatePath("/admin/precos");
-  return { message: "Tabela de preços guardada com sucesso." };
+  return { message: "Tabela de preços guardada." };
 }

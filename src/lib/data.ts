@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { findProductIds } from "@/lib/product-search";
 import { CONTACT_INFO } from "@/lib/constants";
 import { DEFAULT_HOME_CONTENT, readHomeContent } from "@/lib/home-content";
 import { DEFAULT_PAGES_CONTENT, readPagesContent } from "@/lib/pages-content";
@@ -104,14 +105,9 @@ export async function searchProducts(filters: ProductFilters) {
     isActive: true,
   };
 
-  if (filters.q) {
-    where.OR = [
-      { name: { contains: filters.q, mode: "insensitive" } },
-      { sku: { contains: filters.q, mode: "insensitive" } },
-      { oemNumber: { contains: filters.q, mode: "insensitive" } },
-      { shortDescription: { contains: filters.q, mode: "insensitive" } },
-      { crossReferenceNumbers: { hasSome: [filters.q] } },
-    ];
+  const found = filters.q ? await findProductIds(filters.q) : null;
+  if (found) {
+    where.id = { in: found };
   }
 
   if (filters.category) {
@@ -151,15 +147,26 @@ export async function searchProducts(filters: ProductFilters) {
             ? { createdAt: "desc" }
             : { isFeatured: "desc" };
 
+  const paging = { skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE };
+  // A search with no other order chosen shows the best matches first.
+  if (found && (!filters.sort || filters.sort === "relevancia")) {
+    const kept = new Set((await prisma.product.findMany({ where, select: { id: true } })).map((p) => p.id));
+    const ids = found.filter((id) => kept.has(id));
+    const shown = ids.slice(paging.skip, paging.skip + paging.take);
+    const products = await prisma.product.findMany({ where: { id: { in: shown } }, include: cardInclude });
+    products.sort((a, b) => shown.indexOf(a.id) - shown.indexOf(b.id));
+    return {
+      products: await toCards(products),
+      total: ids.length,
+      page,
+      pageSize: PAGE_SIZE,
+      totalPages: Math.max(1, Math.ceil(ids.length / PAGE_SIZE)),
+    };
+  }
+
   const [total, products] = await Promise.all([
     prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      include: cardInclude,
-      orderBy,
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
+    prisma.product.findMany({ where, include: cardInclude, orderBy, ...paging }),
   ]);
 
   return {
@@ -172,8 +179,9 @@ export async function searchProducts(filters: ProductFilters) {
 }
 
 export async function getProductBySlug(slug: string) {
-  const product = await prisma.product.findUnique({
-    where: { slug },
+  const product = await prisma.product.findFirst({
+    // Switched off in the panel, a product leaves the website altogether.
+    where: { slug, isActive: true },
     include: {
       category: true,
       images: { orderBy: { position: "asc" } },

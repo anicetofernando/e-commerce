@@ -13,8 +13,9 @@ export async function updateProfile(_prevState: AuthFormState, formData: FormDat
 
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const company = String(formData.get("company") ?? "").trim();
-  const taxId = String(formData.get("taxId") ?? "").trim();
+  // Fields the form does not show stay as they are.
+  const optional = (field: "company" | "taxId") =>
+    formData.has(field) ? { [field]: String(formData.get(field)).trim() || null } : {};
 
   if (name.length < 2) {
     return { errors: { name: ["Introduza um nome válido."] } };
@@ -22,10 +23,10 @@ export async function updateProfile(_prevState: AuthFormState, formData: FormDat
 
   await prisma.user.update({
     where: { id: user.id },
-    data: { name, phone: phone || null, company: company || null, taxId: taxId || null },
+    data: { name, phone: phone || null, ...optional("company"), ...optional("taxId") },
   });
 
-  revalidatePath("/conta/perfil");
+  revalidatePath(user.role === "ADMIN" ? "/admin" : "/conta/perfil", "layout");
   return { message: "Perfil atualizado com sucesso." };
 }
 

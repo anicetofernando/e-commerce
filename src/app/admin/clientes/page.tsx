@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { getAdminCustomers } from "@/lib/admin-data";
 import { formatDate } from "@/lib/utils";
+import { LiveFilter } from "@/components/ui/live-filter";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 
 export const metadata: Metadata = { title: "Clientes — Admin" };
@@ -32,21 +31,7 @@ export default async function AdminCustomersPage({
     <div>
       <AdminPageHeader title="Clientes" description={`${total} cliente${total === 1 ? "" : "s"} registado${total === 1 ? "" : "s"}.`} />
 
-      <form className="mb-5 flex gap-3 rounded-xl border border-ink-100 bg-white p-4">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            name="q"
-            defaultValue={params.q}
-            placeholder="Pesquisar por nome ou email..."
-            className="w-full rounded-md border border-ink-200 py-2 pr-3 pl-9 text-sm outline-none focus:border-brand-500"
-          />
-          <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" />
-        </div>
-        <Button type="submit" variant="outline">
-          Pesquisar
-        </Button>
-      </form>
+      <LiveFilter placeholder="Pesquisar por nome, email, telefone ou empresa..." className="mb-5 rounded-xl border border-ink-100 bg-white p-4" />
 
       <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
         {customers.length === 0 ? (

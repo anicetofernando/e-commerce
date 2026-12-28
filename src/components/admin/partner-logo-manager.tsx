@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { keepValues } from "@/lib/keep-values";
+import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import Image from "next/image";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { createPartnerLogo, deletePartnerLogo, updatePartnerLogo } from "@/actions/admin-content";
@@ -48,7 +49,7 @@ function LogoFields({ state, partner }: { state: AuthFormState; partner?: Partne
 function NewLogoForm({ onDone }: { onDone: () => void }) {
   const [state, formAction] = useActionState(createPartnerLogo, undefined);
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
+    <form action={formAction} onReset={emptyWhenSaved(state)} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <LogoFields state={state} />
       <div className="flex gap-2">
@@ -113,13 +114,7 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setEditingId(editingId === p.id ? null : p.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                >
-                  {editingId === p.id ? <X size={16} /> : <Pencil size={16} />}
-                </button>
+                <RowEditButton open={editingId === p.id} name={p.name} onClick={() => setEditingId(editingId === p.id ? null : p.id)} />
                 <button
                   type="button"
                   disabled={isPending}

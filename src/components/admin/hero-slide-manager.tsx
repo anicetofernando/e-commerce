@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { keepValues } from "@/lib/keep-values";
+import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import Image from "next/image";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { createHeroSlide, deleteHeroSlide, updateHeroSlide } from "@/actions/admin-content";
@@ -83,7 +84,7 @@ function SlideFields({ state, slide }: { state: AuthFormState; slide?: HeroSlide
 function NewSlideForm({ onDone }: { onDone: () => void }) {
   const [state, formAction] = useActionState(createHeroSlide, undefined);
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
+    <form action={formAction} onReset={emptyWhenSaved(state)} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <SlideFields state={state} />
       <div className="flex gap-2">
@@ -150,13 +151,7 @@ export function HeroSlideManager({ slides }: { slides: HeroSlide[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setEditingId(editingId === s.id ? null : s.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                >
-                  {editingId === s.id ? <X size={16} /> : <Pencil size={16} />}
-                </button>
+                <RowEditButton open={editingId === s.id} name={s.headlineMain} onClick={() => setEditingId(editingId === s.id ? null : s.id)} />
                 <button
                   type="button"
                   disabled={isPending}

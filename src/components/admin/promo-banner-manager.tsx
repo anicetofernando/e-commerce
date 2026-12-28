@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { keepValues } from "@/lib/keep-values";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
+import { Plus, Trash2 } from "lucide-react";
 import { Input, Textarea, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createPromoBanner, deletePromoBanner, updatePromoBanner } from "@/actions/admin-content";
 import { PROMO_ICON_KEYS, PROMO_ICONS, PROMO_GRADIENT_LABELS } from "@/lib/promo-presets";
@@ -81,7 +82,7 @@ function BannerFields({ state, banner }: { state: AuthFormState; banner?: PromoB
 function NewBannerForm({ onDone }: { onDone: () => void }) {
   const [state, formAction] = useActionState(createPromoBanner, undefined);
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
+    <form action={formAction} onReset={emptyWhenSaved(state)} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <BannerFields state={state} />
       <div className="flex gap-2">
@@ -148,13 +149,7 @@ export function PromoBannerManager({ banners }: { banners: PromoBanner[] }) {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(editingId === b.id ? null : b.id)}
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                  >
-                    {editingId === b.id ? <X size={16} /> : <Pencil size={16} />}
-                  </button>
+                  <RowEditButton open={editingId === b.id} name={b.title} onClick={() => setEditingId(editingId === b.id ? null : b.id)} />
                   <button
                     type="button"
                     disabled={isPending}

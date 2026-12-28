@@ -97,3 +97,6 @@ export const DISCOUNT_TYPE_LABELS: Record<DiscountType, string> = {
 
 export const FREE_SHIPPING_THRESHOLD = 15000;
 export const DEFAULT_SHIPPING_COST = 850;
+
+/** Drawing shown for a product that has no photo yet. */
+export const NO_PHOTO = "/images/categories/motor.svg";

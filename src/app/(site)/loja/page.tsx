@@ -3,6 +3,7 @@ import Link from "next/link";
 import { X, SlidersHorizontal } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Pagination } from "@/components/ui/pagination";
+import { LiveFilter } from "@/components/ui/live-filter";
 import { ProductGrid } from "@/components/product/product-grid";
 import { FiltersSidebar, type CatalogSearchParams } from "@/components/catalog/filters-sidebar";
 import { searchProducts, getCategories, getBrandsWithModels, getSiteSettings, type ProductFilters } from "@/lib/data";
@@ -105,6 +106,8 @@ export default async function LojaPage({
           <p className="mt-1 text-sm text-ink-500">{result.total}{tr(" peça(s) encontrada(s)")}</p>
         </div>
       </div>
+
+      <LiveFilter placeholder={tr("Pesquisar peça ou referência...")} className="mb-6" />
 
       {chips.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">

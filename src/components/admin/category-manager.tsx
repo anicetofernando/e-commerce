@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
-import { keepValues } from "@/lib/keep-values";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { useActionState, useRef, useState, useTransition } from "react";
+import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
+import { Plus, Trash2 } from "lucide-react";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { createCategory, deleteCategory, updateCategory } from "@/actions/admin-catalog";
+import { useFormReset } from "@/components/ui/use-form-reset";
 import { slugify } from "@/lib/utils";
 import type { AuthFormState } from "@/actions/auth";
 
@@ -30,6 +32,12 @@ function CategoryFields({
   const [slug, setSlug] = useState(defaults?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!defaults);
 
+  const slugField = useRef<HTMLInputElement>(null);
+  useFormReset(slugField, () => {
+    setSlug(defaults?.slug ?? "");
+    setSlugTouched(!!defaults);
+  });
+
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div>
@@ -48,6 +56,7 @@ function CategoryFields({
         <Label>Slug</Label>
         <Input
           name="slug"
+          ref={slugField}
           value={slug}
           onChange={(e) => {
             setSlug(e.target.value);
@@ -77,7 +86,7 @@ function NewCategoryForm({ onDone }: { onDone: () => void }) {
   const [state, formAction] = useActionState(createCategory, undefined);
 
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
+    <form action={formAction} onReset={emptyWhenSaved(state)} className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/40 p-5">
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
       <CategoryFields state={state} />
       <div className="flex gap-2">
@@ -147,13 +156,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setEditingId(editingId === c.id ? null : c.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                >
-                  {editingId === c.id ? <X size={16} /> : <Pencil size={16} />}
-                </button>
+                <RowEditButton open={editingId === c.id} name={c.name} onClick={() => setEditingId(editingId === c.id ? null : c.id)} />
                 <button
                   type="button"
                   disabled={isPending || c._count.products > 0}

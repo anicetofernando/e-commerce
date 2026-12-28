@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { NO_PHOTO } from "@/lib/constants";
 import Link from "next/link";
 import { Loader2, ShieldCheck, Tag, X } from "lucide-react";
 import { useCartStore, useCartTotals } from "@/lib/cart-store";
@@ -229,7 +230,7 @@ export function CheckoutForm({
           {items.map((item) => (
             <li key={item.productId} className="flex items-center gap-3">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-ink-100 bg-ink-50">
-                <Image src={item.image} alt={item.name} fill sizes="48px" className="object-contain p-1.5" />
+                <Image src={item.image || NO_PHOTO} alt={item.name} fill sizes="48px" className="object-contain p-1.5" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink-900">{item.name}</p>

@@ -1,300 +1,45 @@
-/* Overlay editor for the ALBIMAQ equipment-rental / labor-services price
-   sheet: the background is the actual scanned page image (pixel-perfect),
-   and every editable field is an absolutely-positioned transparent input
-   sitting exactly on top of its printed number/text. A field only paints a
-   background and shows its own text once it differs from the printed
-   original (".dirty") or is focused — otherwise the photo shows through
-   untouched, so an unedited table is indistinguishable from the source PDF. */
-
-.pricing-card {
-  border-radius: 0 0 10px 10px;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-}
+/* The price sheets: fields laid over the company's artwork. Sizes follow the
+   width of the sheet (cqw), so everything keeps its place on any screen. */
 .pricing-frame {
   position: relative;
-  width: 100%;
-  line-height: 0;
+  min-width: 860px;
   container-type: inline-size;
+  font-family: Arial, Helvetica, sans-serif;
 }
-.pricing-bg {
-  width: 100%;
-  height: auto;
-  display: block;
-  user-select: none;
-}
-
-.ov {
+.pricing-input,
+.pricing-cell {
   position: absolute;
-  line-height: normal;
-}
-.ov-text,
-.ov-money,
-.ov-plainnum,
-.ov-cell,
-.ov-row {
-  /* Arial (not "Segoe UI", which every Windows browser has installed and
-     therefore always picked first) — the source sheet's own typeface is
-     Arial/Helvetica-family, and matching it here is what makes an edited
-     field's live text sit flush with the printed original around it,
-     instead of visibly switching typeface the moment a cell is touched.
-     !important because Tailwind's preflight resets input/textarea/select
-     to font-family:inherit (from the app's global Geist font) with a
-     plain element selector — normally weaker than a class selector, but
-     it still won here, so this makes sure it can't again. */
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 1.72cqw;
-  font-weight: 400;
-}
-
-input.ov-text,
-input.ov-money,
-input.ov-plainnum {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
   margin: 0;
-  padding: 0 0.5%;
+  border: 0;
+  padding: 0 0.475cqw;
   background: transparent;
-  color: transparent;
-  font: inherit;
-  text-align: inherit;
-  caret-color: #1c1c1c;
-}
-.ov-text {
-  text-align: left;
-}
-.ov-money,
-.ov-plainnum {
-  text-align: center;
-}
-.ov-cell,
-.ov-row {
-  background: transparent;
-}
-.ov-cell .com,
-.ov-cell .total,
-.ov-cell .ov-unit,
-.ov-cell .labor-money,
-.ov-row .ov-unit,
-.ov-row-val {
-  color: transparent;
-}
-
-input.ov-text:focus,
-input.ov-money:focus,
-input.ov-plainnum:focus,
-input.ov-text.dirty,
-input.ov-money.dirty,
-input.ov-plainnum.dirty {
   color: #1c1c1c;
-  background: var(--cellbg, #fff);
-}
-.ov-cell:focus-within,
-.ov-cell.dirty,
-.ov-row:focus-within,
-.ov-row.dirty {
-  background: var(--cellbg, #fff);
-}
-.ov-cell:focus-within .com,
-.ov-cell:focus-within .total,
-.ov-cell:focus-within .ov-unit,
-.ov-cell:focus-within .sem,
-.ov-cell:focus-within .labor-money,
-.ov-cell.dirty .com,
-.ov-cell.dirty .total,
-.ov-cell.dirty .ov-unit,
-.ov-cell.dirty .sem,
-.ov-cell.dirty .labor-money,
-.ov-row:focus-within .ov-unit,
-.ov-row:focus-within .ov-row-val,
-.ov-row:focus-within .labor-money,
-.ov-row.dirty .ov-unit,
-.ov-row.dirty .ov-row-val,
-.ov-row.dirty .labor-money {
-  color: #1c1c1c;
-}
-.ov-total-cell:has(.mzn.show) {
-  background: var(--cellbg, #fff);
-}
-.ov-total-cell:has(.mzn.show) .total,
-.ov-total-cell:has(.mzn.show) .ov-unit {
-  color: #1c1c1c;
-}
-
-.ov-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  padding: 0 0.4%;
-  overflow: hidden;
-}
-.ov-cell .sem.ov-money {
-  position: static;
-  width: 3.6em;
-  flex: none;
-  min-width: 0;
-  text-align: right;
-  padding: 0;
-}
-.ov-unit {
-  white-space: nowrap;
-  flex: none;
-}
-/* Labor row values are right-aligned in the original (unlike the
-   equipment table's centered sem/com/total), so this overrides .ov-cell's
-   default centering — same box model, just a different justify-content. */
-.ov-val-cell {
-  justify-content: flex-end;
-}
-/* The accent/divider/separator lines redrawn on top of every labor field —
-   see renderLaborTable's vLine/hLine. Must never intercept clicks meant
-   for the field underneath. */
-.ov-gridline {
-  pointer-events: none;
-}
-.ov-total-cell {
-  flex-direction: column;
-  justify-content: center;
+  font-family: Arial, Helvetica, sans-serif;
   line-height: 1.1;
-  gap: 0;
 }
-.total-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  max-width: 100%;
-}
-.total-line .total,
-.ov-cell .com {
-  min-width: 0;
-  white-space: nowrap;
-}
-.ov-total-cell .mzn {
-  font-size: 0.78em;
-  color: #7a4a1f !important;
-  display: none;
-  white-space: nowrap;
+.pricing-input {
+  resize: none;
   overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  outline: none;
+  border-radius: 2px;
 }
-.ov-total-cell .mzn.show {
-  display: block;
+/* Browsers centre the text of a field a little low. */
+input.pricing-input {
+  padding-bottom: 0.15cqw;
 }
-
-.ov-row {
+.pricing-cell {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 1%;
-  gap: 4%;
   overflow: hidden;
-}
-.ov-row .lbl-input {
-  position: static;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  background: transparent;
-  border: none;
-  font: inherit;
-  color: transparent;
-  padding: 0;
-  caret-color: #1c1c1c;
-}
-.ov-row:focus-within .lbl-input,
-.ov-row.dirty .lbl-input {
-  color: #1c1c1c;
-}
-.ov-row-val {
   white-space: nowrap;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.3em;
 }
-.labor-money {
-  width: 5.5em;
-  text-align: right;
-  font: inherit;
-  color: inherit;
-  border: none;
-  background: transparent;
-  padding: 0;
-  caret-color: #1c1c1c;
+.pricing-input:hover {
+  background: rgb(255 255 255 / 0.45);
 }
-
-@media (max-width: 640px) {
-  .ov-text,
-  .ov-money,
-  .ov-plainnum,
-  .ov-cell,
-  .ov-row {
-    font-size: 2.1cqw;
-  }
+.pricing-input.is-picked {
+  background: rgb(255 255 255 / 0.6);
 }
-
-/* Download PDF: print each page image full-bleed, A4 landscape (same ratio
-   as the source PDF), with every field's current value forced opaque over
-   its exact matching cell background regardless of dirty/focus state. */
-@media print {
-  html,
-  body {
-    background: #fff !important;
-    margin: 0;
-    padding: 0;
-  }
-  .pricing-editor-chrome {
-    display: none !important;
-  }
-  .pricing-section {
-    margin: 0;
-    break-after: page;
-    page-break-after: always;
-  }
-  .pricing-section:last-of-type {
-    break-after: auto;
-    page-break-after: auto;
-  }
-  .pricing-card {
-    box-shadow: none !important;
-    border-radius: 0 !important;
-  }
-  .pricing-bg {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    color-adjust: exact;
-  }
-  .ov-cell,
-  .ov-row,
-  input.ov-text,
-  input.ov-money,
-  input.ov-plainnum {
-    background: var(--cellbg) !important;
-  }
-  input.ov-text,
-  input.ov-money,
-  input.ov-plainnum,
-  .lbl-input {
-    color: #1c1c1c !important;
-  }
-  .ov-cell .com,
-  .ov-cell .total,
-  .ov-cell .ov-unit,
-  .ov-row .ov-unit,
-  .ov-row-val {
-    color: #1c1c1c !important;
-  }
-  .mzn {
-    display: none !important;
-  }
-  @page {
-    size: 297mm 210mm;
-    margin: 0;
-  }
+.pricing-input:focus {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--color-brand-500);
 }

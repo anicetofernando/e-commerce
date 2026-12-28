@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
+import { findProductIds } from "@/lib/product-search";
+import { readPricingDoc } from "@/lib/pricing-doc";
 
 const PAGE_SIZE = 20;
 
@@ -64,18 +66,18 @@ export async function getDashboardStats() {
 // Products
 // ---------------------------------------------------------------------------
 
-export async function getAdminProducts(params: { q?: string; category?: string; page?: number }) {
+export async function getAdminProducts(params: { q?: string; category?: string; state?: string; page?: number }) {
   const page = Math.max(1, params.page ?? 1);
   const where: Prisma.ProductWhereInput = {};
 
   if (params.q) {
-    where.OR = [
-      { name: { contains: params.q, mode: "insensitive" } },
-      { sku: { contains: params.q, mode: "insensitive" } },
-    ];
+    where.id = { in: await findProductIds(params.q) };
   }
   if (params.category) {
     where.categoryId = params.category;
+  }
+  if (params.state === "ativo" || params.state === "inativo") {
+    where.isActive = params.state === "ativo";
   }
 
   const [total, products] = await Promise.all([
@@ -195,6 +197,8 @@ export async function getAdminCustomers(params: { q?: string; page?: number }) {
     where.OR = [
       { name: { contains: params.q, mode: "insensitive" } },
       { email: { contains: params.q, mode: "insensitive" } },
+      { phone: { contains: params.q } },
+      { company: { contains: params.q, mode: "insensitive" } },
     ];
   }
 
@@ -333,7 +337,7 @@ export async function getAdminCoupons() {
 // Pricing table (aluguer de equipamentos / mão de obra)
 // ---------------------------------------------------------------------------
 
-export async function getPricingTableOverrides(): Promise<Record<string, string>> {
+export async function getPricingDoc() {
   const row = await prisma.pricingTable.findUnique({ where: { id: "singleton" } });
-  return (row?.data as Record<string, string> | undefined) ?? {};
+  return readPricingDoc(row?.data);
 }

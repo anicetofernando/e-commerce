@@ -2,6 +2,7 @@
 
 import { useT } from "@/components/i18n";
 import Image from "next/image";
+import { NO_PHOTO } from "@/lib/constants";
 import Link from "next/link";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCartStore, useCartTotals } from "@/lib/cart-store";
@@ -63,7 +64,7 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li key={item.productId} className="flex gap-3 py-4">
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-ink-100 bg-ink-50">
-                    <Image src={item.image} alt={item.name} fill sizes="80px" className="object-contain p-2" />
+                    <Image src={item.image || NO_PHOTO} alt={item.name} fill sizes="80px" className="object-contain p-2" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <Link

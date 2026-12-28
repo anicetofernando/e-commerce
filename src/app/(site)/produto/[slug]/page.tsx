@@ -10,6 +10,7 @@ import { ProductGrid } from "@/components/product/product-grid";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductActions } from "@/components/product/product-actions";
 import { ReviewForm } from "@/components/product/review-form";
+import { NO_PHOTO } from "@/lib/constants";
 import { getProductBySlug, getRelatedProducts, isQuoteOnly } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -128,7 +129,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 slug: product.slug,
                 sku: product.sku,
                 price: quoteOnly ? 0 : product.price,
-                image: product.images[0]?.url ?? "",
+                image: product.images[0]?.url ?? NO_PHOTO,
                 stockQuantity: product.stockQuantity,
               }}
               initialWishlisted={initialWishlisted}
