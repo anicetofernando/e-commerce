@@ -3,8 +3,10 @@
 import { useActionState, useState, useTransition } from "react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import Image from "next/image";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
@@ -133,42 +135,28 @@ export function HeroSlideManager({ slides }: { slides: HeroSlide[] }) {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {slides.map((s) => (
-          <div key={s.id}>
-            <div className="flex items-center justify-between gap-3 border-t border-ink-50 px-5 py-3.5 first:border-t-0">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-md bg-ink-50">
-                  <Image src={s.photoUrl} alt="" fill sizes="64px" className="object-contain p-1" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-ink-900">
-                    {s.headlineMain} <span className="text-brand-600">{s.headlineHighlight}</span>
-                  </p>
-                  <p className="text-xs text-ink-400">
-                    {s.isActive ? "Ativo" : "Inativo"} · posição {s.position}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <RowEditButton open={editingId === s.id} name={s.headlineMain} onClick={() => setEditingId(editingId === s.id ? null : s.id)} />
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => {
-                    if (confirm("Eliminar este slide?")) startTransition(() => deleteHeroSlide(s.id));
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            {editingId === s.id && <EditSlideForm slide={s} onDone={() => setEditingId(null)} />}
-          </div>
-        ))}
-        {slides.length === 0 && <p className="py-10 text-center text-sm text-ink-500">Nenhum slide criado ainda.</p>}
-      </div>
+      <DataTable
+        columns={[{ label: "Imagem" }, { label: "Título" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty="Nenhum slide criado ainda."
+        rows={slides.map((s) => ({
+          id: s.id,
+          cells: [
+            <span key="i" className="relative block h-12 w-16 overflow-hidden rounded-md bg-ink-50">
+              <Image src={s.photoUrl} alt="" fill sizes="64px" className="object-contain p-1" />
+            </span>,
+            <span key="n" className="font-medium text-ink-900">
+              {s.headlineMain} <span className="text-brand-600">{s.headlineHighlight}</span>
+            </span>,
+            s.position,
+            <StatusPill key="s" on={s.isActive} />,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === s.id} name={s.headlineMain} onClick={() => setEditingId(editingId === s.id ? null : s.id)} />
+              <RowDeleteButton name={s.headlineMain} question={"Eliminar este slide?"} disabled={isPending} onDelete={() => startTransition(() => deleteHeroSlide(s.id))} />
+            </div>,
+          ],
+          detail: editingId === s.id && <EditSlideForm slide={s} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

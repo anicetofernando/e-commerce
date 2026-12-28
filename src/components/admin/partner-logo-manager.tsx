@@ -3,8 +3,10 @@
 import { useActionState, useState, useTransition } from "react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import Image from "next/image";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
@@ -98,40 +100,10 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {partners.map((p) => (
-          <div key={p.id}>
-            <div className="flex items-center justify-between gap-3 border-t border-ink-50 px-5 py-3.5 first:border-t-0">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="relative flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-ink-50">
-                  <Image src={p.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" unoptimized={p.imageUrl.endsWith(".gif")} />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-ink-900">{p.name}</p>
-                  <p className="text-xs text-ink-400">
-                    {p.isActive ? "Ativo" : "Inativo"} · posição {p.position}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <RowEditButton open={editingId === p.id} name={p.name} onClick={() => setEditingId(editingId === p.id ? null : p.id)} />
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => {
-                    if (confirm(`Remover "${p.name}" dos parceiros?`)) startTransition(() => deletePartnerLogo(p.id));
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            {editingId === p.id && <EditLogoForm partner={p} onDone={() => setEditingId(null)} />}
-          </div>
-        ))}
-        {partners.length === 0 && (
-          <div className="space-y-3 px-5 py-10 text-center text-sm text-ink-600">
+      <DataTable
+        columns={[{ label: "Logótipo" }, { label: "Cliente" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty={
+          <div className="space-y-3 text-ink-600">
             <p>O site mostra os logótipos dos clientes que vieram com ele. Traga-os para aqui para os mudar ou retirar.</p>
             <button
               type="button"
@@ -142,8 +114,24 @@ export function PartnerLogoManager({ partners }: { partners: PartnerLogo[] }) {
               Trazer os logótipos para a lista
             </button>
           </div>
-        )}
-      </div>
+        }
+        rows={partners.map((p) => ({
+          id: p.id,
+          cells: [
+            <span key="i" className="relative block h-10 w-16 overflow-hidden rounded-md bg-ink-50">
+              <Image src={p.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" unoptimized={p.imageUrl.endsWith(".gif")} />
+            </span>,
+            <span key="n" className="font-medium text-ink-900">{p.name}</span>,
+            p.position,
+            <StatusPill key="s" on={p.isActive} />,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === p.id} name={p.name} onClick={() => setEditingId(editingId === p.id ? null : p.id)} />
+              <RowDeleteButton name={p.name} question={`Remover "${p.name}" da lista de clientes?`} disabled={isPending} onDelete={() => startTransition(() => deletePartnerLogo(p.id))} />
+            </div>,
+          ],
+          detail: editingId === p.id && <EditLogoForm partner={p} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

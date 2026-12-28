@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Truck, RotateCcw, Wrench } from "lucide-react";
+import { AskAboutLink } from "@/components/chat/ask-about-link";
 import { Container } from "@/components/ui/container";
 import { Badge } from "@/components/ui/badge";
 import { Rating } from "@/components/ui/rating";
@@ -134,6 +135,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               }}
               initialWishlisted={initialWishlisted}
             />
+            <AskAboutLink topic={`peca-${product.id}`} label="Falar sobre esta peça" className="mt-3" />
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-4 border-t border-ink-100 pt-6 sm:grid-cols-4">
@@ -247,9 +249,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <p className="mb-4 text-sm text-ink-600">
             {tr("A nossa equipa técnica confirma a compatibilidade antes do envio. Contacte-nos com o número de série da sua máquina.")}
           </p>
-          <Link href="/contacto" className="text-sm font-semibold text-brand-600 hover:underline">
-            {tr("Falar com um técnico →")}
-          </Link>
+          <AskAboutLink topic={`peca-${product.id}`} label="Falar com um técnico" />
         </aside>
       </div>
 

@@ -2,8 +2,10 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { DataTable } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
@@ -145,37 +147,24 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {categories.map((c) => (
-          <div key={c.id}>
-            <div className="flex items-center justify-between gap-3 border-t border-ink-50 px-5 py-3.5 first:border-t-0">
-              <div>
-                <p className="font-medium text-ink-900">{c.name}</p>
-                <p className="text-xs text-ink-400">
-                  /{c.slug} · {c._count.products} produto{c._count.products === 1 ? "" : "s"}
-                </p>
-              </div>
-              <div className="flex items-center gap-1">
-                <RowEditButton open={editingId === c.id} name={c.name} onClick={() => setEditingId(editingId === c.id ? null : c.id)} />
-                <button
-                  type="button"
-                  disabled={isPending || c._count.products > 0}
-                  title={c._count.products > 0 ? "Remova os produtos desta categoria primeiro" : "Eliminar"}
-                  onClick={() => {
-                    if (confirm(`Eliminar a categoria "${c.name}"?`)) {
-                      startTransition(() => deleteCategory(c.id));
-                    }
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            {editingId === c.id && <EditCategoryRow category={c} onDone={() => setEditingId(null)} />}
-          </div>
-        ))}
-      </div>
+      <DataTable
+        columns={[{ label: "Categoria" }, { label: "Endereço", from: "md" }, { label: "Produtos", align: "right", from: "sm" }, { label: "Posição", align: "right", from: "md" }, { label: "Ações", align: "right" }]}
+        empty="Ainda não há categorias."
+        rows={categories.map((c) => ({
+          id: c.id,
+          cells: [
+            <span key="n" className="font-medium text-ink-900">{c.name}</span>,
+            `/${c.slug}`,
+            c._count.products,
+            c.position,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === c.id} name={c.name} onClick={() => setEditingId(editingId === c.id ? null : c.id)} />
+              <RowDeleteButton name={c.name} question={`Eliminar a categoria "${c.name}"?`} disabled={isPending || c._count.products > 0} title={c._count.products > 0 ? "Remova os produtos desta categoria primeiro" : "Eliminar"} onDelete={() => startTransition(() => deleteCategory(c.id))} />
+            </div>,
+          ],
+          detail: editingId === c.id && <EditCategoryRow category={c} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

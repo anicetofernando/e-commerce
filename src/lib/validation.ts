@@ -200,8 +200,9 @@ export type AdminBlogPostInput = z.infer<typeof adminBlogPostSchema>;
 
 export const adminGalleryAlbumSchema = z.object({
   title: z.string().trim().min(2, "Introduza o título.").max(120, "Máximo 120 caracteres."),
-  description: z.string().trim().max(600, "Máximo 600 caracteres."),
+  description: z.string().trim().max(1500, "Máximo 1500 caracteres."),
   category: z.string().trim().max(40, "Máximo 40 caracteres."),
+  location: z.string().trim().max(80, "Máximo 80 caracteres."),
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T00:00:00Z`)),
   photos: z
     // Only photos the site can show: its own, or the ones uploaded in the panel.

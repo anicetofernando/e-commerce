@@ -429,11 +429,11 @@ export function quoteOfferResponseEmail(p: {
 }
 
 /** Message in the customer area, outside any quote request. */
-export function chatMessageEmail(p: { toCompany: boolean; name: string; body: string; url: string }) {
+export function chatMessageEmail(p: { toCompany: boolean; name: string; topic: string; body: string; url: string }) {
   return layout(
     p.toCompany ? "Nova mensagem de um cliente" : "Tem uma nova mensagem da Albimaq",
     `
-      <p style="margin: 0;">${p.toCompany ? `<strong>${escapeHtml(p.name)}</strong> escreveu:` : `Olá ${escapeHtml(p.name)}, escrevemos-lhe na sua área de cliente:`}</p>
+      <p style="margin: 0;">${p.toCompany ? `<strong>${escapeHtml(p.name)}</strong> escreveu sobre <strong>${escapeHtml(p.topic)}</strong>:` : `Olá ${escapeHtml(p.name)}, escrevemos-lhe sobre <strong>${escapeHtml(p.topic)}</strong>:`}</p>
       ${panel(paragraphs(p.body))}
       ${button(p.url, p.toCompany ? "Responder no painel" : "Ver e responder")}
     `,

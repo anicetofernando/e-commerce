@@ -2,20 +2,26 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Images } from "lucide-react";
+import { CalendarDays, Images, MapPin } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { PhotoDialog } from "@/components/ui/photo-dialog";
 import { cn } from "@/lib/utils";
 
-type Album = { id: string; title: string; description: string; category: string; date: string; photos: string[] };
+type Album = { id: string; title: string; description: string; category: string; location: string; date: string; photos: string[] };
 
-/** Events of the company; each card opens all its photos in a wide window. */
+/** Events of the company: the latest with a wide photo, the others with the photo on the left. Each opens all its photos. */
 export function AlbumGrid({ albums }: { albums: Album[] }) {
   const tr = useT();
   const [category, setCategory] = useState("");
   const [album, setAlbum] = useState<Album>(albums[0]);
   const [current, setCurrent] = useState<number | null>(null);
   const categories = [...new Set(albums.map((a) => a.category).filter(Boolean))];
+
+  const [latest, ...others] = albums.filter((a) => !category || a.category === category);
+  const open = (a: Album) => {
+    setAlbum(a);
+    setCurrent(0);
+  };
 
   return (
     <>
@@ -38,44 +44,68 @@ export function AlbumGrid({ albums }: { albums: Album[] }) {
         </div>
       )}
 
-      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {albums
-          .filter((a) => !category || a.category === category)
-          .map((a) => (
-            <li key={a.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setAlbum(a);
-                  setCurrent(0);
-                }}
-                aria-label={`${tr("Ver fotos")}: ${tr(a.title)}`}
-                className="group block w-full text-left"
-              >
-                <span className="relative block aspect-[4/3] overflow-hidden rounded-md bg-ink-100">
-                  <Image
-                    src={a.photos[0]}
-                    alt=""
-                    fill
-                    sizes="(min-width:1024px) 370px, (min-width:640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded bg-ink-950/75 px-2 py-1 text-xs font-semibold text-white">
-                    <Images size={14} aria-hidden /> {a.photos.length}
-                  </span>
-                </span>
-                <span className="mt-3 block text-sm text-ink-500">
-                  {a.category && <span className="font-bold text-brand-600">{tr(a.category)} · </span>}
-                  {a.date}
-                </span>
-                <span className="mt-1 block text-lg leading-snug font-bold text-ink-900 group-hover:text-brand-700">{tr(a.title)}</span>
-              </button>
-              {a.description && <p className="mt-1.5 leading-relaxed whitespace-pre-line text-ink-600">{tr(a.description)}</p>}
+      {latest && (
+        <article>
+          <Cover album={latest} onOpen={() => open(latest)} wide />
+          <div className="mt-5 max-w-3xl">
+            <Details album={latest} className="text-2xl sm:text-3xl" />
+          </div>
+        </article>
+      )}
+
+      {others.length > 0 && (
+        <ul className="mt-12 divide-y divide-ink-200 border-t border-ink-200">
+          {others.map((a) => (
+            <li key={a.id} className="grid gap-4 py-8 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
+              <Cover album={a} onOpen={() => open(a)} />
+              <div>
+                <Details album={a} className="text-xl" />
+              </div>
             </li>
           ))}
-      </ul>
+        </ul>
+      )}
 
       <PhotoDialog photos={album.photos.map((image) => ({ name: album.title, image }))} current={current} setCurrent={setCurrent} label={tr("Galeria")} />
+    </>
+  );
+}
+
+function Cover({ album, onOpen, wide = false }: { album: Album; onOpen: () => void; wide?: boolean }) {
+  const tr = useT();
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${tr("Ver fotos")}: ${tr(album.title)}`}
+      className={cn("group relative block w-full overflow-hidden rounded-md bg-ink-100", wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]")}
+    >
+      <Image
+        src={album.photos[0]}
+        alt=""
+        fill
+        priority={wide}
+        sizes={wide ? "(min-width:1280px) 1180px, 100vw" : "(min-width:640px) 40vw, 100vw"}
+        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+      />
+      <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded bg-ink-950/75 px-2.5 py-1.5 text-sm font-semibold text-white">
+        <Images size={15} aria-hidden /> {album.photos.length} {tr(album.photos.length === 1 ? "foto" : "fotos")}
+      </span>
+    </button>
+  );
+}
+
+function Details({ album, className }: { album: Album; className: string }) {
+  const tr = useT();
+  return (
+    <>
+      {album.category && <p className="text-sm font-bold text-brand-600">{tr(album.category)}</p>}
+      <h2 className={cn("mt-1 leading-tight font-bold text-ink-900", className)}>{tr(album.title)}</h2>
+      <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-600">
+        <span className="flex items-center gap-1.5"><CalendarDays size={16} aria-hidden className="text-brand-600" /> {album.date}</span>
+        {album.location && <span className="flex items-center gap-1.5"><MapPin size={16} aria-hidden className="text-brand-600" /> {album.location}</span>}
+      </p>
+      {album.description && <p className="mt-3 leading-relaxed whitespace-pre-line text-ink-700">{tr(album.description)}</p>}
     </>
   );
 }

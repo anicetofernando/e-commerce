@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AskAboutLink } from "@/components/chat/ask-about-link";
 import { Container } from "@/components/ui/container";
 import { ServiceBanner } from "@/components/home/service-banner";
 import { MachineList } from "@/components/services/machine-list";
@@ -41,7 +42,8 @@ export default async function ServicePage({ params }: Props) {
 
       <Container id="lista" className="scroll-mt-40 py-12 sm:py-14">
         <h2 className="text-2xl font-bold text-ink-900">{tr(title)}</h2>
-        <p className="mt-2 mb-7 max-w-2xl leading-relaxed text-ink-600">{tr(intro)}</p>
+        <p className="mt-2 mb-4 max-w-2xl leading-relaxed text-ink-600">{tr(intro)}</p>
+        <AskAboutLink topic={`servico-${servico}`} label="Falar sobre este serviço" className="mb-7" />
         {servico === "aluguer" && <MachineList items={c.machines} service="aluguer" action="Pedir esta máquina" filter />}
         {servico === "transporte" && <MachineList items={c.transport} service="transporte" action="Pedir este transporte" />}
         {servico === "manutencao" && <TradeList trades={c.trades} />}

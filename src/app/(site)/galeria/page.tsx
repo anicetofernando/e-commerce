@@ -27,6 +27,7 @@ export default async function GalleryPage() {
               title: a.title,
               description: a.description,
               category: a.category,
+              location: a.location,
               date: newsDate(a.eventDate, lang),
               photos: a.photos,
             }))}

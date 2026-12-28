@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, ChevronDown } from "lucide-react";
 import { Input, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createBrand, createMachineModel, deleteBrand, deleteMachineModel, updateBrand, updateMachineModel } from "@/actions/admin-catalog";
 import { EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import { cn, slugify } from "@/lib/utils";
+import { DataTable } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { useFormReset } from "@/components/ui/use-form-reset";
 
@@ -96,99 +98,56 @@ function ModelForm({ brandId, model, onDone }: { brandId: string; model?: Machin
   );
 }
 
-function BrandCard({ brand }: { brand: Brand }) {
-  const [expanded, setExpanded] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [editingModel, setEditingModel] = useState<string | null>(null);
-  const [addingModel, setAddingModel] = useState(false);
+function ModelTable({ brand }: { brand: Brand }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <button type="button" onClick={() => setExpanded((v) => !v)} className="flex flex-1 items-center gap-3 text-left">
-          {expanded ? <ChevronUp size={16} className="text-ink-400" /> : <ChevronDown size={16} className="text-ink-400" />}
-          <div>
-            <p className="font-semibold text-ink-900">{brand.name}</p>
-            <p className="text-xs text-ink-400">
-              {brand.origin ? `${brand.origin} · ` : ""}
-              {brand.machineModels.length} modelo{brand.machineModels.length === 1 ? "" : "s"}
-            </p>
-          </div>
-        </button>
-        <RowEditButton open={editing} name={brand.name} onClick={() => setEditing((v) => !v)} />
-        <button
-          type="button"
-          title="Eliminar"
-          disabled={isPending}
-          onClick={() => {
-            if (confirm(`Eliminar a marca "${brand.name}" e todos os seus modelos?`)) {
-              startTransition(() => deleteBrand(brand.id));
-            }
-          }}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-        >
-          <Trash2 size={16} />
-        </button>
+    <div className="space-y-3 border-t border-ink-100 bg-ink-50/60 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-ink-900">Modelos {brand.name}</p>
+        {!adding && (
+          <button type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700">
+            <Plus size={15} /> Adicionar modelo
+          </button>
+        )}
       </div>
-
-      {editing && <BrandForm brand={brand} onDone={() => setEditing(false)} />}
-
-      {expanded && (
-        <div className="border-t border-ink-100">
-          {brand.machineModels.length > 0 && (
-            <ul className="divide-y divide-ink-50">
-              {brand.machineModels.map((m) => (
-                <li key={m.id}>
-                  <div className="flex items-center gap-1 px-5 py-2 text-sm">
-                  <span className="mr-auto min-w-0 text-ink-700">
-                    {m.name} <span className="text-ink-400">({EQUIPMENT_TYPE_LABELS[m.type as keyof typeof EQUIPMENT_TYPE_LABELS]})</span>
-                    {(m.yearFrom || m.yearTo) && (
-                      <span className="text-ink-400">
-                        {" "}
-                        · {m.yearFrom ?? ""}–{m.yearTo ?? ""}
-                      </span>
-                    )}
-                  </span>
-                  <RowEditButton open={editingModel === m.id} name={m.name} onClick={() => setEditingModel(editingModel === m.id ? null : m.id)} />
-                  <button
-                    title="Eliminar"
-                    type="button"
-                    onClick={() => {
-                      if (confirm(`Eliminar o modelo "${m.name}"?`)) {
-                        startTransition(() => deleteMachineModel(m.id));
-                      }
-                    }}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                  </div>
-                  {editingModel === m.id && <ModelForm brandId={brand.id} model={m} onDone={() => setEditingModel(null)} />}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {addingModel ? (
-            <ModelForm brandId={brand.id} onDone={() => setAddingModel(false)} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAddingModel(true)}
-              className="flex w-full items-center justify-center gap-1.5 border-t border-ink-50 py-3 text-sm font-semibold text-brand-600 hover:bg-brand-50/40"
-            >
-              <Plus size={14} /> Adicionar Modelo
-            </button>
-          )}
-        </div>
-      )}
+      {adding && <ModelForm brandId={brand.id} onDone={() => setAdding(false)} />}
+      <DataTable
+        nested
+        columns={[{ label: "Modelo" }, { label: "Tipo de máquina", from: "sm" }, { label: "Anos", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty="Esta marca ainda não tem modelos."
+        rows={brand.machineModels.map((m) => {
+          const type = EQUIPMENT_TYPE_LABELS[m.type as keyof typeof EQUIPMENT_TYPE_LABELS];
+          return {
+            id: m.id,
+            cells: [
+              <div key="n">
+                <p className="font-medium text-ink-900">{m.name}</p>
+                <p className="text-xs text-ink-500 sm:hidden">{type}</p>
+              </div>,
+              type,
+              m.yearFrom || m.yearTo ? `${m.yearFrom ?? "…"} – ${m.yearTo ?? "hoje"}` : "—",
+              <div key="a" className="flex items-center justify-end gap-1">
+                <RowEditButton open={editingId === m.id} name={m.name} onClick={() => setEditingId(editingId === m.id ? null : m.id)} />
+                <RowDeleteButton name={m.name} question={`Eliminar o modelo "${m.name}"?`} disabled={isPending} onDelete={() => startTransition(() => deleteMachineModel(m.id))} />
+              </div>,
+            ],
+            detail: editingId === m.id && <ModelForm brandId={brand.id} model={m} onDone={() => setEditingId(null)} />,
+          };
+        })}
+      />
     </div>
   );
 }
 
 export function BrandManager({ brands }: { brands: Brand[] }) {
   const [creating, setCreating] = useState(false);
+  /** One row open at a time: its models, or its edit form. */
+  const [open, setOpen] = useState<{ id: string; view: "models" | "edit" } | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const toggle = (id: string, view: "models" | "edit") => setOpen(open?.id === id && open.view === view ? null : { id, view });
 
   return (
     <div className="space-y-4">
@@ -204,11 +163,37 @@ export function BrandManager({ brands }: { brands: Brand[] }) {
         </button>
       )}
 
-      <div className="space-y-3">
-        {brands.map((brand) => (
-          <BrandCard key={brand.id} brand={brand} />
-        ))}
-      </div>
+      <DataTable
+        columns={[{ label: "Marca" }, { label: "Origem", from: "md" }, { label: "Modelos" }, { label: "Ações", align: "right" }]}
+        empty="Ainda não há marcas."
+        rows={brands.map((b) => {
+          const view = open?.id === b.id ? open.view : null;
+          return {
+            id: b.id,
+            className: view ? "bg-brand-50/40" : undefined,
+            cells: [
+              <span key="n" className="font-medium text-ink-900">{b.name}</span>,
+              b.origin ?? "—",
+              <button
+                key="m"
+                type="button"
+                aria-expanded={view === "models"}
+                onClick={() => toggle(b.id, "models")}
+                className="inline-flex h-8 items-center gap-1 font-semibold whitespace-nowrap text-brand-600 hover:text-brand-700"
+              >
+                {b.machineModels.length}
+                <span className="max-sm:sr-only">{view === "models" ? "Esconder" : "Ver modelos"}</span>
+                <ChevronDown size={15} className={cn("transition-transform", view === "models" && "rotate-180")} />
+              </button>,
+              <div key="a" className="flex items-center justify-end gap-1">
+                <RowEditButton open={view === "edit"} name={b.name} onClick={() => toggle(b.id, "edit")} />
+                <RowDeleteButton name={b.name} question={`Eliminar a marca "${b.name}" e todos os seus modelos?`} disabled={isPending} onDelete={() => startTransition(() => deleteBrand(b.id))} />
+              </div>,
+            ],
+            detail: view === "models" ? <ModelTable brand={b} /> : view === "edit" ? <BrandForm brand={b} onDone={() => setOpen(null)} /> : undefined,
+          };
+        })}
+      />
     </div>
   );
 }

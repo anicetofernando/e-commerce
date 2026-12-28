@@ -2,12 +2,14 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Input, Textarea, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createPromoBanner, deletePromoBanner, updatePromoBanner } from "@/actions/admin-content";
-import { PROMO_ICON_KEYS, PROMO_ICONS, PROMO_GRADIENT_LABELS } from "@/lib/promo-presets";
+import { PROMO_ICON_KEYS, PROMO_GRADIENT_LABELS } from "@/lib/promo-presets";
 import type { AuthFormState } from "@/actions/auth";
 
 type PromoBanner = {
@@ -131,43 +133,23 @@ export function PromoBannerManager({ banners }: { banners: PromoBanner[] }) {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {banners.map((b) => {
-          const Icon = PROMO_ICONS[b.icon] ?? PROMO_ICONS.Package;
-          return (
-            <div key={b.id}>
-              <div className="flex items-center justify-between gap-3 border-t border-ink-50 px-5 py-3.5 first:border-t-0">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600">
-                    <Icon size={18} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-ink-900">{b.title}</p>
-                    <p className="text-xs text-ink-400">
-                      {b.isActive ? "Ativo" : "Inativo"} · posição {b.position}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <RowEditButton open={editingId === b.id} name={b.title} onClick={() => setEditingId(editingId === b.id ? null : b.id)} />
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => {
-                      if (confirm("Eliminar este banner?")) startTransition(() => deletePromoBanner(b.id));
-                    }}
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </div>
-              {editingId === b.id && <EditBannerForm banner={b} onDone={() => setEditingId(null)} />}
-            </div>
-          );
-        })}
-        {banners.length === 0 && <p className="py-10 text-center text-sm text-ink-500">Nenhum banner criado ainda.</p>}
-      </div>
+      <DataTable
+        columns={[{ label: "Promoção" }, { label: "Posição", align: "right", from: "sm" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty="Nenhum banner criado ainda."
+        rows={banners.map((b) => ({
+          id: b.id,
+          cells: [
+            <span key="n" className="font-medium text-ink-900">{b.title}</span>,
+            b.position,
+            <StatusPill key="s" on={b.isActive} />,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === b.id} name={b.title} onClick={() => setEditingId(editingId === b.id ? null : b.id)} />
+              <RowDeleteButton name={b.title} question={"Eliminar este banner?"} disabled={isPending} onDelete={() => startTransition(() => deletePromoBanner(b.id))} />
+            </div>,
+          ],
+          detail: editingId === b.id && <EditBannerForm banner={b} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
   Megaphone,
   MessagesSquare,
   Truck,
+  BookOpen,
   Handshake,
   ClipboardList,
   Calculator,
@@ -37,7 +38,10 @@ import { cn } from "@/lib/utils";
 const NAV_GROUPS = [
   {
     label: null,
-    items: [{ href: "/admin", label: "Painel", icon: LayoutDashboard, exact: true }],
+    items: [
+      { href: "/admin", label: "Painel", icon: LayoutDashboard, exact: true },
+      { href: "/admin/guia", label: "Guia do Painel", icon: BookOpen },
+    ],
   },
   {
     label: "Catálogo",

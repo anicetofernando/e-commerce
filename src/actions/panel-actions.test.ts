@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   siteSettings: { upsert: vi.fn() },
+  product: { findUnique: vi.fn(async () => ({ id: "p1", name: "Filtro", sku: "F1", slug: "filtro" })) },
+  order: { findUnique: vi.fn() },
+  quoteRequest: { findUnique: vi.fn() },
   customerMessage: { count: vi.fn(), create: vi.fn() },
   user: { findUnique: vi.fn() },
   newsletterSubscriber: { findMany: vi.fn(), deleteMany: vi.fn() },
@@ -62,10 +65,10 @@ describe("saveServicesContent", () => {
 describe("customer chat", () => {
   it("emails the company once while its messages wait to be read", async () => {
     db.customerMessage.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
-    expect(await sendChatAsCustomer(undefined, form({ body: "Olá" }))).toEqual({ ok: true });
-    await sendChatAsCustomer(undefined, form({ body: "Ainda aí?" }));
+    expect(await sendChatAsCustomer("peca-p1", undefined, form({ body: "Olá" }))).toEqual({ ok: true });
+    await sendChatAsCustomer("peca-p1", undefined, form({ body: "Ainda aí?" }));
     expect(db.customerMessage.create).toHaveBeenCalledTimes(2);
-    expect(db.customerMessage.create.mock.calls[0][0].data).toMatchObject({ userId: "u1", author: "CLIENTE", body: "Olá" });
+    expect(db.customerMessage.create.mock.calls[0][0].data).toMatchObject({ userId: "u1", topicKey: "peca-p1", topicLabel: "Filtro (F1)", author: "CLIENTE", body: "Olá" });
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "empresa@teste", replyTo: "ana@teste" }));
   });
@@ -73,9 +76,20 @@ describe("customer chat", () => {
   it("answers the customer and refuses an empty message", async () => {
     db.user.findUnique.mockResolvedValue({ id: "u1", name: "Ana", email: "ana@teste" });
     db.customerMessage.count.mockResolvedValue(0);
-    expect((await sendChatAsCompany("u1", undefined, form({ body: " " })))?.errors?.body).toBeTruthy();
-    expect(await sendChatAsCompany("u1", undefined, form({ body: "Bom dia <b>" }))).toEqual({ ok: true });
+    expect((await sendChatAsCompany("u1", "peca-p1", undefined, form({ body: " " })))?.errors?.body).toBeTruthy();
+    expect(await sendChatAsCompany("u1", "peca-p1", undefined, form({ body: "Bom dia <b>" }))).toEqual({ ok: true });
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "ana@teste", html: expect.stringContaining("Bom dia &lt;b&gt;") }));
+  });
+});
+
+describe("subject of a conversation", () => {
+  it("refuses a message about nothing, about a quote, or about someone else's order", async () => {
+    db.order.findUnique.mockResolvedValue({ id: "o1", userId: "outro" });
+    db.quoteRequest.findUnique.mockResolvedValue({ id: "q1", userId: "u1" });
+    for (const key of ["", "geral", "servico-inventado", "encomenda-ALB-1", "cotacao-COT-1"]) {
+      expect((await sendChatAsCustomer(key, undefined, form({ body: "Olá" })))?.message).toContain("assunto");
+    }
+    expect(db.customerMessage.create).not.toHaveBeenCalled();
   });
 });
 

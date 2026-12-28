@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
 import { Input, Textarea, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { MultiPhotoField } from "@/components/admin/multi-photo-field";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { deleteGalleryAlbum } from "@/actions/admin-gallery";
@@ -13,7 +15,7 @@ import { formatDate } from "@/lib/utils";
 import type { AuthFormState } from "@/actions/auth";
 
 type SaveAction = (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
-type Album = { id: string; title: string; description: string; category: string; eventDate: Date; photos: string[]; isActive: boolean; action: SaveAction };
+type Album = { id: string; title: string; description: string; category: string; location: string; eventDate: Date; photos: string[]; isActive: boolean; action: SaveAction };
 
 const CATEGORIES = ["Aniversários", "Comemorações", "Eventos", "Equipa", "Obras"];
 
@@ -26,7 +28,7 @@ function AlbumForm({ action, album, onDone }: { action: SaveAction; album?: Albu
       className={album ? "space-y-4 border-t border-ink-100 bg-ink-50/40 p-5" : "space-y-4 rounded-xl border border-brand-200 bg-brand-50/40 p-5"}
     >
       <FormAlert message={state?.message} tone={state?.errors ? "error" : "success"} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label>Título</Label>
           <Input name="title" defaultValue={album?.title} maxLength={120} required placeholder="Ex.: Aniversário da empresa" />
@@ -45,9 +47,14 @@ function AlbumForm({ action, album, onDone }: { action: SaveAction; album?: Albu
           <Input name="eventDate" type="date" required defaultValue={(album?.eventDate ?? new Date()).toISOString().slice(0, 10)} />
           <FieldError messages={state?.errors?.eventDate} />
         </div>
-        <div className="sm:col-span-3">
-          <Label>Texto (opcional)</Label>
-          <Textarea name="description" defaultValue={album?.description} maxLength={600} className="min-h-20" />
+        <div>
+          <Label>Local (opcional)</Label>
+          <Input name="location" defaultValue={album?.location} maxLength={80} placeholder="Ex.: Oficina da Manga, Beira" />
+          <FieldError messages={state?.errors?.location} />
+        </div>
+        <div className="sm:col-span-2">
+          <Label>Descrição</Label>
+          <Textarea name="description" defaultValue={album?.description} maxLength={1500} className="min-h-28" />
           <FieldError messages={state?.errors?.description} />
         </div>
       </div>
@@ -89,41 +96,28 @@ export function GalleryManager({ albums, createAction }: { albums: Album[]; crea
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {albums.map((a) => (
-          <div key={a.id} className="border-t border-ink-50 first:border-t-0">
-            <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-              <div className="flex min-w-0 items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small preview in the panel */}
-                <img src={a.photos[0]} alt="" className="h-12 w-16 shrink-0 rounded object-cover" />
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-ink-900">{a.title}</p>
-                  <p className="text-xs text-ink-500">
-                    {formatDate(a.eventDate)} · {a.photos.length} foto{a.photos.length === 1 ? "" : "s"}
-                    {!a.isActive && " · escondido"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <RowEditButton open={editingId === a.id} name={a.title} onClick={() => setEditingId(editingId === a.id ? null : a.id)} />
-                <button
-                  type="button"
-                  title="Eliminar"
-                  disabled={isPending}
-                  onClick={() => {
-                    if (confirm(`Eliminar o álbum "${a.title}" e as suas fotos do site?`)) startTransition(() => deleteGalleryAlbum(a.id));
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            {editingId === a.id && <AlbumForm action={a.action} album={a} onDone={() => setEditingId(null)} />}
-          </div>
-        ))}
-        {albums.length === 0 && <p className="py-10 text-center text-sm text-ink-500">Ainda não publicou nenhum álbum.</p>}
-      </div>
+      <DataTable
+        columns={[{ label: "Capa" }, { label: "Evento" }, { label: "Data", from: "sm" }, { label: "Local", from: "lg" }, { label: "Tema", from: "lg" }, { label: "Fotos", align: "right", from: "md" }, { label: "No site", from: "md" }, { label: "Ações", align: "right" }]}
+        empty="Ainda não publicou nenhum álbum."
+        rows={albums.map((a) => ({
+          id: a.id,
+          cells: [
+            // eslint-disable-next-line @next/next/no-img-element -- small preview in the panel
+            <img key="i" src={a.photos[0]} alt="" className="h-12 w-16 max-w-none rounded object-cover" />,
+            <span key="n" className="font-medium text-ink-900">{a.title}</span>,
+            formatDate(a.eventDate),
+            a.location || "—",
+            a.category || "—",
+            a.photos.length,
+            <StatusPill key="s" on={a.isActive} yes="Visível" no="Escondido" />,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === a.id} name={a.title} onClick={() => setEditingId(editingId === a.id ? null : a.id)} />
+              <RowDeleteButton name={a.title} question={`Eliminar o álbum "${a.title}" e as suas fotos do site?`} disabled={isPending} onDelete={() => startTransition(() => deleteGalleryAlbum(a.id))} />
+            </div>,
+          ],
+          detail: editingId === a.id && <AlbumForm action={a.action} album={a} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

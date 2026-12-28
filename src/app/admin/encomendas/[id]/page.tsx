@@ -137,6 +137,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               </div>
               {order.user && (
                 <div>
+                  <Link href={`/admin/conversas/${order.user.id}?assunto=encomenda-${order.orderNumber}`} className="mb-2 block font-semibold text-brand-600 hover:text-brand-700">
+                    Escrever sobre esta encomenda
+                  </Link>
                   <Link href={`/admin/clientes/${order.user.id}`} className="font-semibold text-brand-600 hover:text-brand-700">
                     Ver perfil do cliente →
                   </Link>

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     // (Vercel caps a request body at 4.5 MB).
     serverActions: { bodySizeLimit: "4mb" },
   },
+  // Read from disk by the route that hands it to administrators.
+  outputFileTracingIncludes: { "/api/admin/guia": ["./guia/*.pdf"] },
   // Pages that moved: old links and search results still arrive.
   redirects: async () => [
     { source: "/faq", destination: "/sobre#perguntas", permanent: false },

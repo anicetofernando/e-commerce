@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     prisma.contactMessage.count({ where: { isRead: false } }),
     prisma.review.count({ where: { isApproved: false } }),
     prisma.quoteRequest.count({ where: { adminUnread: true } }),
-    prisma.customerMessage.findMany({ where: { author: "CLIENTE", isRead: false }, distinct: ["userId"], select: { userId: true } }),
+    prisma.customerMessage.findMany({ where: { author: "CLIENTE", isRead: false }, distinct: ["userId", "topicKey"], select: { id: true } }),
   ]);
 
   return (

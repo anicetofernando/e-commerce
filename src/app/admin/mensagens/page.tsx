@@ -4,7 +4,7 @@ import { getAdminMessages } from "@/lib/admin-data";
 import { cn } from "@/lib/utils";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { MessageRow } from "@/components/admin/message-row";
+import { MessageTable } from "@/components/admin/message-table";
 
 export const metadata: Metadata = { title: "Mensagens — Admin" };
 export const dynamic = "force-dynamic";
@@ -45,13 +45,7 @@ export default async function AdminMessagesPage({
         ))}
       </div>
 
-      <div className="space-y-2">
-        {messages.length === 0 ? (
-          <p className="rounded-xl border border-ink-100 bg-white py-16 text-center text-sm text-ink-500">Nenhuma mensagem encontrada.</p>
-        ) : (
-          messages.map((m) => <MessageRow key={m.id} message={m} />)
-        )}
-      </div>
+      <MessageTable messages={messages} />
 
       <div className="mt-6">
         <Pagination page={page} totalPages={totalPages} buildHref={(p) => `/admin/mensagens?pagina=${p}${params.status ? `&status=${params.status}` : ""}`} />

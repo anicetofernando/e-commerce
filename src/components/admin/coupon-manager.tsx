@@ -2,8 +2,10 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { emptyWhenSaved, keepValues } from "@/lib/keep-values";
-import { Plus, Trash2, Ticket } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Input, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
+import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createCoupon, deleteCoupon, updateCoupon, toggleCouponActive } from "@/actions/admin-coupons";
@@ -136,55 +138,28 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        {coupons.map((c) => (
-          <div key={c.id}>
-            <div className="flex items-center justify-between gap-3 border-t border-ink-50 px-5 py-3.5 first:border-t-0">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600">
-                  <Ticket size={18} />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-mono font-semibold text-ink-900">{c.code}</p>
-                  <p className="text-xs text-ink-400">
-                    {c.type === "PERCENTAGEM" ? `${c.value}%` : formatCurrency(c.value)}
-                    {c.minOrderValue ? ` · mín. ${formatCurrency(c.minOrderValue)}` : ""}
-                    {" · "}
-                    {c.usedCount}
-                    {c.maxUses ? `/${c.maxUses}` : ""} {c.usedCount === 1 && !c.maxUses ? "uso" : "usos"}
-                    {c.expiresAt ? ` · expira ${formatDate(c.expiresAt)}` : ""}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => startTransition(() => toggleCouponActive(c.id, !c.isActive))}
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    c.isActive ? "bg-green-50 text-green-700" : "bg-ink-100 text-ink-500"
-                  }`}
-                >
-                  {c.isActive ? "Ativo" : "Inativo"}
-                </button>
-                <RowEditButton open={editingId === c.id} name={c.code} onClick={() => setEditingId(editingId === c.id ? null : c.id)} />
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => {
-                    if (confirm("Eliminar este cupão?")) startTransition(() => deleteCoupon(c.id));
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            {editingId === c.id && <EditCouponForm coupon={c} onDone={() => setEditingId(null)} />}
-          </div>
-        ))}
-        {coupons.length === 0 && <p className="py-10 text-center text-sm text-ink-500">Nenhum cupão criado ainda.</p>}
-      </div>
+      <DataTable
+        columns={[{ label: "Código" }, { label: "Desconto" }, { label: "Compra mínima", align: "right", from: "lg" }, { label: "Usos", align: "right", from: "md" }, { label: "Expira", from: "md" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty="Nenhum cupão criado ainda."
+        rows={coupons.map((c) => ({
+          id: c.id,
+          cells: [
+            <span key="n" className="font-mono font-semibold text-ink-900">{c.code}</span>,
+            c.type === "PERCENTAGEM" ? `${c.value}%` : formatCurrency(c.value),
+            c.minOrderValue ? formatCurrency(c.minOrderValue) : "—",
+            c.maxUses ? `${c.usedCount}/${c.maxUses}` : c.usedCount,
+            c.expiresAt ? formatDate(c.expiresAt) : "—",
+            <button key="s" type="button" title={c.isActive ? "Desativar" : "Ativar"} disabled={isPending} onClick={() => startTransition(() => toggleCouponActive(c.id, !c.isActive))}>
+              <StatusPill on={c.isActive} />
+            </button>,
+            <div key="a" className="flex items-center justify-end gap-1">
+              <RowEditButton open={editingId === c.id} name={c.code} onClick={() => setEditingId(editingId === c.id ? null : c.id)} />
+              <RowDeleteButton name={c.code} question={`Eliminar o cupão ${c.code}?`} disabled={isPending} onDelete={() => startTransition(() => deleteCoupon(c.id))} />
+            </div>,
+          ],
+          detail: editingId === c.id && <EditCouponForm coupon={c} onDone={() => setEditingId(null)} />,
+        }))}
+      />
     </div>
   );
 }

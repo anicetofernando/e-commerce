@@ -13,6 +13,7 @@ export async function saveGalleryAlbum(id: string | null, _prevState: AuthFormSt
     title: formData.get("title"),
     description: formData.get("description") ?? "",
     category: formData.get("category") ?? "",
+    location: formData.get("location") ?? "",
     eventDate: formData.get("eventDate"),
     photos: formData.getAll("photos"),
     isActive: formData.get("isActive") === "on",

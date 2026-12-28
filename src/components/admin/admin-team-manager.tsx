@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { addAdmin, removeAdmin, resendAdminLink } from "@/actions/admin-team";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
 import { FieldError, FormAlert, Input, Label } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -42,18 +43,21 @@ export function AdminTeamManager({ admins, me }: { admins: Admin[]; me: string }
 
       {notice && <FormAlert message={notice.message} tone={notice.ok ? "success" : "error"} />}
 
-      <ul className="divide-y divide-ink-100 rounded-xl border border-ink-100 bg-white">
-        {admins.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <div className="min-w-0">
-              <p className="font-semibold text-ink-900">
-                {a.name} {a.id === me && <span className="text-xs font-normal text-ink-500">(a sua conta)</span>}
-              </p>
-              <p className="text-sm break-all text-ink-500">{a.email}</p>
-              {!a.hasPassword && <p className="text-xs text-amber-700">Ainda não escolheu a palavra-passe</p>}
-            </div>
-            {a.id !== me && (
-              <div className="flex flex-wrap gap-2">
+      <DataTable
+        columns={[{ label: "Nome" }, { label: "Email", from: "sm" }, { label: "Estado", from: "md" }, { label: "Ações", align: "right" }]}
+        rows={admins.map((a) => ({
+          id: a.id,
+          cells: [
+            <div key="n">
+              <p className="font-medium text-ink-900">{a.name}</p>
+              <p className="text-xs break-all text-ink-500 sm:hidden">{a.email}</p>
+            </div>,
+            <span key="e" className="break-all">{a.email}</span>,
+            <StatusPill key="s" on={a.hasPassword} yes="Ativo" no="Falta escolher a palavra-passe" />,
+            a.id === me ? (
+              <span key="a" className="text-xs">A sua conta</span>
+            ) : (
+              <div key="a" className="flex flex-wrap justify-end gap-2">
                 <button type="button" disabled={pending} className={BUTTON} onClick={() => start(async () => setNotice(await resendAdminLink(a.id)))}>
                   Reenviar link
                 </button>
@@ -68,10 +72,10 @@ export function AdminTeamManager({ admins, me }: { admins: Admin[]; me: string }
                   Retirar acesso
                 </button>
               </div>
-            )}
-          </li>
-        ))}
-      </ul>
+            ),
+          ],
+        }))}
+      />
     </div>
   );
 }

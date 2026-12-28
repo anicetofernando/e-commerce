@@ -392,6 +392,7 @@ model GalleryAlbum {
   title       String
   description String   @default("")
   category    String   @default("")
+  location    String   @default("")
   eventDate   DateTime
   photos      String[]
   isActive    Boolean  @default(true)
@@ -599,21 +600,24 @@ model QuoteMessage {
   @@index([quoteRequestId, createdAt])
 }
 
-/// General conversation between a customer and the company, one per account
-/// (messages about a quote stay with the quote, in QuoteMessage).
+/// Conversations between a customer and the company, one per subject: a part, a
+/// service or an order (messages about a quote stay with the quote, in QuoteMessage).
 model CustomerMessage {
   id         String             @id @default(cuid())
   userId     String
   user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   author     QuoteMessageAuthor
   authorName String
+  /// See src/lib/chat-topics.ts; empty in messages older than the subjects.
+  topicKey   String             @default("")
+  topicLabel String             @default("")
   body       String
   images     String[]           @default([])
   /// Opened by the other side.
   isRead     Boolean            @default(false)
   createdAt  DateTime           @default(now())
 
-  @@index([userId, createdAt])
+  @@index([userId, topicKey, createdAt])
   @@index([author, isRead])
 }
 

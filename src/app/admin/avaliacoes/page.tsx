@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAdminReviews } from "@/lib/admin-data";
 import { formatDate, cn } from "@/lib/utils";
 import { Rating } from "@/components/ui/rating";
+import { DataTable, StatusPill } from "@/components/admin/data-table";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { ReviewRowActions } from "@/components/admin/review-row-actions";
@@ -53,43 +54,29 @@ export default async function AdminReviewsPage({
         ))}
       </div>
 
-      <div className="space-y-3">
-        {reviews.length === 0 ? (
-          <p className="rounded-xl border border-ink-100 bg-white py-16 text-center text-sm text-ink-500">
-            Nenhuma avaliação encontrada.
-          </p>
-        ) : (
-          reviews.map((review) => (
-            <div key={review.id} className="rounded-xl border border-ink-100 bg-white p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Rating value={review.rating} size={14} />
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-semibold",
-                        review.isApproved ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700",
-                      )}
-                    >
-                      {review.isApproved ? "Aprovada" : "Pendente"}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-semibold text-ink-900">{review.title}</p>
-                  <p className="mt-1 text-sm text-ink-600">{review.comment}</p>
-                  <p className="mt-2 text-xs text-ink-400">
-                    {review.user.name} ({review.user.email}) em{" "}
-                    <Link href={`/produto/${review.product.slug}`} className="font-medium text-brand-600 hover:text-brand-700">
-                      {review.product.name}
-                    </Link>{" "}
-                    · {formatDate(review.createdAt)}
-                  </p>
-                </div>
-                <ReviewRowActions id={review.id} isApproved={review.isApproved} />
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      <DataTable
+        columns={[{ label: "Avaliação" }, { label: "Produto", from: "md" }, { label: "Cliente", from: "lg" }, { label: "Data", from: "lg" }, { label: "Estado", from: "sm" }, { label: "Ações", align: "right" }]}
+        empty="Nenhuma avaliação encontrada."
+        rows={reviews.map((r) => ({
+          id: r.id,
+          cells: [
+            <div key="n" className="max-w-md">
+              <Rating value={r.rating} size={14} />
+              <p className="mt-1 font-medium text-ink-900">{r.title}</p>
+              <p className="mt-0.5">{r.comment}</p>
+              <p className="mt-1 text-xs text-ink-500 md:hidden">{r.product.name}</p>
+            </div>,
+            <Link key="p" href={`/produto/${r.product.slug}`} className="font-medium text-brand-600 hover:text-brand-700">{r.product.name}</Link>,
+            <div key="c">
+              <p>{r.user.name}</p>
+              <p className="text-xs break-all text-ink-500">{r.user.email}</p>
+            </div>,
+            <span key="d" className="whitespace-nowrap">{formatDate(r.createdAt)}</span>,
+            <StatusPill key="s" on={r.isApproved} yes="Aprovada" no="Pendente" />,
+            <div key="a" className="flex justify-end"><ReviewRowActions id={r.id} isApproved={r.isApproved} /></div>,
+          ],
+        }))}
+      />
 
       <div className="mt-6">
         <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />

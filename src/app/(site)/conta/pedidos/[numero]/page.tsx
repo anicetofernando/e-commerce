@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { AskAboutLink } from "@/components/chat/ask-about-link";
 import { requireUser } from "@/lib/auth";
 import { getOrderByNumber } from "@/lib/data";
 import { OrderSummaryCard } from "@/components/order/order-summary-card";
@@ -27,6 +28,7 @@ export default async function AccountOrderDetailPage({ params }: { params: Promi
         <ChevronLeft size={16} />{tr(" Voltar aos pedidos")}
       </Link>
       <h1 className="mb-6 text-2xl font-bold text-ink-900">{tr("Pedido ")}{order.orderNumber}</h1>
+      <AskAboutLink topic={`encomenda-${order.orderNumber}`} label="Falar sobre esta encomenda" className="mb-5" />
       <OrderSummaryCard order={order} />
     </div>
   );
