@@ -2,10 +2,17 @@
 
 import { requireAdmin } from "@/lib/auth";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
-import { detectImageExtension, saveImages } from "@/lib/uploads";
+import { VIDEO_COPIES } from "@/lib/gallery";
+import { detectImageExtension, saveImages, signVideoUpload } from "@/lib/uploads";
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+
+/** Permission to send one video of the gallery from the browser. */
+export async function signGalleryVideo(): Promise<{ url: string; fields: Record<string, string> } | { error: string }> {
+  await requireAdmin();
+  return signVideoUpload("galeria", VIDEO_COPIES) ?? { error: "O envio de vídeos está indisponível de momento." };
+}
 
 export async function uploadAdminImage(folder: string, formData: FormData): Promise<{ url?: string; error?: string }> {
   await requireAdmin();

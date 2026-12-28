@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useT } from "@/components/i18n";
+import { PlayMark } from "@/components/ui/play-mark";
+import { isVideo, mediaPicture, videoFile } from "@/lib/gallery";
 import { cn } from "@/lib/utils";
 
 export type Photo = { name: string; image: string };
 
-/** Wide window with only the photos: arrows, keyboard, swipe and small photos below. Closed while `current` is null. */
+/** Wide window with only the photos and videos: arrows, keyboard, swipe and small photos below. Closed while `current` is null. */
 export function PhotoDialog({ photos, current, setCurrent, label }: { photos: Photo[]; current: number | null; setCurrent: (update: (i: number | null) => number | null) => void; label: string }) {
   const tr = useT();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,6 +46,7 @@ export function PhotoDialog({ photos, current, setCurrent, label }: { photos: Ph
       onClose={() => setCurrent(() => null)}
       onClick={(e) => e.target === e.currentTarget && setCurrent(() => null)}
       onKeyDown={(e) => {
+        if (e.target instanceof HTMLVideoElement) return; // there the arrows go through the video
         if (e.key === "ArrowRight") move(1);
         if (e.key === "ArrowLeft") move(-1);
       }}
@@ -64,14 +67,21 @@ export function PhotoDialog({ photos, current, setCurrent, label }: { photos: Ph
             onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               const by = e.changedTouches[0].clientX - touch.current;
-              if (Math.abs(by) > 45) move(by < 0 ? 1 : -1);
+              if (Math.abs(by) > 45 && !isVideo(photos[current].image)) move(by < 0 ? 1 : -1);
             }}
           >
-            <Image key={photos[current].image} src={photos[current].image} alt={tr(photos[current].name)} fill loading="eager" sizes="(min-width:1024px) 1024px, 100vw" className="object-contain" />
+            {isVideo(photos[current].image) ? (
+              <video key={photos[current].image} controls playsInline preload="none" poster={mediaPicture(photos[current].image)} aria-label={tr(photos[current].name)} className="absolute inset-0 h-full w-full bg-ink-950 object-contain">
+                <source src={videoFile(photos[current].image)} type="video/mp4" />
+                <source src={photos[current].image} />
+              </video>
+            ) : (
+              <Image key={photos[current].image} src={photos[current].image} alt={tr(photos[current].name)} fill loading="eager" sizes="(min-width:1024px) 1024px, 100vw" className="object-contain" />
+            )}
             {photos.length > 1 && (
               <>
-                <button type="button" onClick={() => move(-1)} aria-label={tr("Foto anterior")} className={cn(arrow, "left-3")}><ChevronLeft size={22} /></button>
-                <button type="button" onClick={() => move(1)} aria-label={tr("Foto seguinte")} className={cn(arrow, "right-3")}><ChevronRight size={22} /></button>
+                <button type="button" onClick={() => move(-1)} aria-label={tr("Anterior")} className={cn(arrow, "left-3")}><ChevronLeft size={22} /></button>
+                <button type="button" onClick={() => move(1)} aria-label={tr("Seguinte")} className={cn(arrow, "right-3")}><ChevronRight size={22} /></button>
               </>
             )}
           </div>
@@ -85,7 +95,8 @@ export function PhotoDialog({ photos, current, setCurrent, label }: { photos: Ph
                 aria-current={i === current}
                 className={cn("relative h-16 w-24 shrink-0 overflow-hidden rounded border-2 bg-white", i === current ? "border-brand-600" : "border-transparent opacity-70 hover:opacity-100")}
               >
-                <Image src={p.image} alt="" fill loading="eager" sizes="96px" className="object-cover" />
+                <Image src={mediaPicture(p.image)} alt="" fill loading="eager" sizes="96px" className="object-cover" />
+                {isVideo(p.image) && <PlayMark small />}
               </button>
             ))}
           </div>

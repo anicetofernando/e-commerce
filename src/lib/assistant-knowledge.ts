@@ -25,7 +25,7 @@ export function siteKnowledge(pages: PagesContent, services: ServicesContent, po
     ...services.trades.map((x): AssistantEntry => ({ kind: "oficina", title: x.name, answer: x.description, more: x.specs, href: "/servicos/manutencao" })),
     ...pages.about.values.map((v) => page(v.title, v.text, "/sobre")),
     ...pages.about.story.map((s) => page(pages.about.storyTitle, s, "/sobre")),
-    page("Galeria", "Publicamos as fotos das comemorações, aniversários e eventos da empresa na galeria.", "/galeria"),
+    page("Galeria", "Publicamos as fotos e os vídeos das comemorações, aniversários e eventos da empresa na galeria.", "/galeria"),
     ...posts.map((p) => page(p.title, p.excerpt, `/blog/${p.slug}`, [p.content])),
     ...pages.faq.items.map((i) => page(i.question.replace(/\?$/, ""), i.answer, "/sobre#perguntas")),
     // Legal texts are long: the start is quoted, the whole section is in the link.

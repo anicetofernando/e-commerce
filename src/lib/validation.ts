@@ -205,10 +205,10 @@ export const adminGalleryAlbumSchema = z.object({
   location: z.string().trim().max(80, "Máximo 80 caracteres."),
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.").transform((d) => new Date(`${d}T00:00:00Z`)),
   photos: z
-    // Only photos the site can show: its own, or the ones uploaded in the panel.
-    .array(z.string().regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/, "Envie a foto pelo botão."))
-    .min(1, "Escolha pelo menos uma foto.")
-    .max(MAX_ALBUM_PHOTOS, `Cada álbum leva até ${MAX_ALBUM_PHOTOS} fotos.`),
+    // Only photos and videos the site can show: its own, or the ones uploaded in the panel.
+    .array(z.string().regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/, "Envie o ficheiro pelo botão."))
+    .min(1, "Escolha pelo menos uma foto ou um vídeo.")
+    .max(MAX_ALBUM_PHOTOS, `Cada álbum leva até ${MAX_ALBUM_PHOTOS} fotos e vídeos.`),
   isActive: z.boolean(),
 });
 

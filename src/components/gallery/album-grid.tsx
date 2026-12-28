@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { CalendarDays, Images, MapPin } from "lucide-react";
+import { CalendarDays, Images, MapPin, Video } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { PhotoDialog } from "@/components/ui/photo-dialog";
+import { PlayMark } from "@/components/ui/play-mark";
+import { countMedia, isVideo, mediaPicture } from "@/lib/gallery";
 import { cn } from "@/lib/utils";
 
 type Album = { id: string; title: string; description: string; category: string; location: string; date: string; photos: string[] };
@@ -73,23 +75,26 @@ export function AlbumGrid({ albums }: { albums: Album[] }) {
 
 function Cover({ album, onOpen, wide = false }: { album: Album; onOpen: () => void; wide?: boolean }) {
   const tr = useT();
+  const { photos, videos } = countMedia(album.photos);
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${tr("Ver fotos")}: ${tr(album.title)}`}
+      aria-label={`${tr(videos === 0 ? "Ver fotos" : photos === 0 ? "Ver vídeos" : "Ver fotos e vídeos")}: ${tr(album.title)}`}
       className={cn("group relative block w-full overflow-hidden rounded-md bg-ink-100", wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]")}
     >
       <Image
-        src={album.photos[0]}
+        src={mediaPicture(album.photos[0])}
         alt=""
         fill
         priority={wide}
         sizes={wide ? "(min-width:1280px) 1180px, 100vw" : "(min-width:640px) 40vw, 100vw"}
         className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
-      <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded bg-ink-950/75 px-2.5 py-1.5 text-sm font-semibold text-white">
-        <Images size={15} aria-hidden /> {album.photos.length} {tr(album.photos.length === 1 ? "foto" : "fotos")}
+      {isVideo(album.photos[0]) && <PlayMark />}
+      <span className="absolute right-3 bottom-3 flex items-center gap-3 rounded bg-ink-950/75 px-2.5 py-1.5 text-sm font-semibold text-white">
+        {photos > 0 && <span className="flex items-center gap-1.5"><Images size={15} aria-hidden /> {photos} {tr(photos === 1 ? "foto" : "fotos")}</span>}
+        {videos > 0 && <span className="flex items-center gap-1.5"><Video size={16} aria-hidden /> {videos} {tr(videos === 1 ? "vídeo" : "vídeos")}</span>}
       </span>
     </button>
   );

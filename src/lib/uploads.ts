@@ -37,6 +37,24 @@ export function cloudinarySignature(params: Record<string, string>, secret: stri
   return createHash("sha1").update(query + secret).digest("hex");
 }
 
+/** What the browser needs to send one video straight to Cloudinary, or null without its settings. The secret stays here. */
+export function signVideoUpload(folder: string, copies: string) {
+  const cfg = cloudinaryConfig();
+  if (!cfg) return null;
+  const params = {
+    allowed_formats: "mp4,mov,webm",
+    eager: copies,
+    eager_async: "true",
+    folder: `albimaq/${folder}/${new Date().toISOString().slice(0, 7)}`,
+    public_id: randomBytes(12).toString("hex"),
+    timestamp: String(Math.floor(Date.now() / 1000)),
+  };
+  return {
+    url: `https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/video/upload`,
+    fields: { ...params, api_key: cfg.key, signature: cloudinarySignature(params, cfg.secret) } as Record<string, string>,
+  };
+}
+
 /**
  * Stores images in `folder` and returns their public URLs. In production
  * they go to Cloudinary with a signed upload (CLOUDINARY_* settings; the

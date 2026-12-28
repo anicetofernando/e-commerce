@@ -1,0 +1,282 @@
+{
+ "administradores-criar-1": [
+  1920,
+  800
+ ],
+ "administradores-criar-2": [
+  1296,
+  698
+ ],
+ "administradores-retirar-1": [
+  1980,
+  510
+ ],
+ "avaliacoes-aprovar-1": [
+  1980,
+  633
+ ],
+ "avaliacoes-cupao-1": [
+  1680,
+  636
+ ],
+ "avaliacoes-cupao-2": [
+  1296,
+  773
+ ],
+ "categorias-criar-1": [
+  1680,
+  635
+ ],
+ "categorias-criar-2": [
+  1296,
+  756
+ ],
+ "categorias-mudar-1": [
+  1680,
+  635
+ ],
+ "categorias-mudar-2": [
+  1296,
+  620
+ ],
+ "clientes-inicio-juntar-1": [
+  1680,
+  635
+ ],
+ "clientes-inicio-juntar-2": [
+  1296,
+  588
+ ],
+ "clientes-inicio-retirar-1": [
+  1680,
+  635
+ ],
+ "contacto-ler-1": [
+  1680,
+  510
+ ],
+ "contacto-ler-2": [
+  1296,
+  744
+ ],
+ "conversas-escrever-1": [
+  1920,
+  648
+ ],
+ "conversas-escrever-2": [
+  1296,
+  659
+ ],
+ "conversas-escrever-3": [
+  1296,
+  740
+ ],
+ "conversas-responder-1": [
+  1680,
+  636
+ ],
+ "conversas-responder-2": [
+  1296,
+  510
+ ],
+ "cotacoes-duvidas-1": [
+  1680,
+  636
+ ],
+ "cotacoes-duvidas-2": [
+  1536,
+  1736
+ ],
+ "cotacoes-enviar-1": [
+  1680,
+  636
+ ],
+ "cotacoes-enviar-2": [
+  1536,
+  1524
+ ],
+ "definicoes-contactos-1": [
+  1680,
+  701
+ ],
+ "definicoes-contactos-2": [
+  1296,
+  734
+ ],
+ "definicoes-modo-1": [
+  1680,
+  510
+ ],
+ "encomendas-acompanhar-1": [
+  1920,
+  636
+ ],
+ "encomendas-acompanhar-2": [
+  1296,
+  711
+ ],
+ "entrar-conhecer-1": [
+  1680,
+  1170
+ ],
+ "entrar-entrar-1": [
+  1680,
+  510
+ ],
+ "entrar-entrar-2": [
+  1680,
+  510
+ ],
+ "entrar-listas-1": [
+  1476,
+  599
+ ],
+ "entrar-sair-1": [
+  1296,
+  510
+ ],
+ "fotos-uma-1": [
+  1296,
+  744
+ ],
+ "fotos-uma-2": [
+  1296,
+  555
+ ],
+ "fotos-varias-1": [
+  1536,
+  744
+ ],
+ "fotos-varias-2": [
+  1296,
+  546
+ ],
+ "galeria-publicar-1": [
+  1920,
+  635
+ ],
+ "galeria-publicar-2": [
+  1296,
+  1050
+ ],
+ "hero-criar-1": [
+  1680,
+  635
+ ],
+ "hero-criar-2": [
+  1296,
+  996
+ ],
+ "hero-esconder-1": [
+  1680,
+  635
+ ],
+ "hero-esconder-2": [
+  1296,
+  845
+ ],
+ "marcas-criar-1": [
+  1680,
+  635
+ ],
+ "marcas-criar-2": [
+  1296,
+  644
+ ],
+ "marcas-modelos-1": [
+  1680,
+  665
+ ],
+ "marcas-modelos-2": [
+  1296,
+  510
+ ],
+ "pagina-inicial-ordem-1": [
+  1680,
+  1140
+ ],
+ "pagina-inicial-testemunho-1": [
+  1680,
+  1290
+ ],
+ "paginas-perguntas-1": [
+  1680,
+  1140
+ ],
+ "paginas-texto-1": [
+  1680,
+  1290
+ ],
+ "precos-linhas-1": [
+  2040,
+  961
+ ],
+ "precos-preco-1": [
+  2040,
+  961
+ ],
+ "produtos-criar-1": [
+  1920,
+  558
+ ],
+ "produtos-criar-2": [
+  1296,
+  1269
+ ],
+ "produtos-criar-3": [
+  1476,
+  1604
+ ],
+ "produtos-esconder-1": [
+  1860,
+  635
+ ],
+ "produtos-mudar-1": [
+  1860,
+  635
+ ],
+ "produtos-mudar-2": [
+  1296,
+  564
+ ],
+ "produtos-mudar-3": [
+  1296,
+  510
+ ],
+ "promocoes-newsletter-1": [
+  1680,
+  725
+ ],
+ "promocoes-noticia-1": [
+  1680,
+  558
+ ],
+ "promocoes-noticia-2": [
+  1296,
+  1467
+ ],
+ "promocoes-promocao-1": [
+  1680,
+  635
+ ],
+ "promocoes-promocao-2": [
+  1296,
+  803
+ ],
+ "servicos-maquina-1": [
+  1680,
+  630
+ ],
+ "servicos-maquina-2": [
+  1296,
+  1230
+ ],
+ "servicos-mudar-1": [
+  1680,
+  1140
+ ],
+ "servicos-outros-1": [
+  1680,
+  1761
+ ]
+}

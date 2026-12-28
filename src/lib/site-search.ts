@@ -1,4 +1,5 @@
 import "server-only";
+import { mediaPicture } from "@/lib/gallery";
 import { getBlogPosts, getBrandsWithModels, getCategories, getGalleryAlbums, getSiteSettings } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 import { EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
@@ -55,7 +56,7 @@ export async function searchSite(q: string): Promise<SearchGroup[]> {
     },
     {
       title: "Galeria",
-      entries: albums.map((a) => entry("Galeria", a.title, "/galeria", [a.description, a.category], a.photos[0])),
+      entries: albums.map((a) => entry("Galeria", a.title, "/galeria", [a.description, a.category], mediaPicture(a.photos[0]))),
     },
     {
       title: "Páginas",

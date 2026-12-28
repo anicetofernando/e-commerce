@@ -10,7 +10,7 @@ import { RowDeleteButton } from "@/components/admin/row-delete-button";
 import { RowEditButton } from "@/components/admin/row-edit-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { deleteGalleryAlbum } from "@/actions/admin-gallery";
-import { MAX_ALBUM_PHOTOS } from "@/lib/gallery";
+import { MAX_ALBUM_PHOTOS, mediaPicture } from "@/lib/gallery";
 import { formatDate } from "@/lib/utils";
 import type { AuthFormState } from "@/actions/auth";
 
@@ -59,7 +59,7 @@ function AlbumForm({ action, album, onDone }: { action: SaveAction; album?: Albu
         </div>
       </div>
       <div>
-        <Label>Fotos (a primeira é a capa)</Label>
+        <Label>Fotos e vídeos (o primeiro é a capa)</Label>
         <MultiPhotoField name="photos" folder="galeria" defaultValue={album?.photos} max={MAX_ALBUM_PHOTOS} />
         <FieldError messages={state?.errors?.photos} />
       </div>
@@ -97,14 +97,14 @@ export function GalleryManager({ albums, createAction }: { albums: Album[]; crea
       )}
 
       <DataTable
-        columns={[{ label: "Capa" }, { label: "Evento" }, { label: "Data" }, { label: "Local" }, { label: "Tema" }, { label: "Fotos", align: "right" }, { label: "No site" }, { label: "Ações", align: "right", pinned: true }]}
+        columns={[{ label: "Capa" }, { label: "Evento" }, { label: "Data" }, { label: "Local" }, { label: "Tema" }, { label: "Fotos e vídeos", align: "right" }, { label: "No site" }, { label: "Ações", align: "right", pinned: true }]}
         empty="Ainda não publicou nenhum álbum."
         rows={albums.map((a) => ({
           id: a.id,
           sort: [null, a.title, +a.eventDate, a.location, a.category, a.photos.length, a.isActive ? "Visível" : "Escondido"],
           cells: [
             // eslint-disable-next-line @next/next/no-img-element -- small preview in the panel
-            <img key="i" src={a.photos[0]} alt="" className="h-12 w-16 max-w-none rounded object-cover" />,
+            <img key="i" src={mediaPicture(a.photos[0])} alt="" className="h-12 w-16 max-w-none rounded object-cover" />,
             <span key="n" className="font-medium text-ink-900">{a.title}</span>,
             formatDate(a.eventDate),
             a.location || "—",
@@ -113,7 +113,7 @@ export function GalleryManager({ albums, createAction }: { albums: Album[]; crea
             <StatusPill key="s" on={a.isActive} yes="Visível" no="Escondido" />,
             <div key="a" className="flex items-center justify-end gap-1">
               <RowEditButton open={editingId === a.id} name={a.title} onClick={() => setEditingId(editingId === a.id ? null : a.id)} />
-              <RowDeleteButton name={a.title} question={`Eliminar o álbum "${a.title}" e as suas fotos do site?`} disabled={isPending} onDelete={() => startTransition(() => deleteGalleryAlbum(a.id))} />
+              <RowDeleteButton name={a.title} question={`Eliminar o álbum "${a.title}" e as suas fotos e vídeos do site?`} disabled={isPending} onDelete={() => startTransition(() => deleteGalleryAlbum(a.id))} />
             </div>,
           ],
           detail: editingId === a.id && <AlbumForm action={a.action} album={a} onDone={() => setEditingId(null)} />,

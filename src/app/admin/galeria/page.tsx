@@ -12,7 +12,7 @@ export default async function AdminGalleryPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Galeria" description="Fotos de comemorações, aniversários e eventos da empresa. Aparecem na página Galeria do site." />
+      <AdminPageHeader title="Galeria" description="Fotos e vídeos de comemorações, aniversários e eventos da empresa. Aparecem na página Galeria do site." />
       <GalleryManager createAction={saveGalleryAlbum.bind(null, null)} albums={albums.map((a) => ({ ...a, action: saveGalleryAlbum.bind(null, a.id) }))} />
     </div>
   );

@@ -33,7 +33,7 @@ export default async function GalleryPage() {
             }))}
           />
         ) : (
-          <p className="text-ink-600">{tr("Ainda não há fotos publicadas.")}</p>
+          <p className="text-ink-600">{tr("Ainda não há fotos nem vídeos publicados.")}</p>
         )}
       </Container>
     </div>
