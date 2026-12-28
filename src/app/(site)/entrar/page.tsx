@@ -25,8 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <FormAlert message={googleError} tone="error" />
         </div>
       )}
-      {googleConfig() && <GoogleButton next={next} />}
-      <LoginForm next={next} />
+      <LoginForm next={next} google={googleConfig() && <GoogleButton next={next} />} />
     </AuthShell>
   );
 }

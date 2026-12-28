@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FileText, MessagesSquare, Wrench } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 
 export async function AuthShell({
@@ -11,23 +11,25 @@ export async function AuthShell({
   children: React.ReactNode;
 }) {
   const tr = await getT();
+  const points = [
+    { Icon: FileText, text: tr("Peça cotações e acompanhe as respostas") },
+    { Icon: MessagesSquare, text: tr("Fale directamente com a nossa equipa") },
+    { Icon: Wrench, text: tr("Peças, aluguer, transporte e manutenção") },
+  ];
 
   return (
     <div className="grid lg:min-h-[calc(100vh-9.5rem)] lg:grid-cols-2">
-      <div className="relative isolate flex min-h-48 items-end overflow-hidden bg-ink-950 sm:min-h-64">
-        <Image
-          src="/images/empresa/aluguer-manitou.jpg"
-          alt={tr("Manipulador telescópico da Albimaq a trabalhar num armazém")}
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="-z-10 object-cover object-[72%_45%]"
-        />
-        <div className="w-full bg-linear-to-t from-ink-950/95 via-ink-950/70 to-transparent px-6 pt-16 pb-6 text-white sm:px-10 lg:pt-40 lg:pb-12">
-          <p className="max-w-lg text-xl leading-snug font-bold sm:text-2xl lg:text-4xl lg:leading-tight">
-            {tr("A máquina certa para a sua obra não parar.")}
-          </p>
-          <p className="mt-2 text-sm text-white/85 lg:mt-4 lg:text-base">{tr("Venda, aluguer, manutenção e reparação.")}</p>
+      <div className="relative isolate flex items-center overflow-hidden bg-ink-900 px-6 py-8 text-white sm:px-10 lg:p-12">
+        <div className="max-w-md">
+          <p className="text-2xl leading-tight font-bold lg:text-4xl">{tr("Boas-vindas à Albimaq")}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-300 lg:mt-4 lg:text-base">{tr("Estamos aqui para ajudar a sua obra a não parar.")}</p>
+          <ul className="mt-8 hidden space-y-4 text-sm text-ink-200 lg:block">
+            {points.map(({ Icon, text }) => (
+              <li key={text} className="flex items-center gap-3">
+                <Icon size={18} aria-hidden className="shrink-0 text-brand-500" /> {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

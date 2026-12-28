@@ -4,7 +4,10 @@ import { getT } from "@/lib/i18n/server";
 export async function GoogleButton({ next }: { next?: string | null }) {
   const tr = await getT();
   return (
-    <div className="mb-5">
+    <div>
+      <div className="mb-4 flex items-center gap-3 text-xs text-ink-500">
+        <span className="h-px flex-1 bg-ink-200" /> {tr("ou")} <span className="h-px flex-1 bg-ink-200" />
+      </div>
       {/* A plain link: the address answers with a redirect to Google and must not be prefetched. */}
       <a
         href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -18,9 +21,6 @@ export async function GoogleButton({ next }: { next?: string | null }) {
         </svg>
         {tr("Continuar com o Google")}
       </a>
-      <div className="mt-5 flex items-center gap-3 text-xs text-ink-500">
-        <span className="h-px flex-1 bg-ink-200" /> {tr("ou")} <span className="h-px flex-1 bg-ink-200" />
-      </div>
     </div>
   );
 }

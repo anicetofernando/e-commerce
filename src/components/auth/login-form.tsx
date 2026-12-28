@@ -7,7 +7,7 @@ import { Input, Label, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function LoginForm({ next }: { next?: string | null }) {
+export function LoginForm({ next, google }: { next?: string | null; google?: React.ReactNode }) {
   const tr = useT();
   const [state, action] = useActionState(login, undefined);
 
@@ -34,6 +34,8 @@ export function LoginForm({ next }: { next?: string | null }) {
       <SubmitButton className="w-full justify-center" size="lg">
         {tr("Entrar")}
       </SubmitButton>
+
+      {google}
 
       <p className="text-center text-sm text-ink-500">
         {tr("Ainda não tem conta?")}{" "}

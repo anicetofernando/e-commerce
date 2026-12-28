@@ -2,6 +2,7 @@
 
 import { requireAdmin } from "@/lib/auth";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { detectImageExtension, saveImages } from "@/lib/uploads";
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
@@ -21,6 +22,12 @@ export async function uploadAdminImage(folder: string, formData: FormData): Prom
   }
 
   try {
+    // On a developer's computer without Cloudinary, photos stay in public/uploads.
+    if (!process.env.CLOUDINARY_CLOUD_NAME && process.env.NODE_ENV !== "production") {
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const ext = detectImageExtension(bytes);
+      return ext ? { url: (await saveImages(folder, [{ bytes, ext }]))[0] } : { error: "Use uma foto JPG, PNG ou WebP." };
+    }
     const { url } = await uploadImageToCloudinary(file, folder);
     return { url };
   } catch {

@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import Image from "next/image";
 import { keepValues } from "@/lib/keep-values";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 import { Input, Textarea, Select, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { PRODUCT_CONDITION_LABELS, EQUIPMENT_TYPE_LABELS } from "@/lib/constants";
-import { slugify } from "@/lib/utils";
+import { uploadAdminImage } from "@/actions/admin-upload";
+import { resizeImage } from "@/components/quote/resize-image";
+import { cn, slugify } from "@/lib/utils";
 import type { AuthFormState } from "@/actions/auth";
 
 type CategoryOption = { id: string; name: string };
@@ -41,6 +44,15 @@ type ProductFormData = {
   compatibility: { machineModelId: string }[];
 };
 
+function ProductPhoto({ url }: { url: string }) {
+  if (!url.startsWith("/") && !url.startsWith("https://res.cloudinary.com/")) return null;
+  return (
+    <span className="relative h-[42px] w-14 shrink-0 overflow-hidden rounded border border-ink-100 bg-white">
+      <Image src={url} alt="" fill sizes="56px" className="object-cover" />
+    </span>
+  );
+}
+
 export function ProductForm({
   action,
   categories,
@@ -55,11 +67,32 @@ export function ProductForm({
   const [state, formAction] = useActionState(action, undefined);
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!product);
-  const [images, setImages] = useState(product?.images ?? [{ url: "", alt: "" }]);
+  const [images, setImages] = useState(() => (product?.images.length ? product.images : [{ url: "", alt: "" }]).map((img, id) => ({ ...img, id })));
+  const nextId = useRef(images.length);
+  const [sending, setSending] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [specs, setSpecs] = useState(product?.specs ?? [{ label: "", value: "" }]);
   const [selectedModels, setSelectedModels] = useState<Set<string>>(
     new Set(product?.compatibility.map((c) => c.machineModelId) ?? []),
   );
+
+  async function addPhotos(files: File[]) {
+    setSending(true);
+    setPhotoError(null);
+    for (const file of files) {
+      const data = new FormData();
+      // Phone photos are larger than the server accepts: they go up smaller.
+      const photo = file.size > 2_500_000 ? await resizeImage(file) : file;
+      data.append("file", photo, file.name);
+      const result = await uploadAdminImage("produtos", data).catch(() => ({ error: `Não foi possível enviar "${file.name}".`, url: undefined }));
+      if (result.url) {
+        const row = { url: result.url, alt: "", id: nextId.current++ };
+        // Empty rows and the category drawing give their place to the real photos.
+        setImages((prev) => [...prev.filter((x) => x.url && !x.url.startsWith("/images/categories/")), row]);
+      } else setPhotoError(result.error ?? `Não foi possível enviar "${file.name}".`);
+    }
+    setSending(false);
+  }
 
   function toggleModel(id: string) {
     setSelectedModels((prev) => {
@@ -202,23 +235,34 @@ export function ProductForm({
 
       <div className="rounded-xl border border-ink-100 bg-white p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-ink-900">Imagens</h3>
-          <button
-            type="button"
-            onClick={() => setImages((prev) => [...prev, { url: "", alt: "" }])}
-            className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
-          >
-            <Plus size={14} /> Adicionar imagem
-          </button>
+          <h3 className="text-sm font-bold text-ink-900">Fotos da peça</h3>
+          <label className={cn("flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700", sending && "pointer-events-none opacity-60")}>
+            <Upload size={15} /> {sending ? "A enviar…" : "Carregar várias fotos"}
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              disabled={sending}
+              onChange={(e) => {
+                void addPhotos([...(e.target.files ?? [])]);
+                e.target.value = "";
+              }}
+            />
+          </label>
         </div>
+        <p className="mb-3 text-xs text-ink-500">A primeira foto é a principal. As outras aparecem por baixo dela na página da peça. Guarde no fim.</p>
+        {photoError && <p role="alert" className="mb-3 text-sm text-red-600">{photoError}</p>}
         <div className="space-y-3">
           {images.map((img, i) => (
-            <div key={i} className="flex gap-2">
-              <ImageUploadField name="imageUrl[]" folder="produtos" defaultValue={img.url} className="flex-1" />
-              <Input name="imageAlt[]" defaultValue={img.alt} placeholder="Texto alternativo" className="flex-1" />
+            <div key={img.id} className="flex flex-wrap gap-2 sm:flex-nowrap">
+              <ProductPhoto url={img.url} />
+              <ImageUploadField name="imageUrl[]" folder="produtos" defaultValue={img.url} className="min-w-48 flex-1" />
+              <Input name="imageAlt[]" defaultValue={img.alt} placeholder="O que se vê na foto (opcional)" className="min-w-40 flex-1" />
               <button
                 type="button"
-                onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() => setImages((prev) => prev.filter((x) => x.id !== img.id))}
+                aria-label={`Tirar a foto ${i + 1}`}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-red-50 hover:text-red-600"
               >
                 <Trash2 size={16} />

@@ -14,8 +14,7 @@ export default async function RegisterPage() {
 
   return (
     <AuthShell title="Criar Conta" subtitle="Registe-se para acompanhar as suas cotações e mensagens.">
-      {googleConfig() && <GoogleButton />}
-      <SignupForm />
+      <SignupForm google={googleConfig() && <GoogleButton />} />
     </AuthShell>
   );
 }

@@ -7,7 +7,7 @@ import { Input, Label, FieldError, FormAlert } from "@/components/ui/field";
 import { useT } from "@/components/i18n";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function SignupForm() {
+export function SignupForm({ google }: { google?: React.ReactNode }) {
   const tr = useT();
   const [state, action] = useActionState(signup, undefined);
 
@@ -48,6 +48,8 @@ export function SignupForm() {
       <SubmitButton className="w-full justify-center" size="lg">
         {tr("Criar Conta")}
       </SubmitButton>
+
+      {google}
 
       <p className="text-center text-sm text-ink-500">
         {tr("Já tem conta?")}{" "}
