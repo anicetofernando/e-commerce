@@ -389,6 +389,7 @@ export async function isQuoteOnly(product: { quoteOnly: boolean }) {
   return product.quoteOnly || (await getSiteSettings()).quoteOnlyMode;
 }
 
+/** Shown while no slide is active in Painel -> Hero (Início). */
 const DEFAULT_HERO_SLIDES = [
   {
     id: "default-1",
@@ -402,6 +403,48 @@ const DEFAULT_HERO_SLIDES = [
     photoAlt: "Conjunto de peças originais de motor: turbo, filtros, injetores e engrenagens",
     photoCompact: true,
     position: 0,
+    isActive: true,
+  },
+  {
+    id: "default-2",
+    headlineMain: "A máquina que precisa,",
+    headlineHighlight: "quando precisa.",
+    description:
+      "Empilhadores, mini-carregadoras, pás carregadoras e manipuladores telescópicos, para curta ou longa duração.",
+    ctaLabel: "Pedir Orçamento",
+    ctaHref: "/servicos/aluguer",
+    photoUrl: "/servicos/aluguer.png",
+    photoAlt: "Máquinas para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
+    photoCompact: false,
+    position: 1,
+    isActive: true,
+  },
+  {
+    id: "default-3",
+    headlineMain: "Transporte seguro,",
+    headlineHighlight: "de obra para obra.",
+    description:
+      "Movimentação de empilhadores, pás carregadoras e outro equipamento pesado até à obra.",
+    ctaLabel: "Pedir Orçamento",
+    ctaHref: "/servicos/transporte",
+    photoUrl: "/servicos/transporte.png",
+    photoAlt: "Empilhador transportado num semirreboque de plataforma baixa",
+    photoCompact: false,
+    position: 2,
+    isActive: true,
+  },
+  {
+    id: "default-4",
+    headlineMain: "Assistência técnica",
+    headlineHighlight: "para máquinas pesadas.",
+    description:
+      "Diagnóstico, manutenção preventiva e reparação de sistemas hidráulicos, motores e transmissões.",
+    ctaLabel: "Marcar Manutenção",
+    ctaHref: "/servicos/manutencao",
+    photoUrl: "/servicos/manutencao.png",
+    photoAlt: "Técnicos a fazer manutenção ao motor de uma pá carregadora",
+    photoCompact: false,
+    position: 3,
     isActive: true,
   },
 ];
