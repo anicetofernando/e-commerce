@@ -19,20 +19,13 @@ export async function ServiceBanner({ id, service, hero = false }: { id: Service
   const Title = hero ? "h1" : "h2";
   const original = service.banner === DEFAULT_PAGES_CONTENT.services.items[id].banner;
   const video = original ? VIDEOS[id] : undefined;
-  // The original transport photo is another company's machine: show our own picture instead.
-  const cutout = original && id === "transporte";
 
   return (
     <section className="relative isolate overflow-hidden bg-ink-950">
       <div className="band-fade relative aspect-video overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[72%]">
-        {!cutout && (
-          <Image src={service.banner} alt="" fill sizes="(min-width:1024px) 62vw, 100vw" priority={hero} className="object-cover" />
-        )}
+        <Image src={service.banner} alt="" fill sizes="(min-width:1024px) 62vw, 100vw" priority={hero} className="object-cover" />
         {video && (
           <LazyVideo src={video} className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" />
-        )}
-        {cutout && (
-          <Image src={service.image} alt={tr(service.imageAlt)} fill sizes="(min-width:1024px) 62vw, 100vw" priority={hero} className="object-contain p-4 lg:p-10" />
         )}
       </div>
       <Container className="relative py-10 sm:py-12 lg:flex lg:min-h-[480px] lg:items-center">

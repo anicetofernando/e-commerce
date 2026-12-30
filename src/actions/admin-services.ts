@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/data";
-import { itemSlug, readServicesContent } from "@/lib/services-content";
+import { itemSlug, readServicesContent, SERVICES_EDITION } from "@/lib/services-content";
 
 export type ServicesFormState = { ok?: boolean; message?: string } | undefined;
 
@@ -35,7 +35,7 @@ export async function saveServicesContent(_prev: ServicesFormState, fd: FormData
     raw[key] = list;
   }
 
-  const servicesContent = readServicesContent(raw);
+  const servicesContent = readServicesContent({ ...raw, edition: SERVICES_EDITION });
   const s = await getSiteSettings();
   await prisma.siteSettings.upsert({
     where: { id: "singleton" },

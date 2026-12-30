@@ -60,6 +60,12 @@ export const MAX_LEGAL_SECTIONS = 30;
 export const MAX_FAQ = 30;
 export const PAGE_LIMITS = { short: 60, title: 160, text: 600, answer: 1500, paragraph: 1500, legal: 4000 } as const;
 
+/** First pictures of these pages, saved as they were; replaced by the company's own photos. */
+const OLD_BANNERS: Partial<Record<ServiceKey, string>> = {
+  aluguer: "/images/empresa/aluguer-manitou.jpg",
+  transporte: "/images/hero-photos/transporte.jpg",
+};
+
 export const DEFAULT_PAGES_CONTENT: PagesContent = {
   about: {
     title: "Sobre Nós",
@@ -89,7 +95,7 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/aluguer.png",
         imageAlt: "Frota de máquinas disponíveis para aluguer: empilhador, mini-carregadora, pá carregadora e manipulador telescópico",
         button: "Pedir Orçamento",
-        banner: "/images/empresa/aluguer-manitou.jpg",
+        banner: "/images/empresa/aluguer-frota.jpg",
       },
       transporte: {
         title: "Transporte de Máquinas",
@@ -98,7 +104,7 @@ export const DEFAULT_PAGES_CONTENT: PagesContent = {
         image: "/servicos/transporte.png",
         imageAlt: "Empilhador transportado num semirreboque de plataforma baixa",
         button: "Pedir Orçamento",
-        banner: "/images/hero-photos/transporte.jpg",
+        banner: "/images/empresa/transporte-atrelado.jpg",
       },
       manutencao: {
         title: "Manutenção e Reparação",
@@ -328,7 +334,7 @@ export function readPagesContent(raw: unknown): PagesContent {
               image: imagePath(it.image, d.image),
               imageAlt: str(it.imageAlt, d.imageAlt, PAGE_LIMITS.title),
               button: str(it.button, d.button, PAGE_LIMITS.short),
-              banner: imagePath(it.banner, d.banner),
+              banner: it.banner === OLD_BANNERS[k] ? d.banner : imagePath(it.banner, d.banner),
             },
           ];
         }),

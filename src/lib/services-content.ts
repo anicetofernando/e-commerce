@@ -13,6 +13,8 @@ export type Trade = { name: string; description: string; specs: string[]; icon: 
 export type PartPhoto = { name: string; image: string };
 
 export type ServicesContent = {
+  /** Which edition of the lists below the saved ones already know. */
+  edition: number;
   machinesTitle: string;
   machinesIntro: string;
   machines: RentalMachine[];
@@ -34,7 +36,26 @@ export const SERVICE_LIMITS = { short: 80, text: 400, line: 120, lines: 8, items
 
 // The equipment, loads and trades come from the company's own price table
 // (src/lib/pricing-data.ts); the figures of each model from its maker.
+/** Raise it when `ADDED` or `REPLACED` change, so lists saved before get the news once. */
+export const SERVICES_EDITION = 2;
+
+/** Machines added after the first edition, each with the one it comes after. */
+const ADDED: [name: string, after: string][] = [
+  ["Empilhador CAT V80E", "Empilhador 4,5 toneladas"],
+  ["Empilhador Manitou MH25-4T", "Empilhador CAT V80E"],
+  ["Empilhador JCB 926", "Empilhador Manitou MH25-4T"],
+  ["Cilindro compactador Dynapac CC92", "Mini-carregadora Bobcat S175 / S185"],
+];
+
+/** Pictures of the first edition that now have a real photo. */
+const REPLACED: Record<string, string> = {
+  "Manitou MT1435": "/images/empresa/aluguer-manitou.jpg",
+  "Pá carregadora CAT 950G": "/servicos/aluguer.png",
+  "Atrelado ligeiro": "",
+};
+
 export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
+  edition: SERVICES_EDITION,
   machinesTitle: "Máquinas para alugar",
   machinesIntro: "Escolha a máquina e preencha o pedido. Respondemos com o preço e a disponibilidade.",
   machines: [
@@ -71,12 +92,36 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       image: "/images/empresa/aluguer-empilhador.jpg",
     },
     {
+      name: "Empilhador CAT V80E",
+      kind: "Empilhadores",
+      capacity: "Cerca de 3,6 toneladas",
+      description: "Empilhador com pneus de borracha para cargas pesadas em pátios e armazéns.",
+      specs: ["Cargas pesadas e compactas", "Armazéns e pátios"],
+      image: "/images/empresa/cat-v80e.jpg",
+    },
+    {
+      name: "Empilhador Manitou MH25-4T",
+      kind: "Empilhadores",
+      capacity: "2,5 toneladas",
+      description: "Empilhador todo-o-terreno, para trabalhar também fora do piso liso do armazém.",
+      specs: ["Tracção às quatro rodas", "Pátios e obras"],
+      image: "/images/empresa/manitou-mh25-4t.jpg",
+    },
+    {
+      name: "Empilhador JCB 926",
+      kind: "Empilhadores",
+      capacity: "2,6 toneladas",
+      description: "Empilhador todo-o-terreno com cabina, para obras e terreno irregular.",
+      specs: ["Cabina fechada", "Pátios e obras"],
+      image: "",
+    },
+    {
       name: "Manitou MT1435",
       kind: "Manipuladores telescópicos",
       capacity: "3,5 toneladas",
       description: "Manipulador telescópico para carregar, elevar e trabalhar em altura.",
       specs: ["Elevação até cerca de 13,5 m", "Balde para enxofre, cromo e fertilizante", "Cesto para pessoas", "Garras para tambores"],
-      image: "/images/empresa/aluguer-manitou.jpg",
+      image: "/images/empresa/manitou-mt1435.jpg",
     },
     {
       name: "Pá carregadora CAT 950G",
@@ -84,7 +129,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "Balde de 2,7 a 4 m³",
       description: "Para carregar e movimentar grandes volumes de material a granel.",
       specs: ["Peso de cerca de 18 toneladas", "Enxofre e fertilizante a granel", "Com ou sem combustível incluído"],
-      image: "/servicos/aluguer.png",
+      image: "/images/empresa/cat-950g.jpg",
     },
     {
       name: "Mini-carregadora Bobcat S175 / S185",
@@ -93,6 +138,14 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       description: "Compacta, para trabalhar onde as máquinas grandes não entram.",
       specs: ["Ferro-cromo e outros agregados", "Vassoura mecânica para limpeza", "Espaços apertados"],
       image: "/images/maquinas/mini-carregadora.webp",
+    },
+    {
+      name: "Cilindro compactador Dynapac CC92",
+      kind: "Compactadores",
+      capacity: "",
+      description: "Cilindro pequeno de dois rolos para compactar o solo e o asfalto em áreas reduzidas.",
+      specs: ["Peso de cerca de 1,5 toneladas", "Passeios, acessos e reparações"],
+      image: "",
     },
     {
       name: "Rampa de contentor",
@@ -127,7 +180,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "Até 5 toneladas",
       description: "Para empilhadores e equipamento mais leve.",
       specs: ["Empilhadores pequenos", "Mini-carregadoras", "Compressores e acessórios"],
-      image: "",
+      image: "/images/empresa/atrelado-ligeiro.jpg",
     },
     {
       name: "Camião com rebaixada",
@@ -214,6 +267,21 @@ const picture = (v: unknown) => {
   return /^\/[\w\-./]+$/.test(s) || /^https:\/\/res\.cloudinary\.com\/[^\s"']+$/.test(s) ? s : "";
 };
 
+/** A list saved before this edition: new photos where the old one was kept, and the new machines. */
+function withNews<T extends { name: string; image: string }>(saved: T[], defaults: T[]): T[] {
+  const list = saved.map((i) => {
+    const now = defaults.find((d) => d.name === i.name);
+    return now && REPLACED[i.name] === i.image ? { ...i, image: now.image } : i;
+  });
+  for (const [name, after] of ADDED) {
+    const item = defaults.find((d) => d.name === name);
+    if (!item || list.some((i) => itemSlug(i) === itemSlug(item))) continue;
+    const at = list.findIndex((i) => i.name === after);
+    list.splice(at < 0 ? list.length : at + 1, 0, item);
+  }
+  return list;
+}
+
 /** Saved content merged over the defaults, every field checked and trimmed. */
 export function readServicesContent(raw: unknown): ServicesContent {
   const r = isObj(raw) ? raw : {};
@@ -225,15 +293,18 @@ export function readServicesContent(raw: unknown): ServicesContent {
     const saved = r[k];
     return Array.isArray(saved) ? saved.filter(isObj).map(read).filter((i) => i.name).slice(0, L.items) : defaults;
   };
+  const old = Number(r.edition ?? 1) < SERVICES_EDITION;
+  const news = <T extends { name: string; image: string }>(items: T[], defaults: T[]) => (old && items.length > 0 && items !== defaults ? withNews(items, defaults) : items);
   const base = (o: Obj) => ({ name: clean(o.name, L.short), description: clean(o.description, L.text), specs: lines(o.specs) });
 
   return {
+    edition: SERVICES_EDITION,
     machinesTitle: title("machinesTitle"),
     machinesIntro: text("machinesIntro"),
-    machines: list("machines", D.machines, (o) => ({ ...base(o), kind: clean(o.kind, L.short) || "Outro equipamento", capacity: clean(o.capacity, L.short), image: picture(o.image) })),
+    machines: news(list("machines", D.machines, (o) => ({ ...base(o), kind: clean(o.kind, L.short) || "Outro equipamento", capacity: clean(o.capacity, L.short), image: picture(o.image) })), D.machines),
     transportTitle: title("transportTitle"),
     transportIntro: text("transportIntro"),
-    transport: list("transport", D.transport, (o) => ({ ...base(o), capacity: clean(o.capacity, L.short), image: picture(o.image) })),
+    transport: news(list("transport", D.transport, (o) => ({ ...base(o), capacity: clean(o.capacity, L.short), image: picture(o.image) })), D.transport),
     tradesTitle: title("tradesTitle"),
     tradesIntro: text("tradesIntro"),
     trades: list("trades", D.trades, (o) => ({ ...base(o), icon: isIconKey(o.icon) ? o.icon : "tecnica" })),
