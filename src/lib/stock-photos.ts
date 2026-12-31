@@ -30,5 +30,8 @@ const CREDITS: Record<string, PhotoCredit> = {
 
 export const isStockPhoto = (image: string) => image.startsWith(FOLDER);
 
+/** The company's own photos: those that came with the site and those uploaded in the panel. */
+export const isOwnPhoto = (image: string) => image.startsWith("/images/empresa/") || image.startsWith("https://");
+
 /** Credits owed for the photos in use, each once. */
 export const photoCredits = (images: string[]) => [...new Set(images)].filter(isStockPhoto).flatMap((i) => CREDITS[i.slice(FOLDER.length)] ?? []);

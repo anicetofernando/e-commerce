@@ -9,19 +9,22 @@ import type { HeroSlideData } from "@/lib/hero-slides";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n";
 
-const INTERVAL_MS = 6500;
-/** A machine has little to read, and there are many. */
-const MACHINE_MS = 4000;
+/** The same for every slide: with different times the slides seem to get stuck. */
+const INTERVAL_MS = 5000;
 /** With more slides than this, a count and arrows take the place of the dots. */
-const MAX_DOTS = 8;
+const MAX_DOTS = 10;
 
 function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: number }) {
   const tr = useT();
-  // Only the photo on screen and those beside it: with every machine here, all at once would slow the page.
-  const near = (i: number) => [0, 1, slides.length - 1].includes((i - active + slides.length) % slides.length);
+  // The first photo alone, then all the others well before their turn, so no slide comes up empty.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setRest(true), 1000);
+    return () => clearTimeout(id);
+  }, []);
   return (
     <div className="pointer-events-none relative flex h-[210px] w-full shrink-0 items-center justify-center sm:h-[300px] lg:h-[380px] lg:w-[520px]">
-      {slides.map((s, i) => near(i) && s.machine && !/\.(png|webp)$/.test(s.photoUrl) ? (
+      {slides.map((s, i) => (i === active || rest) && s.machine && !/\.(png|webp)$/.test(s.photoUrl) ? (
         <div
           key={s.id}
           className={cn(
@@ -29,10 +32,9 @@ function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: n
             i === active ? "opacity-100" : "opacity-0",
           )}
         >
-          <Image src={s.photoUrl} alt={i === active ? tr(s.photoAlt) : ""} fill sizes="(min-width:1024px) 510px, 100vw" className="object-cover" />
-          {s.machine.stock && <span className="absolute right-2 bottom-2 rounded bg-ink-950/75 px-2 py-1 text-xs text-white">{tr("Foto ilustrativa")}</span>}
+          <Image src={s.photoUrl} alt={i === active ? tr(s.photoAlt) : ""} fill loading="eager" sizes="(min-width:640px) 510px, 280px" className="object-cover" />
         </div>
-      ) : near(i) && (
+      ) : (i === active || rest) && (
         <Image
           key={s.id}
           src={s.photoUrl}
@@ -44,7 +46,7 @@ function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: n
             s.photoCompact && "scale-90",
             i === active ? "translate-x-0 scale-100 opacity-100" : "translate-x-8 scale-95 opacity-0",
           )}
-          priority={i === 0}
+          {...(i === 0 ? { priority: true } : { loading: "eager" as const })}
         />
       ))}
     </div>
@@ -134,9 +136,9 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
   // Starts counting again on every change, so a slide just picked stays its full time.
   useEffect(() => {
     if (paused || slides.length <= 1) return;
-    const id = setTimeout(() => setActive((i) => (i + 1) % slides.length), slides[active].machine ? MACHINE_MS : INTERVAL_MS);
+    const id = setTimeout(() => setActive((i) => (i + 1) % slides.length), INTERVAL_MS);
     return () => clearTimeout(id);
-  }, [paused, active, slides]);
+  }, [paused, active, slides.length]);
 
   const hold = {
     onFocus: (e: FocusEvent) => e.target.matches(":focus-visible") && setPaused(true),
@@ -155,7 +157,7 @@ export function HeroCarousel({ slides, badges }: { slides: HeroSlideData[]; badg
       <HeroArrowNav slideCount={slides.length} setActive={setActive} />
 
       <div className="container-page relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-        <div key={slide.id} className={cn("max-w-xl", slides.some((s) => s.machine) && "max-sm:min-h-128")}>
+        <div key={slide.id} className={cn("max-w-xl", slides.some((s) => s.machine) && "max-sm:min-h-120")}>
           <h1 className="hero-rise text-2xl leading-tight font-black text-ink-900 sm:text-3xl lg:text-4xl">
             {slide.machine ? (
               <>

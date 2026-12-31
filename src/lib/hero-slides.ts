@@ -1,5 +1,5 @@
 import { itemSlug, type RentalMachine } from "./services-content";
-import { isStockPhoto } from "./stock-photos";
+import { isOwnPhoto } from "./stock-photos";
 
 export type HeroSlideData = {
   id: string;
@@ -12,15 +12,15 @@ export type HeroSlideData = {
   photoAlt: string;
   photoCompact: boolean;
   /** Only on the slides of the machines for rent. */
-  machine?: { capacity: string; stock: boolean };
+  machine?: { capacity: string };
 };
 
 const RENTAL = "/servicos/aluguer";
 
-/** The slides of the panel with every machine for rent that has a photo, right after the slide about rental. */
+/** The slides of the panel with the machines for rent that have a photo of the company's own, right after the slide about rental. */
 export function withMachines(slides: HeroSlideData[], machines: RentalMachine[]): HeroSlideData[] {
   const added = machines
-    .filter((m) => m.image)
+    .filter((m) => isOwnPhoto(m.image))
     .map((m) => ({
       id: `maquina-${itemSlug(m)}`,
       headlineMain: "Aluguer",
@@ -31,7 +31,7 @@ export function withMachines(slides: HeroSlideData[], machines: RentalMachine[])
       photoUrl: m.image,
       photoAlt: m.name,
       photoCompact: false,
-      machine: { capacity: m.capacity, stock: isStockPhoto(m.image) },
+      machine: { capacity: m.capacity },
     }));
   const rental = slides.findIndex((s) => s.ctaHref.startsWith(RENTAL));
   const at = rental < 0 ? 1 : rental + 1;
