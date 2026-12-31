@@ -18,7 +18,8 @@ export function MachineList({ items, service, action, filter = false }: { items:
   const [kind, setKind] = useState<string | null>(null);
   const kinds = [...new Set(items.map((i) => i.kind ?? ""))].filter(Boolean);
   const compact = service === "transporte";
-  const shown = items.filter((i) => !kind || i.kind === kind);
+  // Those with a photo first; otherwise the order of the panel.
+  const shown = items.filter((i) => !kind || i.kind === kind).sort((a, b) => Number(!a.image) - Number(!b.image));
 
   return (
     <>
