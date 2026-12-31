@@ -71,7 +71,7 @@ export function PhotoDialog({ photos, current, setCurrent, label }: { photos: Ph
             }}
           >
             {isVideo(photos[current].image) ? (
-              <video key={photos[current].image} controls playsInline preload="none" poster={mediaPicture(photos[current].image)} aria-label={tr(photos[current].name)} className="absolute inset-0 h-full w-full bg-ink-950 object-contain">
+              <video key={photos[current].image} controls autoPlay playsInline preload="auto" poster={mediaPicture(photos[current].image)} aria-label={tr(photos[current].name)} className="absolute inset-0 h-full w-full bg-ink-950 object-contain">
                 <source src={videoFile(photos[current].image)} type="video/mp4" />
                 <source src={photos[current].image} />
               </video>

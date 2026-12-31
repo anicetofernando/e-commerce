@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Truck } from "lucide-react";
 import { useT } from "@/components/i18n";
+import { isStockPhoto } from "@/lib/stock-photos";
 import { cn, slugify } from "@/lib/utils";
 
 type Item = { name: string; kind?: string; capacity: string; description: string; specs: string[]; image: string };
@@ -57,6 +58,7 @@ export function MachineList({ items, service, action, filter = false }: { items:
               ) : (
                 <Truck size={compact ? 40 : 56} strokeWidth={1.25} aria-hidden className="absolute inset-0 m-auto text-ink-300" />
               )}
+              {isStockPhoto(m.image) && <span className="absolute right-2 bottom-2 rounded bg-ink-950/75 px-2 py-1 text-xs text-white">{tr("Foto ilustrativa")}</span>}
             </div>
             <div className={cn("flex min-w-0 flex-1 flex-col", compact ? "p-4 text-sm" : "p-5")}>
               {m.kind && <p className="text-sm text-ink-500">{tr(m.kind)}</p>}

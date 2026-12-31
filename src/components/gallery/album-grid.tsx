@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { CalendarDays, Images, MapPin, Video } from "lucide-react";
+import { CalendarDays, Images, MapPin, Pause, Play, Video, Volume2 } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { PhotoDialog } from "@/components/ui/photo-dialog";
 import { PlayMark } from "@/components/ui/play-mark";
-import { countMedia, isVideo, mediaPicture } from "@/lib/gallery";
+import { countMedia, isVideo, mediaPicture, videoFile } from "@/lib/gallery";
 import { cn } from "@/lib/utils";
 
 type Album = { id: string; title: string; description: string; category: string; location: string; date: string; photos: string[] };
 
-/** Events of the company: the latest with a wide photo, the others with the photo on the left. Each opens all its photos. */
+/** Events of the company: the latest video already playing beside its text (with no video, the latest album with a wide photo), the others with the photo on the left. Each opens all its photos. */
 export function AlbumGrid({ albums }: { albums: Album[] }) {
   const tr = useT();
   const [category, setCategory] = useState("");
@@ -19,7 +19,9 @@ export function AlbumGrid({ albums }: { albums: Album[] }) {
   const [current, setCurrent] = useState<number | null>(null);
   const categories = [...new Set(albums.map((a) => a.category).filter(Boolean))];
 
-  const [latest, ...others] = albums.filter((a) => !category || a.category === category);
+  const shown = albums.filter((a) => !category || a.category === category);
+  const latest = shown.find((a) => isVideo(a.photos[0])) ?? shown[0];
+  const others = shown.filter((a) => a !== latest);
   const open = (a: Album) => {
     setAlbum(a);
     setCurrent(0);
@@ -46,7 +48,8 @@ export function AlbumGrid({ albums }: { albums: Album[] }) {
         </div>
       )}
 
-      {latest && (
+      {latest && isVideo(latest.photos[0]) && <FeaturedVideo key={latest.id} album={latest} onOpen={() => open(latest)} covered={current !== null} />}
+      {latest && !isVideo(latest.photos[0]) && (
         <article>
           <Cover album={latest} onOpen={() => open(latest)} wide />
           <div className="mt-5 max-w-3xl">
@@ -70,6 +73,72 @@ export function AlbumGrid({ albums }: { albums: Album[] }) {
 
       <PhotoDialog photos={album.photos.map((image) => ({ name: album.title, image }))} current={current} setCurrent={setCurrent} label={tr("Galeria")} />
     </>
+  );
+}
+
+/** Plays by itself, without sound as browsers demand, while on screen. */
+function FeaturedVideo({ album, onOpen, covered }: { album: Album; onOpen: () => void; covered: boolean }) {
+  const tr = useT();
+  const ref = useRef<HTMLVideoElement>(null);
+  const stopped = useRef(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (covered) return video.pause();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) stopped.current = true;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+      else if (!stopped.current) video.play().catch(() => {});
+    });
+    watch.observe(video);
+    return () => watch.disconnect();
+  }, [covered]);
+
+  const toggle = () => {
+    const video = ref.current;
+    if (!video) return;
+    stopped.current = !video.paused;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
+
+  return (
+    <article className="grid overflow-hidden rounded-lg bg-ink-950 md:grid-cols-2">
+      <div className="relative aspect-square">
+        <video
+          ref={ref}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster={mediaPicture(album.photos[0])}
+          aria-label={tr(album.title)}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          className="absolute inset-0 h-full w-full object-contain"
+        >
+          <source src={videoFile(album.photos[0])} type="video/mp4" />
+          <source src={album.photos[0]} />
+        </video>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={tr(playing ? "Parar o vídeo" : "Continuar o vídeo")}
+          className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-ink-950/75 text-white hover:bg-ink-950"
+        >
+          {playing ? <Pause size={18} className="fill-current" /> : <Play size={18} className="ml-0.5 fill-current" />}
+        </button>
+      </div>
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
+        <Details album={album} className="text-2xl sm:text-3xl" dark />
+        <button type="button" onClick={onOpen} className="mt-6 flex min-h-11 items-center gap-2 self-start rounded-md bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
+          {album.photos.length > 1 ? <Images size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
+          {tr(album.photos.length > 1 ? "Ver fotos e vídeos" : "Ver com som")}
+        </button>
+      </div>
+    </article>
   );
 }
 
@@ -100,17 +169,18 @@ function Cover({ album, onOpen, wide = false }: { album: Album; onOpen: () => vo
   );
 }
 
-function Details({ album, className }: { album: Album; className: string }) {
+function Details({ album, className, dark = false }: { album: Album; className: string; dark?: boolean }) {
   const tr = useT();
+  const icon = dark ? "text-brand-400" : "text-brand-600";
   return (
     <>
-      {album.category && <p className="text-sm font-bold text-brand-600">{tr(album.category)}</p>}
-      <h2 className={cn("mt-1 leading-tight font-bold text-ink-900", className)}>{tr(album.title)}</h2>
-      <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-600">
-        <span className="flex items-center gap-1.5"><CalendarDays size={16} aria-hidden className="text-brand-600" /> {album.date}</span>
-        {album.location && <span className="flex items-center gap-1.5"><MapPin size={16} aria-hidden className="text-brand-600" /> {album.location}</span>}
+      {album.category && <p className={cn("text-sm font-bold", icon)}>{tr(album.category)}</p>}
+      <h2 className={cn("mt-1 leading-tight font-bold", dark ? "text-white" : "text-ink-900", className)}>{tr(album.title)}</h2>
+      <p className={cn("mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm", dark ? "text-white/80" : "text-ink-600")}>
+        <span className="flex items-center gap-1.5"><CalendarDays size={16} aria-hidden className={icon} /> {album.date}</span>
+        {album.location && <span className="flex items-center gap-1.5"><MapPin size={16} aria-hidden className={icon} /> {album.location}</span>}
       </p>
-      {album.description && <p className="mt-3 leading-relaxed whitespace-pre-line text-ink-700">{tr(album.description)}</p>}
+      {album.description && <p className={cn("mt-3 leading-relaxed whitespace-pre-line", dark ? "text-white/90" : "text-ink-700")}>{tr(album.description)}</p>}
     </>
   );
 }

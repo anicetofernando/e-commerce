@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { AlbumGrid } from "@/components/gallery/album-grid";
 import { getGalleryAlbums } from "@/lib/data";
+import { sortMedia } from "@/lib/gallery";
 import { newsDate } from "@/lib/news";
 import { getLang, getT } from "@/lib/i18n/server";
 
@@ -29,7 +30,7 @@ export default async function GalleryPage() {
               category: a.category,
               location: a.location,
               date: newsDate(a.eventDate, lang),
-              photos: a.photos,
+              photos: sortMedia(a.photos),
             }))}
           />
         ) : (

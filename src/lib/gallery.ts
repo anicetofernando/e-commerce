@@ -21,6 +21,9 @@ export const videoFile = (url: string) => copy(url, PLAYABLE, "mp4");
 /** Picture of a photo or of a video, to show before it is opened. */
 export const mediaPicture = (url: string) => (isVideo(url) ? copy(url, POSTER, "jpg") : url);
 
+/** The videos first, each kind in the order it was added. */
+export const sortMedia = (urls: string[]) => [...urls.filter(isVideo), ...urls.filter((u) => !isVideo(u))];
+
 export function countMedia(urls: string[]) {
   const videos = urls.filter(isVideo).length;
   return { videos, photos: urls.length - videos };

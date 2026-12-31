@@ -65,7 +65,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "2,5 toneladas",
       description: "Para carga e descarga em armazéns e espaços mais apertados.",
       specs: ["Carga e descarga de camiões", "Armazéns e pátios", "Com ou sem combustível incluído"],
-      image: "/images/empresa/aluguer-empilhador.jpg",
+      image: "/images/ilustrativas/empilhador-2-5t.jpg",
     },
     {
       name: "Empilhador 3 toneladas",
@@ -73,7 +73,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "3 toneladas",
       description: "Para fertilizante ensacado e carga paletizada. Temos várias unidades.",
       specs: ["Sacos grandes e paletes", "Armazéns e pátios", "Com ou sem combustível incluído"],
-      image: "/images/empresa/aluguer-empilhador.jpg",
+      image: "/images/ilustrativas/empilhador-3t.jpg",
     },
     {
       name: "Empilhador 4 toneladas",
@@ -81,7 +81,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "4 toneladas",
       description: "Para cargas mais densas, como o cobre.",
       specs: ["Cargas pesadas e compactas", "Armazéns e pátios", "Com ou sem combustível incluído"],
-      image: "/images/empresa/aluguer-empilhador.jpg",
+      image: "/images/ilustrativas/empilhador-4t.jpg",
     },
     {
       name: "Empilhador 4,5 toneladas",
@@ -113,7 +113,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "2,6 toneladas",
       description: "Empilhador todo-o-terreno com cabina, para obras e terreno irregular.",
       specs: ["Cabina fechada", "Pátios e obras"],
-      image: "",
+      image: "/images/ilustrativas/empilhador-jcb.jpg",
     },
     {
       name: "Manitou MT1435",
@@ -142,10 +142,10 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
     {
       name: "Cilindro compactador Dynapac CC92",
       kind: "Compactadores",
-      capacity: "",
+      capacity: "Peso de cerca de 1,6 toneladas",
       description: "Cilindro pequeno de dois rolos para compactar o solo e o asfalto em áreas reduzidas.",
-      specs: ["Peso de cerca de 1,5 toneladas", "Passeios, acessos e reparações"],
-      image: "",
+      specs: ["Passeios, acessos e reparações"],
+      image: "/images/ilustrativas/cilindro-dynapac.jpg",
     },
     {
       name: "Rampa de contentor",
@@ -153,7 +153,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "",
       description: "Para o empilhador entrar e sair do contentor com a carga.",
       specs: ["Carga e descarga de contentores"],
-      image: "",
+      image: "/images/ilustrativas/rampa-contentor.jpg",
     },
     {
       name: "Compressor de ar",
@@ -161,7 +161,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "8 bar",
       description: "Ar comprimido para ferramentas e martelos na obra.",
       specs: ["Com ou sem combustível incluído"],
-      image: "",
+      image: "/images/ilustrativas/compressor.jpg",
     },
     {
       name: "Martelo demolidor",
@@ -169,7 +169,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "",
       description: "Para partir betão e pavimento.",
       specs: ["Demolição e abertura de valas"],
-      image: "",
+      image: "/images/ilustrativas/martelo-demolidor.jpg",
     },
   ],
   transportTitle: "Equipamento de transporte",
