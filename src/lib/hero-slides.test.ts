@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { withMachines, type HeroSlideData } from "./hero-slides";
 import { sortMedia } from "./gallery";
 import { DEFAULT_SERVICES_CONTENT as D } from "./services-content";
-import { photoCredits } from "./stock-photos";
 
 const slide = (id: string, ctaHref: string): HeroSlideData => ({ id, headlineMain: id, headlineHighlight: "", description: "", ctaLabel: "", ctaHref, photoUrl: "/a.png", photoAlt: "", photoCompact: false });
 
@@ -15,13 +14,8 @@ it("only the machines with the company's own photo come, after the slide about r
   expect(withMachines(slides, [])).toEqual(slides);
 });
 
-it("every machine has a photo that exists", () => {
-  expect(D.machines.filter((m) => !m.image || !existsSync(`public${m.image}`)).map((m) => m.name)).toEqual([]);
-});
-
-it("only the photos in use are credited, each once", () => {
-  const jcb = "/images/ilustrativas/empilhador-jcb.jpg";
-  expect(photoCredits([jcb, jcb, "/images/empresa/cat-950g.jpg", "/images/ilustrativas/empilhador-3t.jpg"]).map((c) => c.author)).toEqual(["Bob Adams"]);
+it("the photos of the machines exist", () => {
+  expect(D.machines.filter((m) => m.image && !existsSync(`public${m.image}`)).map((m) => m.name)).toEqual([]);
 });
 
 it("videos come before the photos of an album", () => {

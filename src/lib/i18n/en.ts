@@ -786,8 +786,6 @@ export const EN: Dictionary = {
   "Pedir esta máquina": "Request this machine",
   "Aluguer": "Rental",
   "Ver todas as máquinas": "See all machines",
-  "Foto ilustrativa": "Illustrative photo",
-  "Fotos ilustrativas": "Illustrative photos",
   "Parar o vídeo": "Pause the video",
   "Continuar o vídeo": "Resume the video",
   "Ver com som": "Watch with sound",

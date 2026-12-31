@@ -8,7 +8,6 @@ import { OtherServices } from "@/components/services/other-services";
 import { TradeList } from "@/components/services/trade-list";
 import { getSiteSettings } from "@/lib/data";
 import { SERVICE_KEYS, type ServiceKey } from "@/lib/pages-content";
-import { photoCredits } from "@/lib/stock-photos";
 import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +30,6 @@ export default async function ServicePage({ params }: Props) {
   if (!isService(servico)) notFound();
   const { pagesContent, servicesContent: c } = await getSiteSettings();
   const { items } = pagesContent.services;
-  const credits = servico === "aluguer" ? photoCredits(c.machines.map((m) => m.image)) : [];
   const [title, intro] = {
     aluguer: [c.machinesTitle, c.machinesIntro],
     transporte: [c.transportTitle, c.transportIntro],
@@ -47,17 +45,6 @@ export default async function ServicePage({ params }: Props) {
         <p className="mt-2 mb-4 max-w-2xl leading-relaxed text-ink-600">{tr(intro)}</p>
         <AskAboutLink topic={`servico-${servico}`} label="Falar sobre este serviço" className="mb-7" />
         {servico === "aluguer" && <MachineList items={c.machines} service="aluguer" action="Pedir esta máquina" filter />}
-        {credits.length > 0 && (
-          <p className="mt-8 text-xs leading-relaxed text-ink-500">
-            {tr("Fotos ilustrativas")}:{" "}
-            {credits.map((f, i) => (
-              <span key={f.source}>
-                {i > 0 && "; "}
-                <a href={f.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-600">{tr(f.subject)}</a>, {f.author} ({f.licence})
-              </span>
-            ))}
-          </p>
-        )}
         {servico === "transporte" && <MachineList items={c.transport} service="transporte" action="Pedir este transporte" />}
         {servico === "manutencao" && <TradeList trades={c.trades} />}
       </Container>

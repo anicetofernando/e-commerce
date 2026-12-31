@@ -1,5 +1,4 @@
 import { itemSlug, type RentalMachine } from "./services-content";
-import { isOwnPhoto } from "./stock-photos";
 
 export type HeroSlideData = {
   id: string;
@@ -14,6 +13,9 @@ export type HeroSlideData = {
   /** Only on the slides of the machines for rent. */
   machine?: { capacity: string };
 };
+
+/** The company's own photos: those that came with the site and those uploaded in the panel. */
+const isOwnPhoto = (image: string) => image.startsWith("/images/empresa/") || image.startsWith("https://");
 
 const RENTAL = "/servicos/aluguer";
 
