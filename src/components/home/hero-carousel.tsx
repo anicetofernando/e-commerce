@@ -12,7 +12,7 @@ import { useT } from "@/components/i18n";
 /** The same for every slide: with different times the slides seem to get stuck. */
 const INTERVAL_MS = 5000;
 /** With more slides than this, a count and arrows take the place of the dots. */
-const MAX_DOTS = 10;
+const MAX_DOTS = 12;
 
 function HeroPhotoStack({ slides, active }: { slides: HeroSlideData[]; active: number }) {
   const tr = useT();

@@ -113,7 +113,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "2,6 toneladas",
       description: "Empilhador todo-o-terreno com cabina, para obras e terreno irregular.",
       specs: ["Cabina fechada", "Pátios e obras"],
-      image: "",
+      image: "/images/empresa/jcb-926.jpg",
     },
     {
       name: "Manitou MT1435",
@@ -145,7 +145,7 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       capacity: "Peso de cerca de 1,6 toneladas",
       description: "Cilindro pequeno de dois rolos para compactar o solo e o asfalto em áreas reduzidas.",
       specs: ["Passeios, acessos e reparações"],
-      image: "",
+      image: "/images/empresa/dynapac-cc92.jpg",
     },
     {
       name: "Rampa de contentor",

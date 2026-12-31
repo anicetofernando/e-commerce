@@ -10,7 +10,7 @@ it("only the machines with the company's own photo come, after the slide about r
   const slides = [slide("a", "/loja"), slide("b", "/servicos/aluguer"), slide("c", "/servicos/transporte")];
   const ids = withMachines(slides, [{ ...D.machines[0], image: "https://res.cloudinary.com/x/image/upload/a.jpg" }, { ...D.machines[1], image: "" }, D.machines[2]]).map((s) => s.id);
   expect(ids).toEqual(["a", "b", "maquina-empilhador-2-5-toneladas", "c"]);
-  expect(withMachines([], D.machines).map((s) => s.photoAlt)).toEqual(["Empilhador 4,5 toneladas", "Empilhador CAT V80E", "Empilhador Manitou MH25-4T", "Manitou MT1435", "Pá carregadora CAT 950G"]);
+  expect(withMachines([], D.machines).map((s) => s.photoAlt)).toEqual(["Empilhador 4,5 toneladas", "Empilhador CAT V80E", "Empilhador Manitou MH25-4T", "Empilhador JCB 926", "Manitou MT1435", "Pá carregadora CAT 950G", "Cilindro compactador Dynapac CC92"]);
   expect(withMachines(slides, [])).toEqual(slides);
 });
 
